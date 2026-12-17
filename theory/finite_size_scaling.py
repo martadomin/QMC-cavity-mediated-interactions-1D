@@ -37,9 +37,9 @@ try:
 except Exception:  # noqa: BLE001
     pass
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from exact_diag_cell import Cell  # noqa: E402
-from lmg_two_mode import hamiltonian, WR  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from common.exact_cell import Cell  # noqa: E402
+from common.two_mode import lmg_hamiltonian as hamiltonian, WR  # noqa: E402
 
 S_GRID = np.round(np.linspace(-3.0, 3.0, 25), 4)
 N_EXACT = (10, 15, 20, 30, 40, 50, 70, 100, 140, 200)

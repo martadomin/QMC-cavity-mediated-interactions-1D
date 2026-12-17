@@ -38,8 +38,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from obdm_analysis import load_raw, symmetrize, fit_inverse_N  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from common.obdm import load_raw, symmetrize, fit_inverse_N  # noqa: E402
 
 METHODS = ["VMC", "DMC", "lin", "quad"]
 SHORT = {"VMC": "VMC", "DMC": "DMC mixed", "lin": "linear extr.", "quad": "quadratic extr."}

@@ -22,9 +22,9 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from branch_trial import branch, n as NS, COS  # noqa: E402
-from obdm_analysis import symmetrize  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from trials.branch_trial import branch, n as NS, COS  # noqa: E402
+from common.obdm import symmetrize  # noqa: E402
 
 BASE = os.path.join("numpy_arrays_DMC_branch", "constant_density_1.0")
 

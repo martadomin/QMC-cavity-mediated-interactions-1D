@@ -25,8 +25,8 @@ import sys
 import numpy as np
 from scipy.optimize import brentq
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from dmc_gp_delta import _ground, NMAX, EPSK  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from common.gp import _ground, NMAX, EPSK  # noqa: E402
 
 n = np.arange(-NMAX, NMAX + 1)
 M = len(n)

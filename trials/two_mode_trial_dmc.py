@@ -36,8 +36,8 @@ from math import comb
 import numpy as np
 from scipy.optimize import minimize
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from exact_diag_cell import Cell, MODES, EPS  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from common.exact_cell import Cell, MODES, EPS  # noqa: E402
 
 TP = 2 * np.pi
 NG = 64                                                                     # x' grid for the OBDM estimator

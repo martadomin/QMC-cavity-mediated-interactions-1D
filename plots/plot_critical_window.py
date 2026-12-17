@@ -26,11 +26,12 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from critical_window_dmc import measure  # noqa: E402
-from critical_window_two_mode import two_mode  # noqa: E402
-from obdm_analysis import symmetrize  # noqa: E402
+from analysis.critical_window_dmc import measure  # noqa: E402
+from common.two_mode import two_mode  # noqa: E402
+from common.obdm import symmetrize  # noqa: E402
 
 plt.rcParams.update({
+    "axes.titlesize": 36,  # was set as a side effect of importing analysis/dmc_gp_delta.py
     "font.family": "serif",
     "font.size": 34,
     "axes.labelsize": 34,

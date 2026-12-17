@@ -26,8 +26,8 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from obdm_analysis import load_raw, symmetrize   # same loaders / symmetrisation as the OBDM analysis
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from common.obdm import load_raw, symmetrize  # same loaders / symmetrisation as the OBDM analysis
 
 V0_GRID = [-15., -20., -25., -30., -35., -40., -50., -60., -80., -100., -150., -200.]
 ESTIMATORS = ["VMC", "DMC", "lin"]

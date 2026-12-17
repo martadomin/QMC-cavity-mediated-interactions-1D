@@ -18,8 +18,8 @@ import sys
 import numpy as np
 import matplotlib.pyplot as plt
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from obdm_analysis import load_raw, symmetrize  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from common.obdm import load_raw, symmetrize  # noqa: E402
 
 plt.rcParams.update({
     "font.family": "serif",

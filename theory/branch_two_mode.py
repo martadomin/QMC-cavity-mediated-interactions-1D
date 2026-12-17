@@ -28,64 +28,16 @@ import numpy as np
 from scipy.linalg import eigh_tridiagonal
 from scipy.optimize import minimize
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from exact_diag_cell import Cell, MODES, EPS  # noqa: E402
-from critical_window_two_mode import gp_orbital, n as NPW, NMAX  # noqa: E402
-from lmg_two_mode import ground as lmg  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from common.exact_cell import Cell, MODES, EPS  # noqa: E402
+from common.gp import gp_orbital, n as NPW, NMAX  # noqa: E402
+from common.two_mode import lmg_ground as lmg  # noqa: E402
+from common.two_mode import K, NN, EV, OD, CM, scalars, solve, gp_cell  # noqa: E402  (moved to common/)
 
 SIZES = (2, 5, 10, 20, 30, 50)
 V0S = tuple(np.unique(np.concatenate([np.arange(-2.0, -14.0, -2.0), np.arange(-14.0, -30.25, -0.5), np.arange(-32.0, -50.0, -2.0),
                                       np.arange(-50.0, -100.5, -5.0)])))     # dense near threshold, for the insets
-K = 12                                                                   # cell harmonics n = 0..K-1 for the orbitals
 OUT = os.path.join("numpy_arrays_GP", "branch_two_mode.csv")
-
-NN = np.arange(K)
-EV, OD = NN[NN % 2 == 0], NN[NN % 2 == 1]
-CM = np.zeros((K, K))                                                    # cos 2 pi x in the cell basis
-for m in range(K - 1):
-    CM[m, m + 1] = CM[m + 1, m] = 1 / np.sqrt(2) if m == 0 else 0.5
-
-
-def scalars(cp, cm):
-    cp, cm = cp / np.linalg.norm(cp), cm / np.linalg.norm(cm)
-    Tp, Tm = EPS * np.sum(EV[:len(cp)] ** 2 * cp ** 2), EPS * np.sum(OD[:len(cm)] ** 2 * cm ** 2)
-    up, um = np.zeros(K), np.zeros(K)
-    up[EV[:len(cp)]], um[OD[:len(cm)]] = cp, cm
-    return (Tp + Tm) / 2, (Tp - Tm) / 2, up @ CM @ um
-
-
-def solve(N, V0, T, t, Th):
-    """Even-sector ground state of the two-mode H: (E, lambda_0, lambda_1)."""
-    k = np.arange(N + 1)
-    hop = t * np.sqrt((k[:-1] + 1) * (N - k[:-1]))
-    d = N * T + V0 / (2 * N) * Th ** 2 * ((2 * k - N) ** 2 - N)
-    h = N // 2
-    if N % 2 == 0:                                                       # (|k> + |N-k>)/sqrt2, k < N/2, and |N/2>
-        de, oe = d[:h + 1].copy(), hop[:h].copy()
-        oe[-1] *= np.sqrt(2)
-    else:                                                                # (|k> + |N-k>)/sqrt2, k <= (N-1)/2
-        de, oe = d[:h + 1].copy(), hop[:h].copy()
-        de[-1] += hop[h]
-    w, v = eigh_tridiagonal(de, oe, select="i", select_range=(0, 0))
-    p = v[:, 0]
-    if N % 2 == 0:
-        psi = np.concatenate([p[:-1] / np.sqrt(2), [p[-1]], p[:-1][::-1] / np.sqrt(2)])
-    else:
-        psi = np.concatenate([p / np.sqrt(2), p[::-1] / np.sqrt(2)])
-    g = psi[:-1] @ (psi[1:] * np.sqrt((k[:-1] + 1) * (N - k[:-1])))
-    l0 = N / 2 + g
-    return w[0], l0, N - l0
-
-
-def gp_cell(V0, N):
-    """GP orbital at (V0, N) split into even / odd harmonics, in the cell basis; uniform GP -> (1), (0, 1)."""
-    c = gp_orbital(V0, N)
-    pos = c[NMAX:NMAX + K].copy()
-    pos[1:] *= np.sqrt(2)
-    cp, cm = pos[EV], pos[OD]
-    if np.linalg.norm(cm) < 1e-12:
-        cm = np.zeros(len(OD)); cm[0] = 1.0
-    return cp, cm
 
 
 def optimise(N, V0, cp0, cm0):

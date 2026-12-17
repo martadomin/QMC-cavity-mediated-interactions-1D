@@ -22,8 +22,8 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from exact_diag_cell import Cell, MODES  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from common.exact_cell import Cell, MODES  # noqa: E402
 
 BASE = os.path.join("numpy_arrays_DMC_cat_modes", "constant_density_1.0", "obdm_modes")
 NJACK = 20

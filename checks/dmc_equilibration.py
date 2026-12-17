@@ -15,8 +15,9 @@ import sys
 import numpy as np
 import matplotlib.pyplot as plt
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from dmc_gp_delta import blocking_curve, gp_energy, MIN_BLOCKS, BASE  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from analysis.dmc_gp_delta import blocking_curve, MIN_BLOCKS, BASE  # noqa: E402
+from common.gp import gp_energy  # noqa: E402
 
 plt.rcParams.update({
     "font.family": "serif",

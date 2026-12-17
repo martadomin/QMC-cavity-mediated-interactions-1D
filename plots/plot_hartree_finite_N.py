@@ -21,9 +21,10 @@ from matplotlib.lines import Line2D
 from scipy.optimize import brentq
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from dmc_gp_delta import gp_energy, _ground, EPSK, NMAX  # noqa: E402
+from common.gp import gp_energy, _ground, EPSK, NMAX  # noqa: E402
 
 plt.rcParams.update({
+    "axes.titlesize": 36,  # was set as a side effect of importing analysis/dmc_gp_delta.py
     "font.family": "serif",
     "font.size": 34,
     "axes.labelsize": 34,

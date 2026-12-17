@@ -23,8 +23,8 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from exact_diag_cell import Cell  # noqa: E402
-from lmg_two_mode import ground as lmg, WR  # noqa: E402
+from common.exact_cell import Cell  # noqa: E402
+from common.two_mode import lmg_ground as lmg, WR  # noqa: E402
 
 plt.rcParams.update({
     "font.family": "serif",

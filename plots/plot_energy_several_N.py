@@ -26,7 +26,7 @@ from scipy.optimize import brentq
 from scipy.special import mathieu_a
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from dmc_gp_delta import gp_energy, _ground, EPSK, NMAX  # noqa: E402
+from common.gp import gp_energy, _ground, EPSK, NMAX  # noqa: E402
 
 plt.rcParams.update({
     "font.family": "serif",

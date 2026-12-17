@@ -29,10 +29,10 @@ import time
 
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from exact_diag_cell import Cell, MODES  # noqa: E402
-from obdm_eigs_vs_N import runs, BRANCH_FROM, NMAX, measure  # noqa: E402
-from obdm_analysis import symmetrize  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from common.exact_cell import Cell, MODES  # noqa: E402
+from analysis.obdm_eigs_vs_N import runs, BRANCH_FROM, NMAX, measure  # noqa: E402
+from common.obdm import symmetrize  # noqa: E402
 
 V0S = (-10.0, -20.0, -30.0, -50.0, -100.0)
 SIZES = (2, 3, 5, 7, 10, 15, 20, 30, 40, 50)

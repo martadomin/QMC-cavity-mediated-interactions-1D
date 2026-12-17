@@ -17,7 +17,7 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from critical_window_two_mode import bogoliubov  # noqa: E402
+from common.two_mode import bogoliubov  # noqa: E402
 
 plt.rcParams.update({
     "font.family": "serif",

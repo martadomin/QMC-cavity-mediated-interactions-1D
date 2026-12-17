@@ -17,8 +17,8 @@ from matplotlib.lines import Line2D
 import matplotlib.ticker as mticker
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from critical_window_two_mode import bogoliubov  # noqa: E402  finite-N one-mode N' = (A/omega - 1)/2, below threshold
-from dmc_gp_delta import _ground, EPSK, NMAX  # noqa: E402
+from common.two_mode import bogoliubov  # noqa: E402
+from common.gp import _ground, EPSK, NMAX  # noqa: E402
 from scipy.optimize import brentq  # noqa: E402
 
 _n = np.arange(-NMAX, NMAX + 1)

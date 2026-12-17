@@ -15,8 +15,8 @@ import time
 
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from exact_diag_cell import Cell  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from common.exact_cell import Cell  # noqa: E402
 
 VGRID = (-30.0, -50.0, -70.0, -100.0)
 RUNS = [(20, M) for M in range(3, 9)] + [(50, M) for M in range(3, 7)]

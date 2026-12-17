@@ -28,8 +28,8 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from obdm_analysis import symmetrize  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from common.obdm import symmetrize  # noqa: E402
 
 NMAX = 8
 BRANCH_FROM = -29.0

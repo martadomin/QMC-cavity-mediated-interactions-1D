@@ -35,9 +35,9 @@ import numpy as np
 from scipy.optimize import brentq
 from scipy.special import gammaln
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from critical_window_two_mode import bogoliubov, two_mode, two_mode_state, Vc  # noqa: E402
-from obdm_analysis import symmetrize  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from common.two_mode import bogoliubov, two_mode, two_mode_state, Vc  # noqa: E402
+from common.obdm import symmetrize  # noqa: E402
 
 N, L = 40, 40.0
 BASE = os.path.join("numpy_arrays_DMC", "constant_density_1.0")

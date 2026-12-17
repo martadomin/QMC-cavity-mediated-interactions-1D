@@ -33,8 +33,9 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from dmc_gp_delta import analyse, gp_energy, BASE  # noqa: E402
-from pump_axis import add_pump_axis  # noqa: E402
+from analysis.dmc_gp_delta import analyse, BASE  # noqa: E402
+from common.gp import gp_energy  # noqa: E402
+from common.pump_axis import add_pump_axis  # noqa: E402
 
 plt.rcParams.update({
     "font.family": "serif",

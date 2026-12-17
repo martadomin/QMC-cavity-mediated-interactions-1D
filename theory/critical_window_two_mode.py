@@ -21,73 +21,10 @@ import numpy as np
 from scipy.linalg import eigh_tridiagonal
 from scipy.optimize import brentq, curve_fit
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from dmc_gp_delta import _ground, NMAX, EPSK  # noqa: E402
-
-n = np.arange(-NMAX, NMAX + 1)
-COS = 0.5 * (np.eye(len(n), k=1) + np.eye(len(n), k=-1))
-EPS = 2 * np.pi ** 2
-Vc = lambda N: EPS * N / (N - 1)
-
-
-def gp_orbital(V0, N):
-    """GP orbital coefficients at (V0, N); uniform at and below threshold."""
-    R = (N - 1) / N
-    f = lambda A: A - V0 * R * _ground(A)[1]
-    lo, hi = V0 * R, -1e-8
-    A = brentq(f, lo, hi, xtol=1e-14, rtol=1e-14) if (V0 < 0 and f(lo) * f(hi) < 0) else 0.0
-    w, v = np.linalg.eigh(np.diag(EPSK * n.astype(float) ** 2) + A * COS)
-    return v[:, 0] * np.sign(v[NMAX, 0])
-
-
-def two_mode_state(V0, N, V_int=None):
-    """Even ground state psi(n_A) of H2 on the GP orbitals at V0 (interaction strength V_int, default V0), hop, diagonal, t.
-    N even. Even sector: basis (|k> + |N-k>)/sqrt(2), k < N/2, plus |N/2>; tridiagonal, so stable when the branches decouple."""
-    c = gp_orbital(V0, N)
-    cp, cm = c * (n % 2 == 0), c * (n % 2 != 0)
-    cp /= np.linalg.norm(cp)
-    cm = cm / np.linalg.norm(cm) if np.linalg.norm(cm) > 1e-12 else np.where(np.abs(n) == 1, 1 / np.sqrt(2), 0.0)
-    a, b = (cp + cm) / np.sqrt(2), (cp - cm) / np.sqrt(2)
-    Tk = EPSK * n.astype(float) ** 2
-    T, t, Th = a @ (Tk * a), a @ (Tk * b), a @ COS @ a
-    k = np.arange(N + 1)
-    hop = np.sqrt((k[:-1] + 1) * (N - k[:-1]))
-    d = N * T + (V0 if V_int is None else V_int) / (2 * N) * Th ** 2 * ((2 * k - N) ** 2 - N)
-    m = N // 2
-    de, oe = d[:m + 1].copy(), t * hop[:m].copy()
-    oe[-1] *= np.sqrt(2)
-    w, v = eigh_tridiagonal(de, oe, select="i", select_range=(0, 2))
-    p = np.abs(v[:, 0])
-    psi = np.concatenate([p[:-1] / np.sqrt(2), [p[-1]], p[:-1][::-1] / np.sqrt(2)])
-    return psi, hop, d, t, w
-
-
-def two_mode(V0, N):
-    """(N - lambda_0, first gap in the even sector, first gap, <(n_A - N/2)^2>) of the two-mode ground state, N even."""
-    psi, hop, d, t, w = two_mode_state(V0, N)
-    k = np.arange(N + 1)
-    g = psi[:-1] @ (psi[1:] * hop)
-    w_all = eigh_tridiagonal(d, t * hop, eigvals_only=True, select="i", select_range=(0, 1))
-    return N / 2 - g, w[1] - w[0], w_all[1] - w_all[0], (psi ** 2) @ (k - N / 2) ** 2
-
-
-def bogoliubov(V0, N):
-    """Analytic one-mode N' and frequency, below threshold (V0 > -Vc(N))."""
-    R = (N - 1) / N
-    A, om2 = EPS + V0 * R / 2, EPS * (EPS + V0 * R)
-    return 0.5 * (A / np.sqrt(om2) - 1), np.sqrt(om2)
-
-
-def two_mode_quartic(M=400):
-    """<q^2>, gaps of H = p^2/2 + q^4/4, in a harmonic-oscillator basis."""
-    a = np.diag(np.sqrt(np.arange(1, M)), 1)
-    q = (a + a.T) / np.sqrt(2)
-    p2 = -((a - a.T) @ (a - a.T)) / 2
-    H = 0.5 * p2 + 0.25 * np.linalg.matrix_power(q, 4)
-    H = H[:M - 6, :M - 6]
-    w, v = np.linalg.eigh(H)
-    q2 = (q @ q)[:M - 6, :M - 6]
-    return v[:, 0] @ q2 @ v[:, 0], w[1] - w[0], w[2] - w[0]
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from common.gp import _ground, NMAX, EPSK  # noqa: E402
+from common.gp import EPSK, NMAX, _ground, n, COS, gp_orbital  # noqa: E402  (moved to common/)
+from common.two_mode import EPS, Vc, two_mode_state, two_mode, bogoliubov, two_mode_quartic  # noqa: E402  (moved to common/)
 
 
 def main():

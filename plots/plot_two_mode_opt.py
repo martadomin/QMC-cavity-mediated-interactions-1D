@@ -16,7 +16,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from pump_axis import add_pump_axis  # noqa: E402
+from common.pump_axis import add_pump_axis  # noqa: E402
 
 plt.rcParams.update({
     "font.family": "serif",

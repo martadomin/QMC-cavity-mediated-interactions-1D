@@ -20,9 +20,10 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from branch_two_mode import solve, scalars, gp_cell  # noqa: E402
+from common.two_mode import solve, scalars, gp_cell  # noqa: E402
 
 plt.rcParams.update({
+    "axes.titlesize": 36,  # was set as a side effect of importing analysis/dmc_gp_delta.py
     "font.family": "serif",
     "font.size": 30,
     "axes.labelsize": 32,

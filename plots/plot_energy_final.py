@@ -28,7 +28,7 @@ from matplotlib.lines import Line2D
 from scipy.optimize import brentq
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from dmc_gp_delta import _ground, gp_energy, NMAX, EPSK  # noqa: E402
+from common.gp import _ground, gp_energy, NMAX, EPSK  # noqa: E402
 
 plt.rcParams.update({
     "font.family": "serif",

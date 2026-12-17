@@ -25,7 +25,7 @@ from matplotlib.lines import Line2D
 from matplotlib.transforms import Bbox
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from obdm_eigs_vs_N import measure  # noqa: E402
+from analysis.obdm_eigs_vs_N import measure  # noqa: E402
 
 plt.rcParams.update({
     "font.family": "serif",

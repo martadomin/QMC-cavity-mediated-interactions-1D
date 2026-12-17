@@ -31,7 +31,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from dmc_gp_delta import analyse, BASE, OUT  # noqa: E402
+from analysis.dmc_gp_delta import analyse, BASE, OUT  # noqa: E402
 
 plt.rcParams.update({
     "font.family": "serif",

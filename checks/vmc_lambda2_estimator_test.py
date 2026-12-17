@@ -30,8 +30,8 @@ from math import lgamma
 
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from exact_diag_cell import Cell  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from common.exact_cell import Cell  # noqa: E402
 
 CASES = [(10, -20.0), (10, -30.0), (10, -50.0), (20, -30.0)]
 JASTROW = [(10, 2.0), (20, 2.0)]                                  # (N, b) for the Jastrow-type trial
