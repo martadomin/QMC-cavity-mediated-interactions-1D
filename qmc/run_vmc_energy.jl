@@ -8,7 +8,7 @@
 
 using NPZ, Printf, ProgressMeter, Base.Threads, Statistics
 
-include(joinpath(@__DIR__, "..", "src", "VMCCore.jl"))
+include(joinpath(@__DIR__, "..", "common", "qmc_core", "VMCCore.jl"))
 
 density_val     = 1.0
 N_list          = [15, 20, 25, 30, 35, 40]

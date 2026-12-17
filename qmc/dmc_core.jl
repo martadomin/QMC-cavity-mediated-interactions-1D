@@ -1,7 +1,7 @@
 using Random, Plots, Statistics, ProgressMeter, NPZ, Dierckx, Printf, Roots
 using Base.Threads
 
-include(joinpath(@__DIR__, "..", "src", "VMCCore.jl"))
+include(joinpath(@__DIR__, "..", "common", "qmc_core", "VMCCore.jl"))
 # NOTE (flagged, not silently resolved): this used to be a *second*, locally
 # redefined copy of get_periodic_difference, map_to_unit_cell, find_k_contact,
 # and interpolated_wave_function. The local interpolated_wave_function used

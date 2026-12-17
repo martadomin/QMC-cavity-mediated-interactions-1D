@@ -1,6 +1,6 @@
 using NPZ, DelimitedFiles, Printf, ProgressMeter, Base.Threads, Plots, LinearAlgebra
 
-include(joinpath(@__DIR__, "..", "src", "VMCCore.jl"))
+include(joinpath(@__DIR__, "..", "common", "qmc_core", "VMCCore.jl"))
 
 # 0 --> Density is kept constant
 # 1 --> Length/Size of the system is kept constant
