@@ -304,7 +304,7 @@ do not commute with H (n(x), S(k), ρ₁) use the extrapolation 2·DMC − VMC.
   every step for every particle (input for the Leggett bound, which needs the density minima).
 
 # Returns
-Tuple `(energies, energy, hist_1d, hist_2d, SSF, walker_positions, obdm, n_cell)`:
+Tuple `(energies, energy, hist_1d, hist_2d, SSF, walker_positions, obdm, n_cell, obdm_modes, obdm_modes_series)`:
 - `energies`: Mean local energy of the post-branching population at each step.
 - `energy`: Average energy after equilibration (error: `blocking_error` on `energies`).
 - `hist_1d`: Mixed 1D density, normalized to unit integral.
@@ -315,14 +315,19 @@ Tuple `(energies, energy, hist_1d, hist_2d, SSF, walker_positions, obdm, n_cell)
   (nb = max(num_bins, 25·L·k_lat/2π)), normalized so ∫ρ₁(x,x)dx = N.
 - `n_cell`: Mixed density folded into one cavity period, x ∈ [-λ/2, λ/2), normalized to
   mean 1 (n(x)/n̄).
+- `obdm_modes`: Mixed mode-resolved OBDM ρ_ab in the cell modes 1, √2 cos k_lat x, √2 sin k_lat x, … (n ≤ `obdm_modes_nmax`),
+  in atoms (`accumulate_obdm_modes!`: `obdm_modes_K` grid points per cavity period instead of one random x').
+  Measured at the same steps as ρ₁. Zeros if `compute_obdm` or `compute_obdm_modes` is off.
+- `obdm_modes_series`: The same for each measurement step (n_meas × D × D), for error bars.
 """
 function DMC_part_w_inter(num_particles::Int64, num_steps::Int64, num_walkers::Int64, num_bins::Int64, Δτ::Float64, E_T::Float64, α::Float64, V0::Float64, L::Float64, ψ_2, k_contact::Float64, long_range::Bool, fermi_stats::Bool, contact::Bool, importance_sampling::Bool, previous_walkers::Bool;
                           k_lat::Float64 = 2π, k_L::Float64 = 0.0, reatto_chester::Bool = false,
                           walker_file::String = "", burn_in_frac::Float64 = 0.2, pop_feedback::Float64 = 0.1,
                           quadratic::Bool = true,
                           compute_obdm::Bool = true, obdm_every::Int = 10, z2_shift_prob::Float64 = 0.1,
-                          vmc_init_sweeps::Int = 200, verbose_every::Int = 0, n_cell_bins::Int = 200
-                          )::Tuple{Vector{Float64}, Float64, Vector{Float64}, Matrix{Float64}, Vector{ComplexF64}, Matrix{Float64}, Matrix{Float64}, Vector{Float64}}
+                          vmc_init_sweeps::Int = 200, verbose_every::Int = 0, n_cell_bins::Int = 200,
+                          compute_obdm_modes::Bool = true, obdm_modes_nmax::Int = 4, obdm_modes_K::Int = 12
+                          )::Tuple{Vector{Float64}, Float64, Vector{Float64}, Matrix{Float64}, Vector{ComplexF64}, Matrix{Float64}, Matrix{Float64}, Vector{Float64}, Matrix{Float64}, Array{Float64,3}}
 
     # === Basic parameters ===
     dx = L / num_bins
@@ -420,6 +425,17 @@ function DMC_part_w_inter(num_particles::Int64, num_steps::Int64, num_walkers::I
     thread_SSF_storage = [zeros(ComplexF64, length(k_vec)) for _ in 1:nt]
     thread_obdm_storage = [zeros(Float64, compute_obdm ? nb_obdm : 1, compute_obdm ? nb_obdm : 1) for _ in 1:nt]
     thread_obdm_weight = zeros(Float64, nt)
+    # Mode-resolved OBDM: per-thread accumulators of the current measurement step, reduced after each step
+    do_modes = compute_obdm && compute_obdm_modes
+    D_modes = 2obdm_modes_nmax + 1
+    thread_modes_step = [zeros(Float64, D_modes, D_modes) for _ in 1:nt]
+    thread_modes_weight = zeros(Float64, nt)
+    thread_f_i = [zeros(D_modes) for _ in 1:nt]
+    thread_g = [zeros(D_modes) for _ in 1:nt]
+    thread_f_q = [zeros(D_modes) for _ in 1:nt]
+    modes_total = zeros(Float64, D_modes, D_modes)
+    W_modes = 0.0
+    modes_series = Matrix{Float64}[]
     thread_rand_nums_buffer = [zeros(num_particles) for _ in 1:nt]
     thread_drift_force = [zeros(num_particles) for _ in 1:nt]
     thread_x_old = [zeros(num_particles) for _ in 1:nt]
@@ -547,6 +563,13 @@ function DMC_part_w_inter(num_particles::Int64, num_steps::Int64, num_walkers::I
                     accumulate_obdm!(thread_obdm_storage[tid], x_new, thread_x_tmp[tid], num_particles, L, nb_obdm, ψ_t,
                                      k_L, k_contact, α, long_range, fermi_stats, reatto_chester, contact, Float64(M))
                     thread_obdm_weight[tid] += M
+                    if do_modes
+                        accumulate_obdm_modes!(thread_modes_step[tid], thread_f_i[tid], thread_g[tid], thread_f_q[tid],
+                                               x_new, thread_x_tmp[tid], num_particles, L, k_lat, obdm_modes_nmax,
+                                               obdm_modes_K, ψ_t, k_L, k_contact, α, long_range, fermi_stats,
+                                               reatto_chester, contact, Float64(M))
+                        thread_modes_weight[tid] += M
+                    end
                 end
 
                 # --- Store surviving walker(s) ---
@@ -556,6 +579,19 @@ function DMC_part_w_inter(num_particles::Int64, num_steps::Int64, num_walkers::I
                     append!(thread_new_F_storage[tid], F_new)
                 end
             end
+        end
+
+        # === Mode-resolved OBDM of this step: reduce over threads, keep the per-step value for error bars ===
+        if measure_obdm && do_modes
+            S_step = sum(thread_modes_step)
+            W_step = sum(thread_modes_weight)
+            if W_step > 0
+                modes_total .+= S_step
+                W_modes += W_step
+                push!(modes_series, (S_step .+ S_step') ./ (2W_step))
+            end
+            foreach(A -> fill!(A, 0.0), thread_modes_step)
+            fill!(thread_modes_weight, 0.0)
         end
 
         # === Aggregate step results ===
@@ -621,5 +657,16 @@ function DMC_part_w_inter(num_particles::Int64, num_steps::Int64, num_walkers::I
     n_cell = sum(thread_cell_storage)
     n_cell = sum(n_cell) > 0 ? n_cell ./ mean(n_cell) : n_cell
 
-    return energies, energy, hist_1d_normalized, hist_2d_normalized, SSF_normalized, walker_positions, obdm, n_cell
+    # Mode-resolved OBDM: weighted mean over all measurement steps, and the per-step series
+    obdm_modes = W_modes > 0 ? (modes_total .+ modes_total') ./ (2W_modes) : zeros(Float64, D_modes, D_modes)
+    obdm_modes_series = zeros(Float64, length(modes_series), D_modes, D_modes)
+    for (s, B) in enumerate(modes_series)
+        obdm_modes_series[s, :, :] .= B
+    end
+    if W_modes > 0
+        @printf("Mode OBDM trace Σρ_aa: %.4f (expected ≤ N = %d)\n", sum(obdm_modes[a, a] for a in 1:D_modes), num_particles)
+    end
+
+    return energies, energy, hist_1d_normalized, hist_2d_normalized, SSF_normalized, walker_positions, obdm, n_cell,
+           obdm_modes, obdm_modes_series
 end

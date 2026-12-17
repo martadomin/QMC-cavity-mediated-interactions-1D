@@ -51,9 +51,9 @@ BRANCH_FROM = -29.0         # the rebuild needs separated branches
 
 
 def stored(base):
-    """(V, dtau, mixed matrix, extrapolated matrix) of every 1200-walker run."""
+    """(V, dtau, mixed matrix, extrapolated matrix) of every 1200-walker run at this N (the folders also hold other N)."""
     out = []
-    for f in glob.glob(os.path.join(base, "constant_density_1.0", "obdm", "V0=*", "obdm_extrap_1200_*_IS.npy")):
+    for f in glob.glob(os.path.join(base, "constant_density_1.0", "obdm", "V0=*", f"obdm_extrap_1200_*_{N}_*_{L:.1f}_IS.npy")):
         m = re.match(r"obdm_extrap_\d+_([\d.]+)_\d+_\d+_(-[\d.]+)_", os.path.basename(f))
         out.append((float(m[2]) * N, float(m[1]), np.load(f.replace("obdm_extrap_", "obdm_")), np.load(f)))
     return sorted(out, key=lambda r: (-r[0], r[1]))

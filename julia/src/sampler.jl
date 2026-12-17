@@ -30,6 +30,70 @@ function accumulate_obdm!(G::Matrix{Float64}, x_coord::Vector{Float64}, x_tmp::V
     return nothing
 end
 
+"""
+    mode_values!(f, x, k_lat, n_max)
+
+Fills f (length 2 n_max + 1) with the cell modes of the q = 0 Bloch sector of the cavity lattice,
+f₁ = 1, f₂ₙ = √2 cos(n k_lat x), f₂ₙ₊₁ = √2 sin(n k_lat x), n = 1 … n_max (orthonormal over one period).
+"""
+@inline function mode_values!(f::Vector{Float64}, x::Float64, k_lat::Float64, n_max::Int)
+    f[1] = 1.0
+    @inbounds for n in 1:n_max
+        s, c = sincos(n * k_lat * x)
+        f[2n] = sqrt(2.0) * c
+        f[2n + 1] = sqrt(2.0) * s
+    end
+    return f
+end
+
+"""
+    accumulate_obdm_modes!(R, f_i, g, f_q, x_coord, x_tmp, num_part, L, k_lat, n_max, K, psi_interp, k_L, k_contact, α,
+                           long_range, fermi_stats, reatto_chester, contact, weight=1.0)
+
+Mode-resolved McMillan estimator of the one-body density matrix, ρ_ab = ∫∫ f_a(x) ρ₁(x,x') f_b(x') dx dx' / L
+(the cell modes f of `mode_values!`, normalised on the box), i.e. the occupations and coherences of the modes directly,
+in units of atoms (Σ_a ρ_aa = N if only these modes are populated; at g = 0 the ground state lives in the cosines).
+
+For each particle i the displaced position x' runs over K points equally spaced by λ/K (λ = 2π/k_lat), starting at one
+uniform random x₀ in the box, and
+    R[a, b] += weight · f_a(x_i) · (1/K) Σ_q f_b(x'_q) Ψ_T(…x'_q…)/Ψ_T(…x_i…).
+Unbiased for any Ψ_T (each x'_q alone is uniform in the box). Compared with one random x' per particle (`accumulate_obdm!`),
+the grid integrates the x' dependence within a cell almost exactly (exactly for a trigonometric polynomial of degree < K),
+which removes the noise of the x' sampling: for λ₂ ~ 10⁻³ the variance per unit cost drops by 30–1000×
+(python/vmc_lambda2_estimator_test.py). Cost: K Ψ_T ratios per particle. `f_i`, `g`, `f_q` are buffers of length 2 n_max + 1.
+"""
+function accumulate_obdm_modes!(R::Matrix{Float64}, f_i::Vector{Float64}, g::Vector{Float64}, f_q::Vector{Float64},
+                                x_coord::Vector{Float64}, x_tmp::Vector{Float64}, num_part::Int, L::Float64,
+                                k_lat::Float64, n_max::Int, K::Int, psi_interp,
+                                k_L::Float64, k_contact::Float64, α::Float64,
+                                long_range::Bool, fermi_stats::Bool, reatto_chester::Bool, contact::Bool,
+                                weight::Float64 = 1.0)
+    nm = 2n_max + 1
+    step_q = (2π / k_lat) / K
+    copyto!(x_tmp, x_coord)
+    @inbounds for i in 1:num_part
+        fill!(g, 0.0)
+        x0 = L * rand() - L/2
+        for q in 0:(K - 1)
+            xp = mod(x0 + q * step_q + L/2, L) - L/2
+            x_tmp[i] = xp
+            r = exp(update_log_wave_function_after_move(x_coord, x_tmp, num_part, psi_interp, L,
+                        k_L, k_contact, α, long_range, fermi_stats, reatto_chester, contact))
+            mode_values!(f_q, xp, k_lat, n_max)
+            for b in 1:nm
+                g[b] += r * f_q[b]
+            end
+        end
+        x_tmp[i] = x_coord[i]
+        mode_values!(f_i, x_coord[i], k_lat, n_max)
+        c = weight / K
+        for b in 1:nm, a in 1:nm
+            R[a, b] += c * f_i[a] * g[b]
+        end
+    end
+    return nothing
+end
+
 # ------------------------------------------
 # Final Metropolis Implementation
 # ------------------------------------------
@@ -79,6 +143,13 @@ Runs a Metropolis VMC simulation of a 1D periodic system with a pair-product tri
 11. `Vector{Float64}`: Z₂ order parameter Θ = (1/N) Σᵢ cos(k_lat xᵢ) at each measurement.
 12. `Vector{Float64}`: Density folded into one cavity period (x mod λ, `n_cell_bins` bins),
     every step, normalized to mean 1 (input for the Leggett bound).
+13. `Matrix{Float64}`: Mode-resolved OBDM ρ_ab (`accumulate_obdm_modes!`), (2 n_max + 1)², in atoms, basis of
+    `mode_values!`: 1, √2 cos k_lat x, √2 sin k_lat x, √2 cos 2k_lat x, … Zeros if `compute_obdm` or `compute_obdm_modes` is off.
+14. `Array{Float64,3}`: The same, averaged over blocks of `obdm_modes_block` measurements (n_blocks × D × D),
+    for error bars (blocking).
+
+Mode-resolved OBDM keywords: `compute_obdm_modes` (default true; only with `compute_obdm`), `obdm_modes_nmax` (harmonics,
+default 4), `obdm_modes_K` (grid points per cavity period, default 12), `obdm_modes_block` (measurements per block, default 100).
 
 # Example
 ```julia
@@ -92,7 +163,9 @@ function metropolis(num_part::Int, num_steps::Int, num_bins::Int, delta::Float64
                     long_range::Bool, fermi_stats::Bool, reatto_chester::Bool, contact::Bool;
                     global_move_prob::Float64 = 0.2, step_block::Int = 10, compute_zoom::Bool = true,
                     compute_energy::Bool = false, compute_ssf::Bool = true, compute_g2::Bool = false,
-                    compute_obdm::Bool = true, show_plot::Bool = false, n_cell_bins::Int = 200)
+                    compute_obdm::Bool = true, show_plot::Bool = false, n_cell_bins::Int = 200,
+                    compute_obdm_modes::Bool = true, obdm_modes_nmax::Int = 4, obdm_modes_K::Int = 12,
+                    obdm_modes_block::Int = 100)
 
     # ---------------- Binning for n(x) and g2 ----------------
     x_min    = compute_zoom ? -0.5 : -L/2
@@ -124,6 +197,15 @@ function metropolis(num_part::Int, num_steps::Int, num_bins::Int, delta::Float64
     nb_obdm = max(num_bins, round(Int, 25 * L * k_lat / (2π)))
     obdm    = zeros(Float64, compute_obdm ? nb_obdm : 1, compute_obdm ? nb_obdm : 1)
     n_obdm  = 0
+
+    # Mode-resolved OBDM (accumulate_obdm_modes!), measured together with ρ₁ when compute_obdm is on
+    do_modes  = compute_obdm && compute_obdm_modes
+    D_modes   = 2obdm_modes_nmax + 1
+    modes     = zeros(Float64, D_modes, D_modes)
+    modes_blk = zeros(Float64, D_modes, D_modes)
+    modes_blocks = Matrix{Float64}[]
+    n_modes = 0; n_blk = 0
+    f_i_buf = zeros(D_modes); g_buf = zeros(D_modes); f_q_buf = zeros(D_modes)
 
     # ---------------- Initial configuration and equilibration ----------------
     shift_period = 2π / k_lat          # physical period of the cavity potential
@@ -227,7 +309,24 @@ function metropolis(num_part::Int, num_steps::Int, num_bins::Int, delta::Float64
                                  k_L, k_contact, α, long_range, fermi_stats, reatto_chester, contact)
                 n_obdm += 1
             end
+
+            if do_modes
+                accumulate_obdm_modes!(modes_blk, f_i_buf, g_buf, f_q_buf, x_coord, x_tmp, num_part, L, k_lat,
+                                       obdm_modes_nmax, obdm_modes_K, psi_interp, k_L, k_contact, α,
+                                       long_range, fermi_stats, reatto_chester, contact)
+                n_blk += 1
+                if n_blk == obdm_modes_block
+                    modes .+= modes_blk
+                    n_modes += n_blk
+                    push!(modes_blocks, (modes_blk .+ modes_blk') ./ (2n_blk))
+                    fill!(modes_blk, 0.0); n_blk = 0
+                end
+            end
         end
+    end
+    if do_modes && n_blk > 0                       # incomplete last block: in the mean, not in the block list
+        modes .+= modes_blk
+        n_modes += n_blk
     end
 
     println("N=$num_part, V0=$V0: global moves attempted $global_move_attempts, accepted $global_move_accepts")
@@ -262,6 +361,13 @@ function metropolis(num_part::Int, num_steps::Int, num_bins::Int, delta::Float64
 
     sum(hist_cell) > 0 && (hist_cell ./= sum(hist_cell) / n_cell_bins)
 
+    n_modes > 0 && (modes .= (modes .+ modes') ./ (2n_modes))
+    modes_blocks_arr = zeros(Float64, length(modes_blocks), D_modes, D_modes)
+    for (b, B) in enumerate(modes_blocks)
+        modes_blocks_arr[b, :, :] .= B
+    end
+
     return E_mean, E_sq_mean, SSF, hist_1d, hist_2d, acceptance_ratio,
-           E_local_values[1:idx_meas], E_kin_m, E_pot_m, obdm, Θ_values[1:idx_meas], hist_cell
+           E_local_values[1:idx_meas], E_kin_m, E_pot_m, obdm, Θ_values[1:idx_meas], hist_cell,
+           modes, modes_blocks_arr
 end

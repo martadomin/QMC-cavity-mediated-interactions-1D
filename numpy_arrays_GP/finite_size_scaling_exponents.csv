@@ -1,0 +1,6 @@
+quantity,exponent_fit_N15_50,amplitude
+exact N-lambda0, Hartree,0.47398,0.09391
+exact lambda1,   Hartree,0.47440,0.09369
+LMG   N-lambda0, Hartree,0.47849,0.08669
+exact lambda1,   2pi^2,0.60187,0.04849
+LMG   lambda1,   2pi^2,0.60010,0.04637

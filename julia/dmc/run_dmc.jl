@@ -6,7 +6,7 @@
 # For every (N, V0_kac) point:
 #   1. VMC reference with the same Ψ_T and grids (energy, n(x), S(k), ρ₁).
 #   2. Quadratic (second-order) DMC at the chosen Δτ (mixed estimators).
-#   3. Extrapolated estimators 2·O_DMC − O_VMC for n(x), S(k), ρ₁.
+#   3. Extrapolated estimators 2·O_DMC − O_VMC for n(x), S(k), ρ₁ (binned grid and mode-resolved).
 #
 # Usage (from the repository root):
 #   julia -t auto julia/dmc/run_dmc.jl           # all points, one after the other
@@ -18,6 +18,9 @@
 #   julia -t auto julia/dmc/run_dmc.jl --V0kac -25 --N 40 --walkers 1200 --tau 8 --branch
 #                                                # single-branch Ψ_T from python/branch_trial.py: no Z₂ moves,
 #                                                # output in numpy_arrays_DMC_branch/
+#   julia -t auto julia/dmc/run_dmc.jl --V0kac -30 --N 10 --walkers 1200 --tau 32 --vmc-sweeps 800000 --cat --outdir numpy_arrays_DMC_cat_modes
+#                                                # --outdir: write under this folder instead of numpy_arrays_DMC[_branch|_cat]
+#                                                # (new runs next to existing ones with the same parameters, nothing overwritten)
 #
 # Inputs needed: numpy_arrays_VMC/wavefunction/V0=.../wavefunction_*.npy
 
@@ -46,6 +49,8 @@ n_vmc_sweeps  = 10^5                    # VMC reference: sweeps (× N single-par
 k_lat         = 2π
 α             = 1.0
 k_L           = 0.0
+obdm_modes_nmax = 4                     # mode-resolved OBDM: harmonics 0 … 4 of the cavity period (cos and sin); λ₂ exact to 1e-4 at V0_kac = -100
+obdm_modes_K    = 12                    # grid points per cavity period for x' (> 2 n_max: no aliasing of the top harmonic)
 
 fermi_stats, reatto_chester, contact, long_range = false, false, false, true
 importance_sampling = true
@@ -72,6 +77,7 @@ branch_trial && (z2_shift_prob = 0.0)
 cat_trial = haskey(opts, "cat")             # Z₂-symmetric Ψ_T from python/cat_trial.py: same moves as the default trial
 vmc_global_prob = branch_trial ? 0.0 : 0.2
 point_args = opts["points"]
+outdir = haskey(opts, "outdir") ? opts["outdir"][1] : ""
 
 points = [(N, Vk) for Vk in V0_kac_list for N in N_list]
 
@@ -93,6 +99,7 @@ for (num_particles, V0_kac) in selected
     println("\n==================== N = $num_particles, V0_kac = $V0_kac (V0 = $V0), L = $L ====================")
 
     base = @sprintf "numpy_arrays_DMC%s/constant_density_%.1f" (branch_trial ? "_branch" : cat_trial ? "_cat" : "") density_val
+    isempty(outdir) || (base = joinpath(outdir, @sprintf("constant_density_%.1f", density_val)))
     V0_dir = @sprintf "V0=%.3f" V0
     out(sub, name) = (p = joinpath(base, sub, V0_dir, name * ".npy"); mkpath(dirname(p)); p)
     tag_vmc = @sprintf("%d_%.3f_%.1f", num_particles, V0, L)
@@ -118,11 +125,12 @@ for (num_particles, V0_kac) in selected
     # 1. VMC reference (same Ψ_T and grids as the DMC estimators)
     # -----------------------------------------------
     t_vmc = @elapsed begin
-        E_vmc, _, SSF_vmc, hist_1d_vmc, _, _, E_arr_vmc, _, _, obdm_vmc, _, ncell_vmc = metropolis(
+        E_vmc, _, SSF_vmc, hist_1d_vmc, _, _, E_arr_vmc, _, _, obdm_vmc, _, ncell_vmc, modes_vmc, modes_blocks_vmc = metropolis(
             num_particles, n_vmc_sweeps * num_particles, num_bins, 1.0, L, V0, k_lat,
             FastSpline2D(ψ_2), k_L, k_contact, α, long_range, fermi_stats, reatto_chester, contact;
             global_move_prob = vmc_global_prob, step_block = num_particles, compute_zoom = false,
-            compute_energy = true, compute_ssf = true, compute_g2 = false, compute_obdm = true)
+            compute_energy = true, compute_ssf = true, compute_g2 = false, compute_obdm = true,
+            obdm_modes_nmax = obdm_modes_nmax, obdm_modes_K = obdm_modes_K)
     end
     E_vmc_err = blocking_error(E_arr_vmc) * num_particles
     @printf("VMC: E = %.4f ± %.4f  (%.0f s)\n", E_vmc, E_vmc_err, t_vmc)
@@ -131,19 +139,23 @@ for (num_particles, V0_kac) in selected
     NPZ.npzwrite(out("SSF",     "SSF_vmc_"    * tag_vmc), SSF_vmc)
     NPZ.npzwrite(out("obdm",    "obdm_vmc_"   * tag_vmc), obdm_vmc)
     NPZ.npzwrite(out("n_cell",  "ncell_vmc_"  * tag_vmc), ncell_vmc)    # n(x mod λ)/n̄
+    # mode-resolved OBDM (basis 1, √2 cos k x, √2 sin k x, √2 cos 2k x, …; julia/src/sampler.jl mode_values!)
+    NPZ.npzwrite(out("obdm_modes", "obdm_modes_vmc_"        * tag_vmc), modes_vmc)
+    NPZ.npzwrite(out("obdm_modes", "obdm_modes_blocks_vmc_" * tag_vmc), modes_blocks_vmc)
 
     # -----------------------------------------------
     # 2. DMC
     # -----------------------------------------------
     println("\n--- DMC Δτ = $Δτ, $num_steps steps, $num_walkers walkers ---")
     t_dmc = @elapsed begin
-        energies, energy, hist_1d, hist_2d, SSF, final_walkers, obdm, ncell = DMC_part_w_inter(
+        energies, energy, hist_1d, hist_2d, SSF, final_walkers, obdm, ncell, modes, modes_series = DMC_part_w_inter(
             num_particles, num_steps, num_walkers, num_bins, Δτ, E_vmc, α,
             V0, L, ψ_2, k_contact, long_range, fermi_stats, contact,
             importance_sampling, false;
             k_lat = k_lat, k_L = k_L, reatto_chester = reatto_chester,
             burn_in_frac = burn_in_frac, compute_obdm = true, obdm_every = obdm_every,
-            z2_shift_prob = z2_shift_prob, quadratic = quadratic)
+            z2_shift_prob = z2_shift_prob, quadratic = quadratic,
+            obdm_modes_nmax = obdm_modes_nmax, obdm_modes_K = obdm_modes_K)
     end
     energy_err = blocking_error(energies[floor(Int, burn_in_frac * num_steps)+1:end])
     @printf("DMC: E = %.4f ± %.4f,  E/N = %.5f ± %.5f   (VMC: E/N = %.5f)  (%.0f s)\n",
@@ -157,6 +169,8 @@ for (num_particles, V0_kac) in selected
     NPZ.npzwrite(out("obdm",     "obdm_"     * core), obdm)
     NPZ.npzwrite(out("walkers",  "walkers_"  * core), final_walkers)
     NPZ.npzwrite(out("n_cell",   "ncell_"    * core), ncell)              # n(x mod λ)/n̄
+    NPZ.npzwrite(out("obdm_modes", "obdm_modes_"        * core), modes)
+    NPZ.npzwrite(out("obdm_modes", "obdm_modes_series_" * core), modes_series)   # per measurement step, for error bars
 
     # -----------------------------------------------
     # 3. Extrapolated estimators 2·DMC − VMC
@@ -164,6 +178,7 @@ for (num_particles, V0_kac) in selected
     NPZ.npzwrite(out("hist_1d", "hist1d_extrap_" * core), 2 .* hist_1d .- hist_1d_vmc)
     NPZ.npzwrite(out("SSF",     "SSF_extrap_"    * core), 2 .* SSF .- SSF_vmc)
     NPZ.npzwrite(out("obdm",    "obdm_extrap_"   * core), 2 .* obdm .- obdm_vmc)
+    NPZ.npzwrite(out("obdm_modes", "obdm_modes_extrap_" * core), 2 .* modes .- modes_vmc)
     println("Saved to $base/*/$V0_dir/")
 end
 println("\nAll selected points done.")
