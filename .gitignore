@@ -1,11 +1,21 @@
-# Simulation output (large, regenerable, machine-specific)
+# Raw simulation output (large, regenerable; lives in $CAVITY_DATA, linked into the repo with junctions / symlinks)
 data/
 numpy_arrays_VMC*/
 numpy_arrays_DMC*/
+
+# Diagnostic figures written next to the raw data
 imag_DMC/
+imag_MF/
+imag_OBDM/
+imag_VMC/
+
+# Run logs
+logs/
+*.log
+*.err
 
 # Julia
-julia/Manifest.toml
+Manifest.toml
 *.jl.cov
 *.jl.*.cov
 *.jl.mem
@@ -20,13 +30,3 @@ __pycache__/
 Thumbs.db
 .vscode/
 *.swp
-
-# Run logs
-*.log
-*.err
-
-# Diagnostic figures
-imag_MF/
-imag_OBDM/
-imag_VMC/
-
