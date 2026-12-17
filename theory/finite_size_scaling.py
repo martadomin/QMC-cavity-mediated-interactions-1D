@@ -1,22 +1,22 @@
 """
-Finite-size scaling in the critical window: exact many-body (single-cell diagonalisation, python/exact_diag_cell.Cell) against the
-two-mode LMG model (python/lmg_two_mode.py).
+Finite-size scaling in the critical window: exact many-body (single-cell diagonalisation, common/exact_cell.Cell) against the
+two-mode LMG model (common/two_mode.py).
 
 Thresholds (both recorded): V_c = 2 pi^2 (N -> infinity, the LMG critical point and the mean-field threshold, threshold 0) and the finite-N
-Hartree value V_c(N) = 2 pi^2 N/(N-1) (threshold 1, as in python/plots/plot_depletion_collapse.py, where the DMC exponent 0.47 was fitted).
+Hartree value V_c(N) = 2 pi^2 N/(N-1) (threshold 1, as in plots/plot_depletion_collapse.py, where the DMC exponent 0.47 was fitted).
     t = 1 - |V0| / V_c,   s = t N^(2/3)   (s > 0: uniform side, s < 0: ordered side).
 Observables per (N, threshold, s):
   E0/N, lambda_0, lambda_1, lambda_2 of the Z2-even ground state (the cat);
   gap_eo   = E_odd,0 - E_even,0   (even-odd, tunnelling splitting of the cat doublet; the parity is (-1)^{sum of odd-n occupations},
                                     in LMG (-1)^{n_1});
   gap_even = E_even,1 - E_even,0   (lowest excitation in the even sector).
-Exact: M = 4 modes for every N; checked against M + 1 (and M + 2 for small N), see column M and python/plots/plot_finite_size_scaling.py.
+Exact: M = 4 modes for every N; checked against M + 1 (and M + 2 for small N), see column M and plots/plot_finite_size_scaling.py.
 LMG: even and odd n_1 blocks diagonalised separately (no mixing of the nearly degenerate cat doublet).
 
 Runs at below-normal priority with 2 BLAS threads, to leave the CPU to the DMC batch.
 
-Usage (from the repository root):  python python/finite_size_scaling.py
-Output: numpy_arrays_GP/finite_size_scaling.csv
+Usage (from the repository root):  python theory/finite_size_scaling.py
+Output: results/gp/finite_size_scaling.csv
   columns: model (0 LMG, 1 exact), N, M, threshold (0: 2 pi^2, 1: Hartree), s, V0, E0_over_N, lambda0, lambda1, lambda2, gap_eo, gap_even
 """
 
@@ -46,7 +46,7 @@ N_EXACT = (10, 15, 20, 30, 40, 50, 70, 100, 140, 200)
 M_EXACT = 4
 CHECK = [(N, 5) for N in (10, 15, 20, 30, 40, 50, 70)] + [(N, 6) for N in (10, 15, 20)]
 N_LMG = (10, 15, 20, 30, 40, 50, 70, 100, 140, 200, 300, 500, 700, 1000, 1500, 2000, 3000)
-OUT = os.path.join("numpy_arrays_GP", "finite_size_scaling.csv")
+OUT = os.path.join("results", "gp", "finite_size_scaling.csv")
 HEADER = "model_0LMG_1exact,N,M,threshold_0inf_1Hartree,s,V0,E0_over_N,lambda0,lambda1,lambda2,gap_eo,gap_even"
 
 

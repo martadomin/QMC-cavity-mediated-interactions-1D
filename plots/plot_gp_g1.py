@@ -7,10 +7,10 @@ c_n -> (-1)^n c_n), s = <phi_A|phi_B>:
     rho(x,x') = N / (2 (1 + s^N)) [ phiA phiA' + phiB phiB' + s^(N-1) (phiA phiB' + phiB phiA') ]
 A single branch (broken symmetry) would give |g1|^2 = 1 everywhere; the cat gives a checkerboard.
 
-Usage (from the repository root, after julia julia/gp/gp_scf.jl):
-    python python/plots/plot_gp_g1.py                        # N = 40, V0 = -100
-    python python/plots/plot_gp_g1.py --V0 -60 -100 -200
-Output: final_imag/g1sq_map_GP_N<N>_V0<V0>.pdf
+Usage (from the repository root, after julia theory/gp_julia/gp_scf.jl):
+    python plots/plot_gp_g1.py                        # N = 40, V0 = -100
+    python plots/plot_gp_g1.py --V0 -60 -100 -200
+Output: figures/g1sq_map_GP_N<N>_V0<V0>.pdf
 """
 
 import argparse
@@ -37,10 +37,10 @@ p.add_argument("--nx", type=int, default=400, help="grid points per period")
 args = p.parse_args()
 N = args.N
 
-d = np.loadtxt(os.path.join("numpy_arrays_GP", f"gp_cn_N{N}.csv"), delimiter=",", skiprows=1)
+d = np.loadtxt(os.path.join("results", "gp", f"gp_cn_N{N}.csv"), delimiter=",", skiprows=1)
 ns = np.arange(-30, 31)
 x = -0.5 + (np.arange(args.nx) + 0.5) / args.nx            # one period, lambda = 1
-os.makedirs("final_imag", exist_ok=True)
+os.makedirs("figures", exist_ok=True)
 
 for V in args.V0:
     row = d[np.isclose(d[:, 0], V)]
@@ -72,7 +72,7 @@ for V in args.V0:
     cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
     cbar.set_label(r"$|g^{(1)}(x,x')|^2$")
     plt.tight_layout()
-    out = os.path.join("final_imag", f"g1sq_map_GP_N{N}_V0{V:.0f}.pdf")
+    out = os.path.join("figures", f"g1sq_map_GP_N{N}_V0{V:.0f}.pdf")
     plt.savefig(out, dpi=600, bbox_inches="tight")
     plt.close(fig)
     print("Saved", out)

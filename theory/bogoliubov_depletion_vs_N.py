@@ -1,6 +1,6 @@
 """
 Bogoliubov quantum depletion around the single-branch GP state for several N (same calculation as
-python/bogoliubov_depletion.py, which is N = 40 only).
+analysis/bogoliubov_depletion.py, which is N = 40 only).
 
 With Kac scaling N enters only through the (N-1)/N factor of the GP mean field and of the BdG exchange term,
 and through the threshold |V0|_c(N) = 2 pi^2 N/(N-1). So N' (an absolute number of atoms) is almost
@@ -8,8 +8,8 @@ N-independent and the depleted fraction N'/N falls as 1/N.
 Panels: N' vs V0, N'/N vs V0 (log), and N' vs x = V0/|V0|_c(N) (same threshold for every N), with the
 split into the two-mode space (N'_in) and outside (N'_out, dotted).
 
-Usage (from the repository root):  python python/bogoliubov_depletion_vs_N.py
-Output: final_imag/bogoliubov_depletion_vs_N.pdf, numpy_arrays_GP/bogoliubov_depletion_vs_N.csv
+Usage (from the repository root):  python theory/bogoliubov_depletion_vs_N.py
+Output: figures/bogoliubov_depletion_vs_N.pdf, results/gp/bogoliubov_depletion_vs_N.csv
 """
 
 import os
@@ -81,7 +81,7 @@ for N in NS:
         Nd, Nin, Nout = bogoliubov(V, N)
         rows.append((N, V, x, Nd, Nin, Nout))
 Rw = np.array(rows)
-np.savetxt(os.path.join("numpy_arrays_GP", "bogoliubov_depletion_vs_N.csv"), Rw, delimiter=",", comments="",
+np.savetxt(os.path.join("results", "gp", "bogoliubov_depletion_vs_N.csv"), Rw, delimiter=",", comments="",
            fmt="%.10g", header="N,V0,x=V0/|V0|_c(N),N_dep,N_dep_in,N_dep_out")
 
 print("N'  (atoms out of the GP branch) at fixed V0; in brackets N'_out")
@@ -122,6 +122,6 @@ a1.set_title(r"depleted atoms", fontsize=30)
 a2.set_title(r"depleted fraction", fontsize=30)
 a3.set_title(r"vs distance from the finite-$N$ threshold", fontsize=30)
 fig.tight_layout()
-os.makedirs("final_imag", exist_ok=True)
-fig.savefig(os.path.join("final_imag", "bogoliubov_depletion_vs_N.pdf"), bbox_inches="tight")
-print("Saved final_imag/bogoliubov_depletion_vs_N.pdf and numpy_arrays_GP/bogoliubov_depletion_vs_N.csv")
+os.makedirs("figures", exist_ok=True)
+fig.savefig(os.path.join("figures", "bogoliubov_depletion_vs_N.pdf"), bbox_inches="tight")
+print("Saved figures/bogoliubov_depletion_vs_N.pdf and results/gp/bogoliubov_depletion_vs_N.csv")

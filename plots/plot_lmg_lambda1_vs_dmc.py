@@ -1,15 +1,15 @@
 """
 lambda_1/N of the two-mode (LMG) model against DMC, several N.
 
-LMG: lambda_1 = <n_1>, occupation of cos(2 pi x) in the two-mode ground state (python/lmg_two_mode.py). DMC: lambda_1 of the extrapolated OBDM,
-top eigenvalue of the odd block (numpy_arrays_OBDM/obdm_eigs_vs_N.csv, estimator 2; cat runs for V0 > -29, single-branch runs rebuilt into the cat
-for V0 <= -29, as in python/obdm_eigs_vs_N.py), error bar = noise of one mode occupation.
-GP (dashed): cat of the two self-consistent single-branch GP orbitals chi_A(x) and chi_B(x) = chi_A(x + 1/2) (python/dmc_gp_delta._ground, V0 -> V0 (N-1)/N),
+LMG: lambda_1 = <n_1>, occupation of cos(2 pi x) in the two-mode ground state (common/two_mode.py). DMC: lambda_1 of the extrapolated OBDM,
+top eigenvalue of the odd block (results/obdm/obdm_eigs_vs_N.csv, estimator 2; cat runs for V0 > -29, single-branch runs rebuilt into the cat
+for V0 <= -29, as in analysis/obdm_eigs_vs_N.py), error bar = noise of one mode occupation.
+GP (dashed): cat of the two self-consistent single-branch GP orbitals chi_A(x) and chi_B(x) = chi_A(x + 1/2) (common/gp._ground, V0 -> V0 (N-1)/N),
 rho = (N/2)(|chi_A><chi_A| + |chi_B><chi_B|), whose eigenvalues are N(1 +- s)/2 with s = <chi_A|chi_B> = sum_n (-1)^n c_n^2 (plane-wave
 coefficients c_n): lambda_1/N = (1 - s)/2. Zero below the finite-N GP threshold 2 pi^2 N/(N - 1).
 
-Usage (from the repository root):  python python/plots/plot_lmg_lambda1_vs_dmc.py [preview.png]
-Output: final_imag/lmg_lambda1_vs_dmc.pdf
+Usage (from the repository root):  python plots/plot_lmg_lambda1_vs_dmc.py [preview.png]
+Output: figures/lmg_lambda1_vs_dmc.pdf
 """
 
 import os
@@ -41,7 +41,7 @@ VMIN = -100.0
 BRANCH_FROM = -29.0
 ZOOM_V, ZOOM_Y = (-26.0, -14.0), (0.0, 0.10)                           # inset: threshold region
 
-O = np.loadtxt(os.path.join("numpy_arrays_OBDM", "obdm_eigs_vs_N.csv"), delimiter=",", skiprows=1)
+O = np.loadtxt(os.path.join("results", "obdm", "obdm_eigs_vs_N.csv"), delimiter=",", skiprows=1)
 # columns: N, V0, trial (0 cat, 1 branch), estimator (0 VMC, 1 mixed, 2 extrap), lambda0, lambda1, noise, closure
 O = O[O[:, 3] == 2]
 
@@ -57,7 +57,7 @@ def dmc_lambda1(N):
 
 
 def gp_lambda1(V0, N):
-    """(1 - s)/2, s = overlap of the GP branch orbital with itself shifted by half a period (self-consistency as in dmc_gp_delta.gp_energy)."""
+    """(1 - s)/2, s = overlap of the GP branch orbital with itself shifted by half a period (self-consistency as in common/gp.gp_energy)."""
     r = (N - 1) / N
     f = lambda A: A - V0 * r * _ground(A)[1]
     lo, hi = V0 * r, -1e-8
@@ -108,8 +108,8 @@ lab += ["two-mode (LMG), exact", r"GP branches, $(1-s)/2$", "DMC"]
 fig.tight_layout(rect=(0, 0, 1, 0.87))
 fig.legend(h, lab, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.0), frameon=False, columnspacing=1.5)
 
-os.makedirs("final_imag", exist_ok=True)
-fig.savefig(os.path.join("final_imag", "lmg_lambda1_vs_dmc.pdf"), bbox_inches="tight")
+os.makedirs("figures", exist_ok=True)
+fig.savefig(os.path.join("figures", "lmg_lambda1_vs_dmc.pdf"), bbox_inches="tight")
 if len(sys.argv) > 1:
     fig.savefig(sys.argv[1], bbox_inches="tight", dpi=50)
-print("Saved final_imag/lmg_lambda1_vs_dmc.pdf")
+print("Saved figures/lmg_lambda1_vs_dmc.pdf")

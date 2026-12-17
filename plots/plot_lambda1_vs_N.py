@@ -1,12 +1,12 @@
 """
 lambda_1 (top eigenvalue of the odd sector, phi_-) against N at fixed V0: is the second mode a depletion (O(1)) or a second condensate (O(N))?
-Left: lambda_1, log-log. Dotted (left only): one-mode Bogoliubov N' of the cos(2 pi x) mode (critical_window_two_mode.bogoliubov), valid while
+Left: lambda_1, log-log. Dotted (left only): one-mode Bogoliubov N' of the cos(2 pi x) mode (common/two_mode.bogoliubov), valid while
 |V0| < |V0|_c(N) = 2 pi^2 N / (N - 1), i.e. N < N_c = |V0| / (|V0| - 2 pi^2); it diverges at N_c. Dashed: N lambda_-^GP / N at N -> infinity (GP cat,
-numpy_arrays_GP/gp_dense.csv), the extensive value. Right: lambda_1 / N, which tends to 0 below threshold and to lambda_-^GP / N above it.
-DMC: 2 DMC - VMC, final trials (python/obdm_eigs_vs_N.py); error bars: noise of one mode occupation.
+results/gp/gp_dense.csv), the extensive value. Right: lambda_1 / N, which tends to 0 below threshold and to lambda_-^GP / N above it.
+DMC: 2 DMC - VMC, final trials (analysis/obdm_eigs_vs_N.py); error bars: noise of one mode occupation.
 
-Usage (from the repository root, after python/obdm_eigs_vs_N.py):  python python/plots/plot_lambda1_vs_N.py [preview.png]
-Output: final_imag/lambda1_vs_N.pdf
+Usage (from the repository root, after analysis/obdm_eigs_vs_N.py):  python plots/plot_lambda1_vs_N.py [preview.png]
+Output: figures/lambda1_vs_N.pdf
 """
 
 import os
@@ -36,9 +36,9 @@ REGIME = {-10.0: "uniform", -20.0: "threshold", -50.0: "cat", -100.0: "deep cat"
 COLORS = {V: plt.cm.viridis(i / (len(V0S) - 1)) for i, V in enumerate(V0S)}
 SHOW_THEORY = False                                                     # Bogoliubov and GP cat curves: off, DMC only (as lambda0_vs_N)
 
-A = np.loadtxt(os.path.join("numpy_arrays_OBDM", "obdm_eigs_vs_N.csv"), delimiter=",", skiprows=1)
+A = np.loadtxt(os.path.join("results", "obdm", "obdm_eigs_vs_N.csv"), delimiter=",", skiprows=1)
 A = A[A[:, 3] == 2]                                                     # extrapolated estimator
-G = np.loadtxt(os.path.join("numpy_arrays_GP", "gp_dense.csv"), delimiter=",", skiprows=1)
+G = np.loadtxt(os.path.join("results", "gp", "gp_dense.csv"), delimiter=",", skiprows=1)
 lm_inf = lambda V: np.interp(V, G[::-1, 0], G[::-1, 10])               # GP cat lambda_- / N at N -> infinity
 
 Nc = np.geomspace(1.8, 70, 400)
@@ -79,9 +79,9 @@ if SHOW_THEORY:
 ar.legend(handles, labels, loc="center right", bbox_to_anchor=(1.0, 0.4), ncol=1, columnspacing=0.9, handletextpad=0.4, handlelength=1.6)
 fig.tight_layout()
 
-os.makedirs("final_imag", exist_ok=True)
-fig.savefig(os.path.join("final_imag", "lambda1_vs_N.pdf"), bbox_inches="tight")
-fig.savefig(os.path.join("final_imag", "lambda1_vs_N.png"), bbox_inches="tight", dpi=200)
+os.makedirs("figures", exist_ok=True)
+fig.savefig(os.path.join("figures", "lambda1_vs_N.pdf"), bbox_inches="tight")
+fig.savefig(os.path.join("figures", "lambda1_vs_N.png"), bbox_inches="tight", dpi=200)
 if len(sys.argv) > 1:
     fig.savefig(sys.argv[1], bbox_inches="tight", dpi=60)      # optional PNG preview
-print("Saved final_imag/lambda1_vs_N.pdf")
+print("Saved figures/lambda1_vs_N.pdf")

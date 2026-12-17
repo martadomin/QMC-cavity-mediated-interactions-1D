@@ -10,9 +10,9 @@
 # antisymmetric pair is degenerate to machine precision, which does not affect the eigenvalue.
 # Checked against two_mode() (two_mode.jl) at N = 40, 100, 400.
 #
-# Output: numpy_arrays_GP/two_mode_scaling_curves.csv (x, V0 and (E2 − E_GP)/N per N),
-#         numpy_arrays_GP/two_mode_scaling_summary.csv (dip position and depth, values at x = −1, −1.5, −3)
-# Usage (repo root):  julia julia/gp/two_mode_scaling.jl      (figures: python/plots/plot_two_mode_scaling.py)
+# Output: results/gp/two_mode_scaling_curves.csv (x, V0 and (E2 − E_GP)/N per N),
+#         results/gp/two_mode_scaling_summary.csv (dip position and depth, values at x = −1, −1.5, −3)
+# Usage (repo root):  julia theory/gp_julia/two_mode_scaling.jl      (figures: plots/plot_two_mode_scaling.py)
 
 using LinearAlgebra, Roots, Printf, DelimitedFiles, NPZ
 
@@ -118,14 +118,14 @@ let y = log.(abs.(S[:, 3] .+ 1)), lx = log.(S[:, 1]), p = hcat(ones(length(lx)),
     @printf("  |x_min+1| : fit over all N: slope = %.3f;  local slopes: %s\n", p[2], join([@sprintf("%.3f", l) for l in loc], ", "))
 end
 
-open("numpy_arrays_GP/two_mode_scaling_curves.csv", "w") do io
+open("results/gp/two_mode_scaling_curves.csv", "w") do io
     println(io, "x," * join(["Delta_N$(N)" for N in NS], ","))
     for i in eachindex(XGRID)
         println(io, @sprintf("%.10g", XGRID[i]), ",", join([@sprintf("%.12g", curves[i, j]) for j in eachindex(NS)], ","))
     end
 end
-open("numpy_arrays_GP/two_mode_scaling_summary.csv", "w") do io
+open("results/gp/two_mode_scaling_summary.csv", "w") do io
     println(io, "N,Vc,x_min,V0_min,depth,Delta_x-1,Delta_x-1.5,Delta_x-3")
     for r in summary; println(io, join([@sprintf("%.12g", v) for v in r], ",")); end
 end
-println("\nSaved numpy_arrays_GP/two_mode_scaling_curves.csv and two_mode_scaling_summary.csv")
+println("\nSaved results/gp/two_mode_scaling_curves.csv and two_mode_scaling_summary.csv")

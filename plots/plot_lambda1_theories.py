@@ -1,20 +1,20 @@
 """
 lambda_1/N against V0, one panel per N: DMC against three theories, to see where each one fails.
 
-  LMG (solid):           exact two-mode ground state, lambda_1 = <n_1> (python/lmg_two_mode.py).
+  LMG (solid):           exact two-mode ground state, lambda_1 = <n_1> (common/two_mode.py).
   Hartree (dashed):      cat of the two self-consistent single-branch Hartree (finite-N GP) orbitals chi_A, chi_B(x) = chi_A(x + 1/2) (V0 -> V0 (N-1)/N, as in
-                         python/dmc_gp_delta.gp_energy): lambda_1/N = (1 - s)/2, s = <chi_A|chi_B>. Zero below the GP threshold 2 pi^2 N/(N-1).
+                         common/gp.gp_energy): lambda_1/N = (1 - s)/2, s = <chi_A|chi_B>. Zero below the GP threshold 2 pi^2 N/(N-1).
   GP + Bogoliubov (dot-dashed): branch matrix rho_A = (N - N')|chi_A><chi_A| + rho_dep, rho_dep = sum_k v_k v_k^T from the Bogoliubov-de Gennes
-                         equations around chi_A (same equations as python/bogoliubov_depletion.bogoliubov, for general N). The cat matrix
+                         equations around chi_A (same equations as analysis/bogoliubov_depletion.bogoliubov, for general N). The cat matrix
                          (rho_A + T rho_A T)/2, T = half-period shift = (-1)^n on plane wave n, has the odd block of rho_A, so lambda_1 = top
                          eigenvalue of the odd-n block of rho_A. Without depletion this is N (1 - s)/2; below threshold it is the depletion of
                          the soft cos(2 pi x) mode. Diverges at the GP threshold (soft mode).
-  DMC (dots):            lambda_1 of the extrapolated OBDM (numpy_arrays_OBDM/obdm_eigs_vs_N.csv, estimator 2; cat runs for V0 > -29, branch runs
+  DMC (dots):            lambda_1 of the extrapolated OBDM (results/obdm/obdm_eigs_vs_N.csv, estimator 2; cat runs for V0 > -29, branch runs
                          rebuilt into the cat for V0 <= -29), error bar = noise of one mode occupation.
 Log y axis, so the threshold region (lambda_1/N ~ 1e-3 - 1e-2) and the deep phase (-> 1/2) are both visible.
 
-Usage (from the repository root):  python python/plots/plot_lambda1_theories.py [preview.png]
-Output: final_imag/lambda1_theories.pdf
+Usage (from the repository root):  python plots/plot_lambda1_theories.py [preview.png]
+Output: figures/lambda1_theories.pdf
 """
 
 import os
@@ -84,7 +84,7 @@ def theories(V0, N):
     return gp, bog
 
 
-O = np.loadtxt(os.path.join("numpy_arrays_OBDM", "obdm_eigs_vs_N.csv"), delimiter=",", skiprows=1)
+O = np.loadtxt(os.path.join("results", "obdm", "obdm_eigs_vs_N.csv"), delimiter=",", skiprows=1)
 # columns: N, V0, trial (0 cat, 1 branch), estimator (0 VMC, 1 mixed, 2 extrap), lambda0, lambda1, noise, closure
 O = O[O[:, 3] == 2]
 
@@ -127,11 +127,11 @@ lab = ["DMC", "two-mode (LMG)", r"Hartree branches, $(1-s)/2$", "Hartree + Bogol
 fig.tight_layout(rect=(0, 0, 1, 0.92))
 fig.legend(h, lab, loc="upper center", ncol=5, bbox_to_anchor=(0.5, 1.0), frameon=False, columnspacing=1.2)
 
-os.makedirs("final_imag", exist_ok=True)
-fig.savefig(os.path.join("final_imag", "lambda1_theories.pdf"), bbox_inches="tight")
+os.makedirs("figures", exist_ok=True)
+fig.savefig(os.path.join("figures", "lambda1_theories.pdf"), bbox_inches="tight")
 if len(sys.argv) > 1:
     fig.savefig(sys.argv[1], bbox_inches="tight", dpi=50)
-print("Saved final_imag/lambda1_theories.pdf")
+print("Saved figures/lambda1_theories.pdf")
 for N in SIZES:
     D = dmc_lambda1(N)
     for V in (-15.0, -20.0, -25.0, -30.0, -50.0, -100.0):

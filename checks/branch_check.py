@@ -1,5 +1,5 @@
 """
-Sanity checks of the single-branch DMC runs (julia/dmc/run_dmc.jl --branch, N = 40 by default).
+Sanity checks of the single-branch DMC runs (qmc/run_dmc.jl --branch, N = 40 by default).
 
 Away from threshold one branch should give lambda_0 = N - N' and tiny lambda_1, lambda_2, ...; a large lambda_1 means
 that the walkers mixed branches (tunnelling). Reported for VMC, DMC mixed and 2 DMC - VMC:
@@ -10,7 +10,7 @@ that the walkers mixed branches (tunnelling). Reported for VMC, DMC mixed and 2 
     with N'. Linear in rho^(1), so not biased by noise; bar = rms occupation of neighbouring uncoupled plane waves.
 Independent test of tunnelling, from the final walkers: fraction with Theta < 0 and <Theta> against Theta_GP.
 
-Usage (from the repository root):  python python/branch_check.py --V0kac -25 [--N 40] [--walkers 400 --tau 2]
+Usage (from the repository root):  python checks/branch_check.py --V0kac -25 [--N 40] [--walkers 400 --tau 2]
 (without --walkers/--tau: longest, then largest, run of each coupling)
 """
 

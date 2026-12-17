@@ -1,13 +1,13 @@
 """
-Figures of the two-mode ground state (data from julia/gp/two_mode.jl), N = 40.
+Figures of the two-mode ground state (data from theory/gp_julia/two_mode.jl), N = 40.
 
   two_mode_energy_N40.pdf    E/N vs V0 in the crossover (-20 to -60): GP, two-mode, DMC;
                              lower panel (E - E_GP)/N
   two_mode_delta_N40.pdf     the lower panel alone: (E - E_GP)/N vs V0, two-mode and DMC
   two_mode_weights_N40.pdf   |psi(n_A)|^2 vs n_A/N for V0 = -25, -40, -60, -150
 
-Usage (from the repository root, after julia julia/gp/two_mode.jl):
-    python python/plots/plot_two_mode.py
+Usage (from the repository root, after julia theory/gp_julia/two_mode.jl):
+    python plots/plot_two_mode.py
 """
 
 import os
@@ -37,10 +37,10 @@ def read_csv(path):
     return {c: data[:, i] for i, c in enumerate(cols)}
 
 
-dense = read_csv("numpy_arrays_GP/two_mode_dense_N40.csv")
-tab = read_csv("numpy_arrays_GP/two_mode.csv")
-wts = read_csv("numpy_arrays_GP/two_mode_weights_N40.csv")
-os.makedirs("final_imag", exist_ok=True)
+dense = read_csv("results/gp/two_mode_dense_N40.csv")
+tab = read_csv("results/gp/two_mode.csv")
+wts = read_csv("results/gp/two_mode_weights_N40.csv")
+os.makedirs("figures", exist_ok=True)
 VC = 2 * np.pi ** 2 * 40 / 39                          # GP threshold |V0|_c at N = 40
 THR = dict(color="0.4", ls="--", lw=2)
 
@@ -73,7 +73,7 @@ add_pump_axis(ax)
 ax2.set_ylabel(r"$(E-E_{\rm GP})/N\,[\varepsilon]$")
 ax2.grid(True, ls="--", alpha=0.6)
 fig.tight_layout()
-fig.savefig(os.path.join("final_imag", "two_mode_energy_N40.pdf"), bbox_inches="tight")
+fig.savefig(os.path.join("figures", "two_mode_energy_N40.pdf"), bbox_inches="tight")
 plt.close(fig)
 
 # ---- figure 1b: the lower panel alone
@@ -93,7 +93,7 @@ ax2.set_title(r"$N=40$")
 ax2.grid(True, ls="--", alpha=0.6)
 ax2.legend(loc="lower left")
 fig.tight_layout()
-fig.savefig(os.path.join("final_imag", "two_mode_delta_N40.pdf"), bbox_inches="tight")
+fig.savefig(os.path.join("figures", "two_mode_delta_N40.pdf"), bbox_inches="tight")
 plt.close(fig)
 
 # ---- figure 2: weights
@@ -108,5 +108,5 @@ ax.set_ylim(1e-6, 1)
 ax.grid(True, ls="--", alpha=0.6)
 ax.legend(loc="lower center", fontsize=24)
 fig.tight_layout()
-fig.savefig(os.path.join("final_imag", "two_mode_weights_N40.pdf"), bbox_inches="tight")
-print("Saved final_imag/two_mode_energy_N40.pdf and final_imag/two_mode_weights_N40.pdf")
+fig.savefig(os.path.join("figures", "two_mode_weights_N40.pdf"), bbox_inches="tight")
+print("Saved figures/two_mode_energy_N40.pdf and figures/two_mode_weights_N40.pdf")

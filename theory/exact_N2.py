@@ -28,11 +28,11 @@ For q < 0, a_1(q) = b_1(|q|) and a_1 - a_0 is the tunnelling splitting of the lo
 Ground state: ce_0(z) = sum_k alpha_k e^{2ikz} (alpha_{-k} = alpha_k), so
     Psi(x1, x2) = ce_0(pi (x1 + x2)) ce_0(pi (x1 - x2)) = sum C[n1, n2] e^{2 pi i (n1 x1 + n2 x2)},   C[n1, n2] = alpha_{(n1+n2)/2} alpha_{(n1-n2)/2}
 on lambda-periodic orbitals (n1 + n2 even). OBDM rho = 2 C C (C symmetric, normalised), C = sum_i mu_i chi_i chi_i, lambda_i = 2 mu_i^2:
-    lambda_0 = top of the even-n block, lambda_1 = top of the odd-n block (as python/obdm_eigs_vs_N.py), mu_1/mu_0 -> 1: cat.
+    lambda_0 = top of the even-n block, lambda_1 = top of the odd-n block (as analysis/obdm_eigs_vs_N.py), mu_1/mu_0 -> 1: cat.
 Correlations: <cos 2 pi x1 cos 2 pi x2> (= 2 dE/dV0, checked), P(both atoms in the same kind of well, sign cos 2 pi x1 = sign cos 2 pi x2).
 
-Usage (from the repository root):  python python/exact_N2.py
-Output: numpy_arrays_GP/exact_N2.csv, numpy_arrays_GP/exact_N2_wavefunctions.npz
+Usage (from the repository root):  python theory/exact_N2.py
+Output: results/gp/exact_N2.csv, results/gp/exact_N2_wavefunctions.npz
 """
 
 import os
@@ -135,12 +135,12 @@ def main():
     dE = np.gradient(N * A[:, 2], A[:, 0])                            # Hellmann-Feynman: dE/dV0 = <cos cos>/2
     print(f"max |E/N - pi^2 a_0(|q|) scipy| = {np.max(np.abs(A[:, 2] - A[:, 3])):.1e}, "
           f"max |<cos cos> - 2 dE/dV0| = {np.max(np.abs(A[2:-2, -2] - 2 * dE[2:-2])):.1e}")
-    np.savetxt(os.path.join("numpy_arrays_GP", "exact_N2.csv"), A, delimiter=",", comments="", fmt="%.12g",
+    np.savetxt(os.path.join("results", "gp", "exact_N2.csv"), A, delimiter=",", comments="", fmt="%.12g",
                header="V0,q,E_over_N,E_over_N_scipy,a0,a1,b1,b2,alpha_half,gap_A1,gap_B0,gap_B1,gap_D0,gap_E0,gap_C0,"
                       "lambda0,lambda1,N_minus_l0_minus_l1,mu1_over_mu0,coscos,P_same_wells")
-    np.savez(os.path.join("numpy_arrays_GP", "exact_N2_wavefunctions.npz"), x=x, u=np.linspace(-0.5, 0.5, 401), V0=np.array(VMAPS),
+    np.savez(os.path.join("results", "gp", "exact_N2_wavefunctions.npz"), x=x, u=np.linspace(-0.5, 0.5, 401), V0=np.array(VMAPS),
              **{f"{kk}_{qq}": vv[qq] for kk, vv in maps.items() for qq in vv})
-    print("Saved numpy_arrays_GP/exact_N2.csv, numpy_arrays_GP/exact_N2_wavefunctions.npz")
+    print("Saved results/gp/exact_N2.csv, results/gp/exact_N2_wavefunctions.npz")
     for V0 in (0, -10, -40, -100, -200, -400):
         r = A[np.argmin(np.abs(A[:, 0] - V0))]
         print(f"V0={r[0]:6.0f} q={r[1]:6.3f} E/N={r[2]:9.4f}  gaps A1,B0,B1,D0,E0,C0 = {' '.join(f'{g:7.3f}' for g in r[9:15])}  "

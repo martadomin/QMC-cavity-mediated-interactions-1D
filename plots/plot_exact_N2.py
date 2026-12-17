@@ -1,20 +1,20 @@
 """
-Exact N = 2 solution from the Mathieu equation (python/exact_N2.py), exact results only, against V0 (q = V0 / 8 pi^2).
+Exact N = 2 solution from the Mathieu equation (theory/exact_N2.py), exact results only, against V0 (q = V0 / 8 pi^2).
 
 exact_N2_observables.pdf, six panels:
   (a) E/N = pi^2 a_0(q); grey: small-q series -q^2/2 + 7q^4/128 [DLMF 28.6.1] and large-|q| expansion
       -2|q| + 2 sqrt|q| - 1/4 - 1/(32 sqrt|q|) [DLMF 28.8.1].
   (b) the Mathieu characteristic values that build the spectrum: a_0, a_1 (= b_1(|q|)), alpha_1/2 (Floquet exponent 1/2), b_2, b_1 (= a_1(|q|)).
       a_0, alpha_1/2 and a_1 are the bottom, middle and top of the lowest Mathieu band; they merge as the band flattens (tunnelling).
-  (c) two-atom excitation energies E - E0 by sector (see python/exact_N2.py); grey: B0 from the tunnelling asymptote
+  (c) two-atom excitation energies E - E0 by sector (see theory/exact_N2.py); grey: B0 from the tunnelling asymptote
       2 pi^2 (b_1 - a_0)(|q|) ~ 2 pi^2 32 sqrt(2/pi) h^{3/2} e^{-4h}, h = sqrt|q| [DLMF 28.8.2].
   (d) one-body density matrix, fractions: 1 - lambda_0/N, lambda_1/N, 1 - (lambda_0 + lambda_1)/N.
   (e) correlations: <cos 2 pi x1 cos 2 pi x2>, probability of both atoms in the same kind of well, mu_1/mu_0 (= 1: cat).
   (f) the Mathieu ground function ce_0(pi u) in u = x1 + x2 (the same function in w = x1 - x2).
 exact_N2_wavefunction.pdf: |Psi(x1, x2)|^2 = [ce_0(pi(x1 + x2)) ce_0(pi(x1 - x2))]^2 at five couplings and the natural orbitals chi_0, chi_1.
 
-Usage (from the repository root, after python/exact_N2.py):  python python/plots/plot_exact_N2.py [preview_prefix]
-Output: final_imag/exact_N2_observables.pdf, final_imag/exact_N2_wavefunction.pdf
+Usage (from the repository root, after theory/exact_N2.py):  python plots/plot_exact_N2.py [preview_prefix]
+Output: figures/exact_N2_observables.pdf, figures/exact_N2_wavefunction.pdf
 """
 
 import os
@@ -37,7 +37,7 @@ plt.rcParams.update({
 N = 2
 COL = ["#1f5fa8", "#d1495b", "#2e8b57", "#e09f3e", "#7b4ea3"]   # fixed order: series 1..5 of every panel
 GREY = dict(color="0.45", lw=2.2)
-X = np.loadtxt(os.path.join("numpy_arrays_GP", "exact_N2.csv"), delimiter=",", skiprows=1)
+X = np.loadtxt(os.path.join("results", "gp", "exact_N2.csv"), delimiter=",", skiprows=1)
 names = ("V0,q,E,Escipy,a0,a1,b1,b2,ahalf,A1,B0,B1,D0,E0p,C0,l0,l1,rest,mu,cc,same").split(",")
 col = {nm: X[:, i] for i, nm in enumerate(names)}
 V, q = col["V0"], col["q"]
@@ -98,7 +98,7 @@ for a, tl in zip(axs.ravel()[:5], ("(a)", "(b)", "(c)", "(d)", "(e)")):
     a.set_title(tl, loc="left", fontsize=34)
 
 # (f) ce_0
-W = np.load(os.path.join("numpy_arrays_GP", "exact_N2_wavefunctions.npz"))
+W = np.load(os.path.join("results", "gp", "exact_N2_wavefunctions.npz"))
 for j, v in enumerate(W["V0"]):
     pf.plot(W["u"], W[f"V{v:g}_ce0"], "-", color=plt.cm.viridis(j / (len(W["V0"]) - 1)), lw=3, label=fr"$V_0={v:g}\,\varepsilon$")
 pf.set_xlabel(r"$u=x_1+x_2\ [\lambda]$")
@@ -109,8 +109,8 @@ pf.legend(loc="upper right")
 pf.set_title("(f)", loc="left", fontsize=34)
 pf.set_title(r"$\Psi(x_1,x_2)=\mathrm{ce}_0(\pi u)\,\mathrm{ce}_0(\pi w)$", loc="right", fontsize=28)
 fig.tight_layout()
-os.makedirs("final_imag", exist_ok=True)
-fig.savefig(os.path.join("final_imag", "exact_N2_observables.pdf"), bbox_inches="tight")
+os.makedirs("figures", exist_ok=True)
+fig.savefig(os.path.join("figures", "exact_N2_observables.pdf"), bbox_inches="tight")
 if len(sys.argv) > 1:
     fig.savefig(sys.argv[1] + "_obs.png", bbox_inches="tight", dpi=35)
 
@@ -146,7 +146,7 @@ for j, v in enumerate(Vs):
     if j == 0:
         b.set_ylabel("natural orbital")
 fig.tight_layout()
-fig.savefig(os.path.join("final_imag", "exact_N2_wavefunction.pdf"), bbox_inches="tight")
+fig.savefig(os.path.join("figures", "exact_N2_wavefunction.pdf"), bbox_inches="tight")
 if len(sys.argv) > 1:
     fig.savefig(sys.argv[1] + "_wf.png", bbox_inches="tight", dpi=40)
-print("Saved final_imag/exact_N2_observables.pdf, final_imag/exact_N2_wavefunction.pdf")
+print("Saved figures/exact_N2_observables.pdf, figures/exact_N2_wavefunction.pdf")

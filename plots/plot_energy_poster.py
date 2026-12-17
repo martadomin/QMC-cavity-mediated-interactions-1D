@@ -6,8 +6,8 @@ single panel, larger type, legend outside on the right. DMC: final trials only (
   energy_poster_full_inset.pdf    full range, zoom as an inset (zoomed region marked)
   energy_poster_zoom_inset.pdf    zoom, full range as an inset (zoomed region marked)
 
-Usage (from the repository root, after python/plots/plot_energy_several_N.py):  python python/plots/plot_energy_poster.py [preview_prefix]
-Output: the three PDFs above in final_imag/
+Usage (from the repository root, after plots/plot_energy_several_N.py):  python plots/plot_energy_poster.py [preview_prefix]
+Output: the three PDFs above in figures/
 """
 
 import os
@@ -40,11 +40,11 @@ FULL = dict(xlim=(-52, 0), ylim=(-6.3, 0.3))
 ZOOM = dict(xlim=(-31, -8), ylim=(-1.0, 0.05))
 POSTER_W = 13.5                                                    # figure width (inches; height 11), legend outside adds to it
 
-D = np.loadtxt(os.path.join("numpy_arrays_GP", "energy_vs_V0_several_N.csv"), delimiter=",", skiprows=1)
+D = np.loadtxt(os.path.join("results", "gp", "energy_vs_V0_several_N.csv"), delimiter=",", skiprows=1)
 D = D[D[:, 4] == 1]                                                   # final trials only (original-trial points left out)
-with open(os.path.join("numpy_arrays_GP", "energy_vs_V0_theory.csv")) as fh:
+with open(os.path.join("results", "gp", "energy_vs_V0_theory.csv")) as fh:
     head = fh.readline().strip().split(",")
-T = np.loadtxt(os.path.join("numpy_arrays_GP", "energy_vs_V0_theory.csv"), delimiter=",", skiprows=1)
+T = np.loadtxt(os.path.join("results", "gp", "energy_vs_V0_theory.csv"), delimiter=",", skiprows=1)
 Vd, Eg, E2 = T[:, 0], T[:, 1], T[:, 2]
 EB = {int(h[len("bogoliubov_N"):]): T[:, i] for i, h in enumerate(head) if h.startswith("bogoliubov_N")}
 
@@ -91,14 +91,14 @@ def frame(a, box):
 
 
 def save(fig, name, prefix):
-    fig.savefig(os.path.join("final_imag", name + ".pdf"), bbox_inches="tight")
+    fig.savefig(os.path.join("figures", name + ".pdf"), bbox_inches="tight")
     if prefix:
         fig.savefig(f"{prefix}_{name}.png", bbox_inches="tight", dpi=40)
     plt.close(fig)
 
 
 prefix = sys.argv[1] if len(sys.argv) > 1 else None
-os.makedirs("final_imag", exist_ok=True)
+os.makedirs("figures", exist_ok=True)
 
 # 1. zoom only
 fig, ax = plt.subplots(figsize=(POSTER_W, 11))
@@ -138,4 +138,4 @@ ins.add_patch(plt.Rectangle((ZOOM["xlim"][0], ZOOM["ylim"][0]), np.diff(ZOOM["xl
                             fill=False, ec="0.25", lw=2, zorder=6))
 legend(fig, ax)
 save(fig, "energy_poster_zoom_inset", prefix)
-print("Saved final_imag/energy_poster_zoom.pdf, energy_poster_full_inset.pdf, energy_poster_zoom_inset.pdf")
+print("Saved figures/energy_poster_zoom.pdf, energy_poster_full_inset.pdf, energy_poster_zoom_inset.pdf")

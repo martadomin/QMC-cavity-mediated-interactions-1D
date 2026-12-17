@@ -16,7 +16,7 @@ so, with P(h) ~ exp(-N h^2 / (4 beta)) Z_h^N and <.>_h the average with w_h / Z_
     rho(x, x') ~ u(x) u(x') exp[-(beta/N) G^2] int dh exp(-N h^2 / (4 beta)) Z_h^(N-1) exp(h G),  G = (g(x) + g(x'))/2
 The five parameters minimise E_T = <T> + <V> at each (V0, N).
 
-Usage (from the repository root):  python python/cat_trial.py --V0kac -20 -22 -25 [--N 40] [--save]
+Usage (from the repository root):  python trials/cat_trial.py --V0kac -20 -22 -25 [--N 40] [--save]
 Output: table of E_T, N - lambda_0 and parameters; numpy_arrays_VMC/cat_trial_N<N>.csv;
 with --save, numpy_arrays_VMC/wavefunction_cat/V0=.../wavefunction_<V0>_<N>.npy (Ng x Ng on [-1/2, 1/2)).
 """

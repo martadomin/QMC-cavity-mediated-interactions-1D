@@ -10,7 +10,7 @@ Fluctuations, c = delta alpha, phi = sqrt(N) delta psi; Eqs. (12) are the equati
     A = -Delta_C + u B,  H0 = h - mu,  G = (a u cos^2 + y cos) psi_0.
 BdG in the basis (c, phi): [[M, W], [-W, -M]] (U, V) = omega (U, V), M = [[A, G^T], [G, H0]], W = [[0, G^T], [G, 0]].
 N' = sum_k |V_k(atoms)|^2 over positive-norm modes, n_ph = sum_k |V_k(c)|^2.
-"projected": phi orthogonal to psi_0 (fixed atom number, as in python/bogoliubov_depletion.py); G -> Q G, H0 -> Q H0 Q.
+"projected": phi orthogonal to psi_0 (fixed atom number, as in analysis/bogoliubov_depletion.py); G -> Q G, H0 -> Q H0 Q.
 "unprojected": the linearised GP equations as they stand, Nagy's matrix (17), which has the zero mode delta psi ~ psi_0.
 
 Runs: (1) u = 0, Delta_C = -295 (same |Delta_c~| as Fig. 8 and our model without the photon, same threshold);
@@ -20,8 +20,8 @@ Result: unprojected reproduces Fig. 8 at both NU_0 (ratio 0.996 - 1.02 away from
 that N' is the component of the modes along psi_0 itself (plateau ~ 0.05 also at U_0 = 0, ~ 0.04 without the photon).
 Projected, the photon changes our N' by ~ 4e-4 atoms.
 
-Usage (from the repository root):  python python/nagy_cavity_bogoliubov.py
-Output: final_imag/nagy_cavity_bogoliubov.pdf, numpy_arrays_GP/nagy_cavity_bogoliubov.csv
+Usage (from the repository root):  python theory/nagy_cavity_bogoliubov.py
+Output: figures/nagy_cavity_bogoliubov.pdf, results/gp/nagy_cavity_bogoliubov.csv
 """
 
 import os
@@ -92,7 +92,7 @@ def depletion(y, u, DC, projected=True):
 
 
 def eliminated(y, DT, projected=True):
-    """Our model without the photon, N -> infinity, same plane-wave basis (projected = python/bogoliubov_depletion.py)."""
+    """Our model without the photon, N -> infinity, same plane-wave basis (projected = analysis/bogoliubov_depletion.py)."""
     V0 = -2 * y ** 2 / DT
     f = lambda A: A - V0 * (lambda c: c @ COS @ c)(np.linalg.eigh(T + A * COS)[1][:, 0] * np.sign(np.linalg.eigh(T + A * COS)[1][NMAX, 0]))
     lo, hi = V0, -1e-9
@@ -117,8 +117,8 @@ def eliminated(y, DT, projected=True):
     return s
 
 
-RED = np.loadtxt(os.path.join("numpy_arrays_GP", "nagy2008_fig8_NU0m10.csv"), delimiter=",", skiprows=3)
-GRN = np.loadtxt(os.path.join("numpy_arrays_GP", "nagy2008_fig8_NU0m100.csv"), delimiter=",", skiprows=3)
+RED = np.loadtxt(os.path.join("results", "gp", "nagy2008_fig8_NU0m10.csv"), delimiter=",", skiprows=3)
+GRN = np.loadtxt(os.path.join("results", "gp", "nagy2008_fig8_NU0m100.csv"), delimiter=",", skiprows=3)
 
 
 def fig8(x, d):
@@ -163,7 +163,7 @@ for x in Y:
     r3, r3u = depletion(x, -100.0, -300.0), depletion(x, -100.0, -300.0, False)
     rows.append((x, eliminated(x, 295.0), eliminated(x, 295.0, False), r1[0], r1u[0], r2[0], r2u[0], r3[0], r3u[0]))
 C = np.array(rows)
-np.savetxt(os.path.join("numpy_arrays_GP", "nagy_cavity_bogoliubov.csv"), C, delimiter=",", comments="", fmt="%.8g",
+np.savetxt(os.path.join("results", "gp", "nagy_cavity_bogoliubov.csv"), C, delimiter=",", comments="", fmt="%.8g",
            header="sqrtN_eta,no_photon_proj,no_photon_unproj,u0_proj,u0_unproj,u10_proj,u10_unproj,u100_proj,u100_unproj")
 
 fig, ax = plt.subplots(figsize=(15, 11))
@@ -184,5 +184,5 @@ ax.set_ylim(1e-4, 10)
 ax.grid(True, which="both", ls="--", alpha=0.5)
 ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, fontsize=22)
 fig.tight_layout()
-fig.savefig(os.path.join("final_imag", "nagy_cavity_bogoliubov.pdf"), bbox_inches="tight")
-print("Saved final_imag/nagy_cavity_bogoliubov.pdf and numpy_arrays_GP/nagy_cavity_bogoliubov.csv")
+fig.savefig(os.path.join("figures", "nagy_cavity_bogoliubov.pdf"), bbox_inches="tight")
+print("Saved figures/nagy_cavity_bogoliubov.pdf and results/gp/nagy_cavity_bogoliubov.csv")

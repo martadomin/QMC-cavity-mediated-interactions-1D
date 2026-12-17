@@ -9,16 +9,16 @@
 #   3. Extrapolated estimators 2·O_DMC − O_VMC for n(x), S(k), ρ₁ (binned grid and mode-resolved).
 #
 # Usage (from the repository root):
-#   julia -t auto julia/dmc/run_dmc.jl           # all points, one after the other
-#   julia -t auto julia/dmc/run_dmc.jl 7         # only point 7 (0-based)
-#   julia julia/dmc/run_dmc.jl --list            # print the list of points and exit
-#   julia -t auto julia/dmc/run_dmc.jl --V0kac -150 --walkers 600 --tau 8 --vmc-sweeps 200000 [--dtau 5e-4]
+#   julia -t auto qmc/run_dmc.jl           # all points, one after the other
+#   julia -t auto qmc/run_dmc.jl 7         # only point 7 (0-based)
+#   julia qmc/run_dmc.jl --list            # print the list of points and exit
+#   julia -t auto qmc/run_dmc.jl --V0kac -150 --walkers 600 --tau 8 --vmc-sweeps 200000 [--dtau 5e-4]
 #                                                # higher-statistics rerun of some couplings
 #                                                # (new files: walkers/steps are in the names)
-#   julia -t auto julia/dmc/run_dmc.jl --V0kac -25 --N 40 --walkers 1200 --tau 8 --branch
-#                                                # single-branch Ψ_T from python/branch_trial.py: no Z₂ moves,
+#   julia -t auto qmc/run_dmc.jl --V0kac -25 --N 40 --walkers 1200 --tau 8 --branch
+#                                                # single-branch Ψ_T from trials/branch_trial.py: no Z₂ moves,
 #                                                # output in numpy_arrays_DMC_branch/
-#   julia -t auto julia/dmc/run_dmc.jl --V0kac -30 --N 10 --walkers 1200 --tau 32 --vmc-sweeps 800000 --cat --outdir numpy_arrays_DMC_cat_modes
+#   julia -t auto qmc/run_dmc.jl --V0kac -30 --N 10 --walkers 1200 --tau 32 --vmc-sweeps 800000 --cat --outdir numpy_arrays_DMC_cat_modes
 #                                                # --outdir: write under this folder instead of numpy_arrays_DMC[_branch|_cat]
 #                                                # (new runs next to existing ones with the same parameters, nothing overwritten)
 #
@@ -74,7 +74,7 @@ haskey(opts, "vmc-sweeps") && (n_vmc_sweeps = parse(Int, opts["vmc-sweeps"][1]))
 haskey(opts, "dtau")       && (Δτ           = parse(Float64, opts["dtau"][1]))
 branch_trial = haskey(opts, "branch")       # Ψ_T not invariant under the shift: no Z₂ moves in DMC or VMC
 branch_trial && (z2_shift_prob = 0.0)
-cat_trial = haskey(opts, "cat")             # Z₂-symmetric Ψ_T from python/cat_trial.py: same moves as the default trial
+cat_trial = haskey(opts, "cat")             # Z₂-symmetric Ψ_T from trials/cat_trial.py: same moves as the default trial
 vmc_global_prob = branch_trial ? 0.0 : 0.2
 point_args = opts["points"]
 outdir = haskey(opts, "outdir") ? opts["outdir"][1] : ""
@@ -139,7 +139,7 @@ for (num_particles, V0_kac) in selected
     NPZ.npzwrite(out("SSF",     "SSF_vmc_"    * tag_vmc), SSF_vmc)
     NPZ.npzwrite(out("obdm",    "obdm_vmc_"   * tag_vmc), obdm_vmc)
     NPZ.npzwrite(out("n_cell",  "ncell_vmc_"  * tag_vmc), ncell_vmc)    # n(x mod λ)/n̄
-    # mode-resolved OBDM (basis 1, √2 cos k x, √2 sin k x, √2 cos 2k x, …; julia/src/sampler.jl mode_values!)
+    # mode-resolved OBDM (basis 1, √2 cos k x, √2 sin k x, √2 cos 2k x, …; common/qmc_core/sampler.jl mode_values!)
     NPZ.npzwrite(out("obdm_modes", "obdm_modes_vmc_"        * tag_vmc), modes_vmc)
     NPZ.npzwrite(out("obdm_modes", "obdm_modes_blocks_vmc_" * tag_vmc), modes_blocks_vmc)
 

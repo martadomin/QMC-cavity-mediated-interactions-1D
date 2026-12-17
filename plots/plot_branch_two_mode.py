@@ -1,14 +1,14 @@
 """
 Two-mode models against exact diagonalisation: E/N (top) and lambda_1/N (bottom) against V0, one column per N.
-  exact                      python/exact_diag_cell.Cell(N, MODES[N])                     black solid, dots
+  exact                      common/exact_cell.Cell(N, MODES[N])                     black solid, dots
   two-mode, branch orbitals  phi_A, phi_B optimised (best two-mode state)                  red solid
   two-mode, GP branches      phi_A, phi_B from the GP orbital                                red dotted
   LMG                        uniform + cos 2 pi x                                           blue dashed
   three-mode                 1, cos 2 pi x, cos 4 pi x (Cell(N, 3))                         green dash-dot
-Data: numpy_arrays_GP/branch_two_mode.csv (python/branch_two_mode.py); three-mode computed here.
+Data: results/gp/branch_two_mode.csv (theory/branch_two_mode.py); three-mode computed here.
 
-Usage (from the repository root):  python python/plots/plot_branch_two_mode.py [preview.png]
-Output: final_imag/branch_two_mode.pdf, final_imag/branch_two_mode.png
+Usage (from the repository root):  python plots/plot_branch_two_mode.py [preview.png]
+Output: figures/branch_two_mode.pdf, figures/branch_two_mode.png
 """
 
 import os
@@ -33,7 +33,7 @@ plt.rcParams.update({
 })
 
 COLS = (5, 20, 50)
-R = np.loadtxt(os.path.join("numpy_arrays_GP", "branch_two_mode.csv"), delimiter=",", skiprows=1)
+R = np.loadtxt(os.path.join("results", "gp", "branch_two_mode.csv"), delimiter=",", skiprows=1)
 STY = {3: dict(color="k", ls="-", lw=2.5, zorder=5),
        2: dict(color="tab:red", ls="-", lw=2.5, zorder=4),
        1: dict(color="tab:red", ls=":", lw=2.5, zorder=4),
@@ -72,10 +72,10 @@ lab = [LAB[m] for m in (3, 2, 1, 0)] + [r"three-mode ($1$, $\cos 2\pi x$, $\cos 
 fig.tight_layout(rect=(0, 0, 1, 0.9))
 fig.legend(h, lab, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.0), frameon=False)
 
-os.makedirs("final_imag", exist_ok=True)
+os.makedirs("figures", exist_ok=True)
 for ext in ("pdf", "png"):
-    fig.savefig(os.path.join("final_imag", "branch_two_mode." + ext), bbox_inches="tight", dpi=150)
+    fig.savefig(os.path.join("figures", "branch_two_mode." + ext), bbox_inches="tight", dpi=150)
 PREVIEW = next((x for x in sys.argv[1:] if not x.startswith("--")), None)
 if PREVIEW:
     fig.savefig(PREVIEW, bbox_inches="tight", dpi=50)
-print("Saved final_imag/branch_two_mode.pdf and .png")
+print("Saved figures/branch_two_mode.pdf and .png")

@@ -2,17 +2,17 @@
 Natural occupations lambda_0, lambda_1, lambda_2 from the mode-resolved OBDM of the DMC runs (julia accumulate_obdm_modes!), against exact
 diagonalisation.
 
-Input: numpy_arrays_DMC_cat_modes/constant_density_1.0/obdm_modes/V0=.../ (julia/dmc/run_dmc.jl --cat --outdir numpy_arrays_DMC_cat_modes):
+Input: numpy_arrays_DMC_cat_modes/constant_density_1.0/obdm_modes/V0=.../ (qmc/run_dmc.jl --cat --outdir numpy_arrays_DMC_cat_modes):
   obdm_modes_vmc_<N>_<V0>_<L>.npy          VMC mode matrix rho_ab (atoms), basis 1, sqrt2 cos kx, sqrt2 sin kx, sqrt2 cos 2kx, ...
   obdm_modes_blocks_vmc_...npy             the same per block of VMC measurements (n_blocks x D x D)
   obdm_modes_<core>.npy, obdm_modes_series_<core>.npy   DMC mixed matrix and its per-step series
 Estimators: VMC, DMC mixed, extrapolated 2 mixed - VMC. For each: the three largest eigenvalues of the mode matrix, and
-n2 = <phi2|rho|phi2>, the occupation of the exact lambda_2 natural orbital phi2 (python/exact_diag_cell.Cell), linear in rho.
+n2 = <phi2|rho|phi2>, the occupation of the exact lambda_2 natural orbital phi2 (common/exact_cell.Cell), linear in rho.
 Errors: jackknife over NJACK blocks of the DMC step series and of the VMC block series (independent runs, added in quadrature for
 the extrapolation).
 
-Usage (from the repository root):  python python/obdm_modes_analysis.py
-Output: numpy_arrays_OBDM/lambda012_modes.csv
+Usage (from the repository root):  python analysis/obdm_modes_analysis.py
+Output: results/obdm/lambda012_modes.csv
 """
 
 import glob
@@ -27,7 +27,7 @@ from common.exact_cell import Cell, MODES  # noqa: E402
 
 BASE = os.path.join("numpy_arrays_DMC_cat_modes", "constant_density_1.0", "obdm_modes")
 NJACK = 20
-OUT = os.path.join("numpy_arrays_OBDM", "lambda012_modes.csv")
+OUT = os.path.join("results", "obdm", "lambda012_modes.csv")
 
 
 def top3(R):
@@ -91,7 +91,7 @@ for f in sorted(glob.glob(os.path.join(BASE, "V0=*", "obdm_modes_series_*.npy"))
         print(f"N={N:2d} V0={V0kac:6.0f} {name} lam = {lam[0]:.4f}({el[0]:.4f}) {lam[1]:.4f}({el[1]:.4f}) {lam[2]:.3e}({el[2]:.1e})  "
               f"n2 = {n2:+.3e}({en:.1e})   exact {lam_ex[0]:.4f} {lam_ex[1]:.4f} {lam_ex[2]:.3e}")
 
-os.makedirs("numpy_arrays_OBDM", exist_ok=True)
+os.makedirs("results/obdm", exist_ok=True)
 np.savetxt(OUT, np.array(rows), delimiter=",", comments="", fmt="%.10g",
            header="N,V0,source_1extrap_2VMC_3mixed,lambda0,lambda1,lambda2,err0,err1,err2,n2,err_n2,"
                   "lambda0_exact,lambda1_exact,lambda2_exact,steps,walkers")

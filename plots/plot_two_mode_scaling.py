@@ -1,12 +1,12 @@
 """
-N dependence of the two-mode correction (E2 - E_GP)/N near threshold (data from julia/gp/two_mode_scaling.jl,
+N dependence of the two-mode correction (E2 - E_GP)/N near threshold (data from theory/gp_julia/two_mode_scaling.jl,
 GP orbitals, no optimisation), x = V0/|V0|_c(N), |V0|_c(N) = 2 pi^2 N/(N-1).
 
   two_mode_scaling_vs_x.pdf   (E2 - E_GP)/N vs x, one curve per N (left: linear; right: |.| on a log scale)
   two_mode_scaling_vs_N.pdf   |E2 - E_GP|/N vs N at x = -1, -1.5, -3 and at the dip, log-log, with power-law fits
 
-Usage (from the repository root, after julia julia/gp/two_mode_scaling.jl):
-    python python/plots/plot_two_mode_scaling.py
+Usage (from the repository root, after julia theory/gp_julia/two_mode_scaling.jl):
+    python plots/plot_two_mode_scaling.py
 """
 
 import os
@@ -33,13 +33,13 @@ def read_csv(path):
     return {c: data[:, i] for i, c in enumerate(cols)}
 
 
-cur = read_csv("numpy_arrays_GP/two_mode_scaling_curves.csv")
-summ = read_csv("numpy_arrays_GP/two_mode_scaling_summary.csv")
+cur = read_csv("results/gp/two_mode_scaling_curves.csv")
+summ = read_csv("results/gp/two_mode_scaling_summary.csv")
 Ns = summ["N"].astype(int)
 x = cur["x"]
 cmap = plt.get_cmap("viridis")
 cols = [cmap(0.9 * i / (len(Ns) - 1)) for i in range(len(Ns))]
-os.makedirs("final_imag", exist_ok=True)
+os.makedirs("figures", exist_ok=True)
 
 # ---- plot 1
 fig, (ax, axl) = plt.subplots(1, 2, figsize=(26, 10))
@@ -59,7 +59,7 @@ ax.set_ylabel(r"$(E_2-E_{\rm GP})/N\,[\varepsilon]$")
 axl.set_ylabel(r"$|E_2-E_{\rm GP}|/N\,[\varepsilon]$")
 ax.legend(loc="lower left")
 fig.tight_layout()
-fig.savefig(os.path.join("final_imag", "two_mode_scaling_vs_x.pdf"), bbox_inches="tight")
+fig.savefig(os.path.join("figures", "two_mode_scaling_vs_x.pdf"), bbox_inches="tight")
 plt.close(fig)
 
 # ---- plot 2
@@ -80,5 +80,5 @@ ax.set_ylabel(r"$|E_2-E_{\rm GP}|/N\,[\varepsilon]$")
 ax.grid(True, which="both", ls="--", alpha=0.5)
 ax.legend(loc="lower left", fontsize=24)
 fig.tight_layout()
-fig.savefig(os.path.join("final_imag", "two_mode_scaling_vs_N.pdf"), bbox_inches="tight")
-print("Saved final_imag/two_mode_scaling_vs_x.pdf and final_imag/two_mode_scaling_vs_N.pdf")
+fig.savefig(os.path.join("figures", "two_mode_scaling_vs_N.pdf"), bbox_inches="tight")
+print("Saved figures/two_mode_scaling_vs_x.pdf and figures/two_mode_scaling_vs_N.pdf")

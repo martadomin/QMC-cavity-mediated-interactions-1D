@@ -1,25 +1,25 @@
 """
 Distribution of the Z2 order parameter Theta = (1/N) sum_i cos(2 pi x_i): QMC vs GP cat and two-mode, N = 40.
-The QMC counterpart of the two-mode Fock weights |c_{n_A}|^2 (python/plots/plot_cat_weights.py): in the two-mode
+The QMC counterpart of the two-mode Fock weights |c_{n_A}|^2 (plots/plot_cat_weights.py): in the two-mode
 space sum_i cos(2 pi x_i) -> Theta' (n_A - n_B), so a cat gives two peaks at +- Theta.
 
 GP cat (phi_A^N + phi_B^N, cross terms ~ s^N): each branch is a product state, so Theta is a sum of N
 independent terms (central limit theorem): two Gaussians of weight 1/2 at +- Theta_GP = +- sum_n c_n c_{n+1}
 with variance (<cos^2>_phi - Theta_GP^2)/N, <cos^2>_phi = (1 + sum_n c_n c_{n+2})/2.
-Two-mode ground state (julia/gp/two_mode.jl, weights |c_{n_A}|^2 from two_mode_weights_N40.csv): each Fock
+Two-mode ground state (theory/gp_julia/two_mode.jl, weights |c_{n_A}|^2 from two_mode_weights_N40.csv): each Fock
 state chi_A^n_A chi_B^(N-n_A) is a product state, so its Theta is Gaussian with mean Theta' (2 n_A - N)/N and
 variance (<cos^2>_chi - Theta'^2)/N (same for chi_A and chi_B); P(Theta) = sum_n_A |c_n_A|^2 x Gaussian.
 This neglects the interference between neighbouring n_A (matrix elements of nonlinear functions of
 sum cos between Fock states), which does not move the peaks.
 QMC:
-  * VMC: Theta at each measurement of the standalone VMC runs (julia/src/sampler.jl, |Psi_T|^2,
+  * VMC: Theta at each measurement of the standalone VMC runs (common/qmc_core/sampler.jl, |Psi_T|^2,
     numpy_arrays_VMC/.../theta, 10^5 samples; not available at V0 = -25 for N = 40);
   * DMC: Theta of the final walker configurations (numpy_arrays_DMC/.../walkers, one snapshot of
     ~1200-2400 walkers of the longest / largest run), sampled from the MIXED distribution Psi_T Psi_0.
 
-Usage (from the repository root, after julia julia/gp/gp_scf.jl):
-    python python/plots/plot_theta_distribution.py            # V0 = -25 -60 -150
-Output: final_imag/theta_distribution_N40.pdf
+Usage (from the repository root, after julia theory/gp_julia/gp_scf.jl):
+    python plots/plot_theta_distribution.py            # V0 = -25 -60 -150
+Output: figures/theta_distribution_N40.pdf
 """
 
 import argparse
@@ -68,11 +68,11 @@ def main():
     p.add_argument("--V0kac", type=float, nargs="+", default=[-25.0, -60.0, -150.0])
     args = p.parse_args()
 
-    path = os.path.join("numpy_arrays_GP", f"gp_cn_N{N}.csv")
+    path = os.path.join("results", "gp", f"gp_cn_N{N}.csv")
     cn = np.loadtxt(path, delimiter=",", skiprows=1)
     t = np.linspace(-1, 1, 801)
     bins = np.linspace(-1, 1, 51)
-    wp = os.path.join("numpy_arrays_GP", f"two_mode_weights_N{N}.csv")
+    wp = os.path.join("results", "gp", f"two_mode_weights_N{N}.csv")
     with open(wp) as fh:
         wc = fh.readline().strip().split(",")
     wd = np.loadtxt(wp, delimiter=",", skiprows=1)
@@ -133,8 +133,8 @@ def main():
                 h.append(hh); lab.append(ll)
     fig.tight_layout(rect=(0, 0, 1, 0.86))
     fig.legend(h, lab, loc="upper center", ncol=3, frameon=False)
-    os.makedirs("final_imag", exist_ok=True)
-    out = os.path.join("final_imag", f"theta_distribution_N{N}.pdf")
+    os.makedirs("figures", exist_ok=True)
+    out = os.path.join("figures", f"theta_distribution_N{N}.pdf")
     fig.savefig(out, bbox_inches="tight")
     print("Saved", out)
 

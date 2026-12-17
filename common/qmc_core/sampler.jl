@@ -60,7 +60,7 @@ uniform random x₀ in the box, and
 Unbiased for any Ψ_T (each x'_q alone is uniform in the box). Compared with one random x' per particle (`accumulate_obdm!`),
 the grid integrates the x' dependence within a cell almost exactly (exactly for a trigonometric polynomial of degree < K),
 which removes the noise of the x' sampling: for λ₂ ~ 10⁻³ the variance per unit cost drops by 30–1000×
-(python/vmc_lambda2_estimator_test.py). Cost: K Ψ_T ratios per particle. `f_i`, `g`, `f_q` are buffers of length 2 n_max + 1.
+(checks/vmc_lambda2_estimator_test.py). Cost: K Ψ_T ratios per particle. `f_i`, `g`, `f_q` are buffers of length 2 n_max + 1.
 """
 function accumulate_obdm_modes!(R::Matrix{Float64}, f_i::Vector{Float64}, g::Vector{Float64}, f_q::Vector{Float64},
                                 x_coord::Vector{Float64}, x_tmp::Vector{Float64}, num_part::Int, L::Float64,

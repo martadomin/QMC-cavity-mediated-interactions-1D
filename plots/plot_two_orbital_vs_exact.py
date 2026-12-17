@@ -3,13 +3,13 @@ The two two-orbital (two-mode) solutions against exact diagonalisation, one pane
   LMG                  fixed orbitals phi_0 = 1/sqrt(L), phi_1 = sqrt(2/L) cos(k_L x)                       blue dashed
   branch orbitals      phi_A, phi_B = (phi_+ +- phi_-)/sqrt2, phi_+- = even / odd harmonics of the GP branch orbital at
                        the deep coupling V0_DEEP (same N), kept FIXED at every V0, as LMG keeps its orbitals fixed        red solid
-  exact                python/exact_diag_cell.Cell(N, MODES[N])                                              black solid
+  exact                common/exact_cell.Cell(N, MODES[N])                                              black solid
 Two figures: E_0/N and lambda_1/N against V0.
-Data: numpy_arrays_GP/branch_two_mode.csv (python/branch_two_mode.py: LMG, exact); the fixed-orbital two-mode model is computed here
-with the same solver (python/branch_two_mode.solve).
+Data: results/gp/branch_two_mode.csv (theory/branch_two_mode.py: LMG, exact); the fixed-orbital two-mode model is computed here
+with the same solver (common/two_mode.solve).
 
-Usage (from the repository root):  python python/plots/plot_two_orbital_vs_exact.py
-Output: final_imag/two_orbital_energy.pdf/.png, final_imag/two_orbital_lambda1.pdf/.png
+Usage (from the repository root):  python plots/plot_two_orbital_vs_exact.py
+Output: figures/two_orbital_energy.pdf/.png, figures/two_orbital_lambda1.pdf/.png
 """
 
 import os
@@ -38,7 +38,7 @@ SIZES = (2, 5, 10, 20, 30, 50)
 ZOOM_V = (-30.0, -14.0)
 WR = 2 * np.pi ** 2
 V0_DEEP = -100.0
-R = np.loadtxt(os.path.join("numpy_arrays_GP", "branch_two_mode.csv"), delimiter=",", skiprows=1)
+R = np.loadtxt(os.path.join("results", "gp", "branch_two_mode.csv"), delimiter=",", skiprows=1)
 # columns: N, V0, model (0 LMG, 1 GP, 2 opt, 3 exact), E_over_N, lambda0, lambda1, Theta, T, t
 STY = {3: dict(color="k", ls="-", lw=3.0, zorder=5),
        2: dict(color="tab:red", ls="-", lw=2.6, zorder=4),
@@ -99,8 +99,8 @@ for name, (col, per_n, ylab, box) in QUANT.items():
     h = [Line2D([], [], **STY[m]) for m in (3, 2, 0)]
     fig.tight_layout(rect=(0, 0, 1, 0.93))
     fig.legend(h, [LAB[m] for m in (3, 2, 0)], loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.0), frameon=False)
-    os.makedirs("final_imag", exist_ok=True)
+    os.makedirs("figures", exist_ok=True)
     for ext in ("pdf", "png"):
-        fig.savefig(os.path.join("final_imag", f"two_orbital_{name}.{ext}"), bbox_inches="tight", dpi=130)
+        fig.savefig(os.path.join("figures", f"two_orbital_{name}.{ext}"), bbox_inches="tight", dpi=130)
     plt.close(fig)
-    print(f"Saved final_imag/two_orbital_{name}.pdf and .png")
+    print(f"Saved figures/two_orbital_{name}.pdf and .png")

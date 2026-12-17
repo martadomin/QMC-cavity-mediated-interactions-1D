@@ -1,16 +1,16 @@
 """
 lambda_0, lambda_1, lambda_2 (the three largest one-body density-matrix eigenvalues) against N at V0 = -10, -20, -30, -50, -100.
 
-  exact: exact diagonalisation in one cell (python/exact_diag_cell.Cell, M = MODES[N] even cell orbitals phi_n = sqrt2 cos(2 pi n x), the
+  exact: exact diagonalisation in one cell (common/exact_cell.Cell, M = MODES[N] even cell orbitals phi_n = sqrt2 cos(2 pi n x), the
          Z2-even ground state = the cat). Odd-in-x orbitals are empty by symmetry, so the M x M matrix rho is the whole OBDM block. The ground
          state has even parity, so rho does not mix even and odd n: lambda_0 = top of the even-n block (phi_+), lambda_1 = top of the odd-n
          block (phi_-), lambda_2 = the next largest of either block. Variational in M; checked against M + 1 where cheap (column dM).
-  DMC:   the same three from the extrapolated DMC matrices (same files and projection as python/obdm_eigs_vs_N.py: cat runs, single-branch runs
+  DMC:   the same three from the extrapolated DMC matrices (same files and projection as analysis/obdm_eigs_vs_N.py: cat runs, single-branch runs
          for V0 <= -29). lambda_2 there is at the statistical noise of the matrix (N = 2: exact lambda_2 < 1.4e-3, DMC gives ~0.01), so it is
          only an upper bound / noise floor; the noise of one mode occupation is saved with it.
 
-Usage (from the repository root):  python python/lambda012_vs_N.py
-  VMC:   the same from the VMC matrix, 2 (DMC mixed) - (extrapolated), as estimator 0 in python/obdm_eigs_vs_N.py.
+Usage (from the repository root):  python analysis/lambda012_vs_N.py
+  VMC:   the same from the VMC matrix, 2 (DMC mixed) - (extrapolated), as estimator 0 in analysis/obdm_eigs_vs_N.py.
   mixed: the same from the DMC mixed matrix <Psi_T|rho|Phi_0> (obdm_ files).
 
 DMC/VMC rows use the tau = 32 cat runs (32000 steps) where they exist, else the tau = 8 runs; column M holds their number of steps.
@@ -19,7 +19,7 @@ lambda2_cos3: lambda_2 of the DMC/VMC matrix projected on cos(2 pi n x), n <= 3 
   and high n, adds pure-noise eigenvalues that bias lambda_2 upwards). n2: <phi2|rho|phi2>, occupation of the exact lambda_2 natural
   orbital, linear in rho (no eigenvalue bias), error = noise. For the exact rows both equal lambda_2.
 
-Output: numpy_arrays_OBDM/lambda012_vs_N.csv   (N, V0, source 0 exact / 1 DMC extrapolated / 2 VMC / 3 DMC mixed, lambda0, lambda1, lambda2,
+Output: results/obdm/lambda012_vs_N.csv   (N, V0, source 0 exact / 1 DMC extrapolated / 2 VMC / 3 DMC mixed, lambda0, lambda1, lambda2,
         noise, M or steps, dM, lambda2_cos3, n2)
 """
 
@@ -89,7 +89,7 @@ def cosine_block(C, ns, K):
 
 def dmc(N, phi2, vmc=False, mixed=False):
     """{V0: (lambda0, lambda1, lambda2, noise, steps, lambda2_cos, n2)} of the extrapolated DMC matrix, with vmc=True of the VMC matrix
-    2 mixed - extrapolated (as estimator 0 in python/obdm_eigs_vs_N.py), with mixed=True of the DMC mixed matrix.
+    2 mixed - extrapolated (as estimator 0 in analysis/obdm_eigs_vs_N.py), with mixed=True of the DMC mixed matrix.
     lambda2_cos: lambda_2 of the matrix projected on cos(2 pi n x), n <= K_COS. n2 = <phi2|rho|phi2>, the occupation of the exact lambda_2
     natural orbital (phi2[V0], cosine basis): linear in rho, so no eigenvalue bias; its error is the noise of one mode occupation."""
     cat, br = runs("numpy_arrays_DMC_cat", N), runs("numpy_arrays_DMC_branch", N)
@@ -145,6 +145,6 @@ if __name__ == "__main__":
             for V, (l0, l1, l2, noise, steps, l2c, n2) in dmc(N, phi2, **kw).items():
                 rows.append((N, V, src, l0, l1, l2, noise, steps, np.nan, l2c, n2))
         print(f"N={N} M={M} {time.time() - t:.0f} s", flush=True)
-    np.savetxt(os.path.join("numpy_arrays_OBDM", "lambda012_vs_N.csv"), np.array(rows), delimiter=",", comments="", fmt="%.10g",
+    np.savetxt(os.path.join("results", "obdm", "lambda012_vs_N.csv"), np.array(rows), delimiter=",", comments="", fmt="%.10g",
                header="N,V0,source_0exact_1DMCextrap_2VMC_3DMCmixed,lambda0,lambda1,lambda2,noise,M,dlambda2_M+1,lambda2_cos3,n2")
-    print("Saved numpy_arrays_OBDM/lambda012_vs_N.csv")
+    print("Saved results/obdm/lambda012_vs_N.csv")

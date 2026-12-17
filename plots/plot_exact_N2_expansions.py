@@ -11,8 +11,8 @@ Exact: a_0 and ce_0 from scipy (ce_0(z, -|q|) = ce_0(pi/2 - z, |q|) [DLMF 28.2.3
 Panels: (a) E/N, exact and partial sums; (b) |error of E/N|; (c) max |error of ce_0| over z; (d) ce_0 against the small-q series;
 (e) ce_0 against the large-|q| forms; (f) <cos cos>. The radius of convergence of the small-q series of a_0 is |q| = 1.4688 [DLMF 28.7], |V0| = 116.
 
-Usage (from the repository root):  python python/plots/plot_exact_N2_expansions.py [preview.png]
-Output: final_imag/exact_N2_expansions.pdf
+Usage (from the repository root):  python plots/plot_exact_N2_expansions.py [preview.png]
+Output: figures/exact_N2_expansions.pdf
 """
 
 import os
@@ -147,8 +147,8 @@ for a, t in zip(axs.ravel(), "abcdef"):
     a.grid(True, ls="--", alpha=0.5)
     a.set_title(f"({t})", loc="left", fontsize=34)
 fig.tight_layout()
-os.makedirs("final_imag", exist_ok=True)
-fig.savefig(os.path.join("final_imag", "exact_N2_expansions.pdf"), bbox_inches="tight")
+os.makedirs("figures", exist_ok=True)
+fig.savefig(os.path.join("figures", "exact_N2_expansions.pdf"), bbox_inches="tight")
 if len(sys.argv) > 1:
     fig.savefig(sys.argv[1], bbox_inches="tight", dpi=35)
 
@@ -167,4 +167,4 @@ for tol in (0.05, 0.02):
 for v in (-10, -40, -80):
     i = np.argmin(np.abs(V - v))
     print(f"V0={v}: relative error of E/N, O(q^2) {abs(Es[0][i] / E[i] - 1):.1e}, O(q^8) {abs(Es[3][i] / E[i] - 1):.1e}, large-|q| {abs(El[2][i] / E[i] - 1):.1e}")
-print("Saved final_imag/exact_N2_expansions.pdf")
+print("Saved figures/exact_N2_expansions.pdf")

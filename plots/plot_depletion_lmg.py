@@ -3,16 +3,16 @@ Quantum depletion N - lambda_0 against V0 at N = 5, 20, 50, 500 (one panel each)
 two approximations it contains.
 
   LMG (two-mode exact): phi_0 = 1, phi_1 = sqrt2 cos(2 pi x); H = 2 pi^2 n_1 + V0/(2N) (C^2 - N/2), C = (a0+ a1 + a1+ a0)/sqrt2
-      (= python/exact_diag_cell.Cell(N, M=2)), diagonalised in the Z2-even sector (n_1 even). By parity <a0+ a1> = 0, so the one-body
+      (= common/exact_cell.Cell(N, M=2)), diagonalised in the Z2-even sector (n_1 even). By parity <a0+ a1> = 0, so the one-body
       density matrix is diagonal: lambda_0 = max(<n_0>, <n_1>) and N - lambda_0 = min(<n_0>, <n_1>).
   Bogoliubov (soft mode, finite N), below the threshold |V0|_c(N) = 2 pi^2 N/(N-1) of that N: the Holstein-Primakoff (1/N) limit of LMG,
       N' = (1 - sqrt t)^2 / (4 sqrt t), t = 1 - |V0| (N-1) / (N 2 pi^2). Diverges at threshold.
   Two-mode mean-field cat, above |V0|_c(N): the cat of the two coherent states (spin angles +- theta), cos theta = 2 pi^2 N / ((N-1) |V0|),
       orbital overlap s = cos theta, N - lambda_0 = N (1 - s) / 2.
-  DMC: python/obdm_eigs_vs_N.py (extrapolated estimator, final trials), N - lambda_0. No DMC at N = 500.
+  DMC: analysis/obdm_eigs_vs_N.py (extrapolated estimator, final trials), N - lambda_0. No DMC at N = 500.
 
-Usage (from the repository root, after python/obdm_eigs_vs_N.py):  python python/plots/plot_depletion_lmg.py [preview.png]
-Output: final_imag/depletion_lmg.png
+Usage (from the repository root, after analysis/obdm_eigs_vs_N.py):  python plots/plot_depletion_lmg.py [preview.png]
+Output: figures/depletion_lmg.png
 """
 
 import os
@@ -54,7 +54,7 @@ def lmg_depletion(V0, Np):
     return min(n1, Np - n1)
 
 
-A = np.loadtxt(os.path.join("numpy_arrays_OBDM", "obdm_eigs_vs_N.csv"), delimiter=",", skiprows=1)
+A = np.loadtxt(os.path.join("results", "obdm", "obdm_eigs_vs_N.csv"), delimiter=",", skiprows=1)
 A = A[A[:, 3] == 2]                                                     # extrapolated estimator; columns N, V0, ., ., lambda0, lambda1, noise
 
 fig, axes = plt.subplots(1, len(SIZES), figsize=(10 * len(SIZES), 10.5))
@@ -85,8 +85,8 @@ lab = ["LMG (two-mode exact)", "Bogoliubov (soft mode)", "two-mode MF cat", "DMC
 fig.tight_layout(rect=(0, 0, 1, 0.93))
 fig.legend(h, lab, loc="upper center", ncol=4, bbox_to_anchor=(0.5, 1.0), fontsize=28, frameon=False, columnspacing=2.0)
 
-os.makedirs("final_imag", exist_ok=True)
-fig.savefig(os.path.join("final_imag", "depletion_lmg.png"), bbox_inches="tight", dpi=200)
+os.makedirs("figures", exist_ok=True)
+fig.savefig(os.path.join("figures", "depletion_lmg.png"), bbox_inches="tight", dpi=200)
 if len(sys.argv) > 1:
     fig.savefig(sys.argv[1], bbox_inches="tight", dpi=50)
-print("Saved final_imag/depletion_lmg.png")
+print("Saved figures/depletion_lmg.png")

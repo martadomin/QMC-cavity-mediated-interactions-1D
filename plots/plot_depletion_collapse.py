@@ -1,5 +1,5 @@
 """
-Finite-size scaling of N - lambda_0 across the threshold, cat trial, 2 DMC - VMC (numpy_arrays_OBDM/obdm_eigs_vs_N.csv), existing runs only.
+Finite-size scaling of N - lambda_0 across the threshold, cat trial, 2 DMC - VMC (results/obdm/obdm_eigs_vs_N.csv), existing runs only.
 
 Scaling variable with the finite-N threshold |V0|_c(N) = 2 pi^2 N / (N - 1) (where the finite-N Bogoliubov soft mode goes soft):
     t_N = 1 - |V0| (N - 1) / (N omega_R),   s_N = t_N N^{2/3},   omega_R = 2 pi^2;   s_N > 0 below threshold.
@@ -11,8 +11,8 @@ Scaling variable with the finite-N threshold |V0|_c(N) = 2 pi^2 N / (N - 1) (whe
     with weighted power-law fits N^x over N = 15 ... 50. The x are effective exponents: all above the mean-field 1/3 (dotted) and drifting
     down with N, so N <= 50 is not yet in the scaling regime.
 
-Usage (from the repository root, after python/obdm_eigs_vs_N.py):  python python/plots/plot_depletion_collapse.py [preview.png]
-Output: final_imag/depletion_collapse.pdf, numpy_arrays_OBDM/depletion_collapse_exponents.csv
+Usage (from the repository root, after analysis/obdm_eigs_vs_N.py):  python plots/plot_depletion_collapse.py [preview.png]
+Output: figures/depletion_collapse.pdf, results/obdm/depletion_collapse_exponents.csv
 """
 
 import os
@@ -41,7 +41,7 @@ FIT_N = (15, 20, 30, 40, 50)
 S_FIX = (1.0, 0.5, 0.0, -0.5, -1.0)
 SMIN, SMAX = -2.0, 4.0
 
-A = np.loadtxt(os.path.join("numpy_arrays_OBDM", "obdm_eigs_vs_N.csv"), delimiter=",", skiprows=1)
+A = np.loadtxt(os.path.join("results", "obdm", "obdm_eigs_vs_N.csv"), delimiter=",", skiprows=1)
 A = A[(A[:, 3] == 2) & (A[:, 2] == 0)]                                # extrapolated estimator, cat runs
 
 
@@ -115,12 +115,12 @@ pb.legend(loc="upper left", fontsize=23, title=r"fit $\propto N^{x}$, $N=15\ldot
 pb.set_title("(b)", loc="left", fontsize=36)
 fig.tight_layout()
 
-os.makedirs("final_imag", exist_ok=True)
-fig.savefig(os.path.join("final_imag", "depletion_collapse.pdf"), bbox_inches="tight")
+os.makedirs("figures", exist_ok=True)
+fig.savefig(os.path.join("figures", "depletion_collapse.pdf"), bbox_inches="tight")
 if len(sys.argv) > 1:
     fig.savefig(sys.argv[1], bbox_inches="tight", dpi=50)
-np.savetxt(os.path.join("numpy_arrays_OBDM", "depletion_collapse_exponents.csv"), np.array(rows), delimiter=",", comments="", fmt="%.6g",
+np.savetxt(os.path.join("results", "obdm", "depletion_collapse_exponents.csv"), np.array(rows), delimiter=",", comments="", fmt="%.6g",
            header="s_N,exponent_x,err_x,chi2_per_dof")
 for st, x, dx, chi2 in rows:
     print(f"s_N = {st:+.1f}: N - lambda_0 ~ N^({x:.3f} +- {dx:.3f}), chi2/dof = {chi2:.2f}")
-print("Saved final_imag/depletion_collapse.pdf, numpy_arrays_OBDM/depletion_collapse_exponents.csv")
+print("Saved figures/depletion_collapse.pdf, results/obdm/depletion_collapse_exponents.csv")

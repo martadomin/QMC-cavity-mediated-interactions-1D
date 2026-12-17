@@ -3,9 +3,9 @@ Equilibration check of DMC energy traces: E(tau), running average, first vs seco
 production data, and E/N for larger discards (in units of the run_dmc.jl burn-in, 20 % of the run).
 
 Usage (from the repository root):
-    python python/dmc_equilibration.py                       # V0 = -150, N = 35 40, 1200 walkers, 32000 steps
-    python python/dmc_equilibration.py --V0kac -40 --N 40
-Output: final_imag/equilibration_V0<V>.pdf
+    python checks/dmc_equilibration.py                       # V0 = -150, N = 35 40, 1200 walkers, 32000 steps
+    python checks/dmc_equilibration.py --V0kac -40 --N 40
+Output: figures/equilibration_V0<V>.pdf
 """
 
 import argparse
@@ -89,8 +89,8 @@ def main():
         ax.grid(True, ls="--", alpha=0.6)
         ax.legend(loc="upper right", ncol=2)
     fig.tight_layout()
-    os.makedirs("final_imag", exist_ok=True)
-    out = os.path.join("final_imag", f"equilibration_V0{args.V0kac:.0f}.pdf")
+    os.makedirs("figures", exist_ok=True)
+    out = os.path.join("figures", f"equilibration_V0{args.V0kac:.0f}.pdf")
     fig.savefig(out, bbox_inches="tight")
     print(f"\nSaved {out}")
 

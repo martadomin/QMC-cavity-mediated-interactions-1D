@@ -1,13 +1,13 @@
 """
-Two-mode energy figure with the orbital-optimised two-mode curve added (data from julia/gp/two_mode.jl and
-julia/gp/two_mode_opt.jl), N = 40. Same layout as final_imag/two_mode_energy_N40.pdf (python/plots/plot_two_mode.py),
+Two-mode energy figure with the orbital-optimised two-mode curve added (data from theory/gp_julia/two_mode.jl and
+theory/gp_julia/two_mode_opt.jl), N = 40. Same layout as figures/two_mode_energy_N40.pdf (plots/plot_two_mode.py),
 which is left untouched.
 
   two_mode_opt_energy_N40.pdf   E/N vs V0 (-20 to -60): GP, two-mode (GP orbitals), DMC;
                                 lower panel (E - E_GP)/N with the optimised two-mode curve added
 
-Usage (from the repository root, after julia julia/gp/two_mode.jl and julia julia/gp/two_mode_opt.jl):
-    python python/plots/plot_two_mode_opt.py
+Usage (from the repository root, after julia theory/gp_julia/two_mode.jl and julia theory/gp_julia/two_mode_opt.jl):
+    python plots/plot_two_mode_opt.py
 """
 
 import os
@@ -37,10 +37,10 @@ def read_csv(path):
     return {c: data[:, i] for i, c in enumerate(cols)}
 
 
-dense = read_csv("numpy_arrays_GP/two_mode_dense_N40.csv")
-opt = read_csv("numpy_arrays_GP/two_mode_opt_dense_N40.csv")
-tab = read_csv("numpy_arrays_GP/two_mode.csv")
-os.makedirs("final_imag", exist_ok=True)
+dense = read_csv("results/gp/two_mode_dense_N40.csv")
+opt = read_csv("results/gp/two_mode_opt_dense_N40.csv")
+tab = read_csv("results/gp/two_mode.csv")
+os.makedirs("figures", exist_ok=True)
 VC = 2 * np.pi ** 2 * 40 / 39                          # GP threshold |V0|_c at N = 40
 THR = dict(color="0.4", ls="--", lw=2)
 
@@ -77,10 +77,10 @@ ax2.set_ylabel(r"$(E-E_{\rm GP})/N\,[\varepsilon]$")
 ax2.grid(True, ls="--", alpha=0.6)
 ax2.legend(loc="lower left", fontsize=24)
 fig.tight_layout()
-fig.savefig(os.path.join("final_imag", "two_mode_opt_energy_N40.pdf"), bbox_inches="tight")
+fig.savefig(os.path.join("figures", "two_mode_opt_energy_N40.pdf"), bbox_inches="tight")
 plt.close(fig)
 
 d = opt["E2_opt_per_N"] - opt["E2_GPorb_per_N"]
 i = np.argmin(d)
 print(f"max (E2_opt - E2_GPorb)/N on the dense grid: {d[i]:.2e} at V0 = {opt['V0'][i]:.1f}")
-print("Saved final_imag/two_mode_opt_energy_N40.pdf")
+print("Saved figures/two_mode_opt_energy_N40.pdf")

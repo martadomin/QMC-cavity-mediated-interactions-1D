@@ -22,10 +22,10 @@ Estimators of n(x):
 n(x) is a diagonal observable, so both extrapolations are applied bin by bin.
 
 ρ_S/ρ is extrapolated to N → ∞ with an unweighted linear fit in 1/N (error from the
-residuals). λ₀/N and λ₁/N at N → ∞ are read from python/obdm_analysis.py output.
+residuals). λ₀/N and λ₁/N at N → ∞ are read from analysis/obdm_analysis.py output.
 
-Usage (from the repository root, after python/obdm_analysis.py):
-    python python/leggett_analysis.py
+Usage (from the repository root, after analysis/obdm_analysis.py):
+    python analysis/leggett_analysis.py
 """
 
 import argparse
@@ -186,7 +186,7 @@ def main():
     occ = load_occupations(os.path.join(obdm_dir, "obdm_occupations_Ninf.csv"))
     occN = load_occupations_N(os.path.join(obdm_dir, "obdm_occupations.csv"))
     if not occ:
-        print("(run python/obdm_analysis.py first to add λ0/N, λ1/N to the plots)")
+        print("(run analysis/obdm_analysis.py first to add λ0/N, λ1/N to the plots)")
 
     plt.rcParams.update({"font.family": "serif", "mathtext.fontset": "cm", "font.size": 16})
     cmap = plt.cm.viridis

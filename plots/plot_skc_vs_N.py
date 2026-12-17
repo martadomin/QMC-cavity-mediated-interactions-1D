@@ -1,16 +1,16 @@
 """
 Bragg peak S(k_c)/N vs N at fixed V0: QMC (VMC, DMC mixed, 2 DMC - VMC) vs GP(N).
 
-Same conventions as python/plots/plot_skc_gp.py: S(k) = <|rho_k|^2>/N, plotted S(k_c)/N = <|rho_k|^2>/N^2.
+Same conventions as plots/plot_skc_gp.py: S(k) = <|rho_k|^2>/N, plotted S(k_c)/N = <|rho_k|^2>/N^2.
 VMC arrays store <|rho_k|^2>, DMC arrays <|rho_k|^2>/N; both are converted before 2 DMC - VMC is formed.
 GP at each N: S_GP(k_c)/N = [1 + (N-1) Theta(N)^2]/N, Theta(N) from the GP SCF at that N (same
-equations as julia/gp/gp_scf.jl); the dotted line is the N -> inf limit Theta(inf)^2.
+equations as theory/gp_julia/gp_scf.jl); the dotted line is the N -> inf limit Theta(inf)^2.
 DMC run per point: longest imaginary time, then most walkers (filled = tau >= 32, open = older runs).
 
 Usage (from the repository root):
-    python python/plots/plot_skc_vs_N.py                      # V0 = -25 -30 -40 -60 -150
-    python python/plots/plot_skc_vs_N.py --V0kac -40
-Output: final_imag/Skc_vs_N_GP_V0<V>.pdf, numpy_arrays_GP/skc_vs_N_V0kac<V>.csv
+    python plots/plot_skc_vs_N.py                      # V0 = -25 -30 -40 -60 -150
+    python plots/plot_skc_vs_N.py --V0kac -40
+Output: figures/Skc_vs_N_GP_V0<V>.pdf, results/gp/skc_vs_N_V0kac<V>.csv
 """
 
 import argparse
@@ -80,7 +80,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--V0kac", type=float, nargs="+", default=[-25.0, -30.0, -40.0, -60.0, -150.0])
     args = p.parse_args()
-    os.makedirs("final_imag", exist_ok=True)
+    os.makedirs("figures", exist_ok=True)
 
     for Vk in args.V0kac:
         Ng = np.arange(10, 51)
@@ -112,11 +112,11 @@ def main():
         ax.grid(True, ls="--", alpha=0.6)
         ax.legend(fontsize=20, loc="best")
         fig.tight_layout()
-        out = os.path.join("final_imag", f"Skc_vs_N_GP_V0{Vk:.0f}.pdf")
+        out = os.path.join("figures", f"Skc_vs_N_GP_V0{Vk:.0f}.pdf")
         fig.savefig(out, dpi=600, bbox_inches="tight")
         plt.close(fig)
 
-        with open(os.path.join("numpy_arrays_GP", f"skc_vs_N_V0kac{Vk:.0f}.csv"), "w") as f:
+        with open(os.path.join("results", "gp", f"skc_vs_N_V0kac{Vk:.0f}.csv"), "w") as f:
             f.write("N,S_GP_over_N,S_VMC_over_N,S_DMC_over_N,S_lin_over_N,DMC_walkers,DMC_tau\n")
             for n, sd, sl, w, tau in D:
                 g = (1 + (n - 1) * gp_theta(Vk, n) ** 2) / n

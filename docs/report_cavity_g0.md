@@ -22,7 +22,7 @@ cat-type superposition of the two Z₂ branches rather than from Fock-type fragm
   bias. With 2400 walkers the point is consistent with the bound (1.1σ); a residual bias
   at 2400 walkers can't be excluded yet (section 2).
 
-Methods, scripts and file formats are documented in `julia/gp/README.md`.
+Methods, scripts and file formats are documented in `theory/gp_julia/README.md`.
 
 ---
 
@@ -33,8 +33,8 @@ in ε = ħ²/(mλ²), and ε_k = 2π² ≈ 19.739 ε. Density 1, so L = N, with 
 V0 is the Kac-scaled amplitude.
 
 **Conventions verified in the QMC code**
-1. Long-range term: `V0_bare = V0_kac/N` (`julia/dmc/run_dmc.jl`), summed over i < j with
-   no extra ½ (`julia/src/energy.jl`). ✓
+1. Long-range term: `V0_bare = V0_kac/N` (`qmc/run_dmc.jl`), summed over i < j with
+   no extra ½ (`common/qmc_core/energy.jl`). ✓
 2. Units: kinetic term −½∇², cavity wave number 2π, so energies are in ε and lengths in λ. ✓
 3. ρ(x,x') is stored in `numpy_arrays_{VMC,DMC}/constant_density_1.0/obdm/V0=<V0_kac/N>/`.
    Grid: 25 bins per λ (1000 × 1000 at N = 40), symmetric. Normalised so that
@@ -43,7 +43,7 @@ V0 is the Kac-scaled amplitude.
 4. The earlier tabulated E_DMC/N values (e.g. −56.67 at V0 = −200) are 1/N extrapolations
    (N = 15–40), not N = 40 values.
 
-**GP by self-consistent field (`julia/gp/gp_scf.jl`).** Single-orbital product state.
+**GP by self-consistent field (`theory/gp_julia/gp_scf.jl`).** Single-orbital product state.
 Self-consistency is reduced to one scalar equation f(A) = A − V0 (N−1)/N Θ₁(A) = 0,
 solved with Brent's method. The energy is taken from the product-state formula, not from
 the eigenvalue μ.
@@ -84,7 +84,7 @@ about 2–3×. The production settings were therefore set to **1200 walkers, τ 
 The error quoted is the largest blocked error over levels with ≥ 25 blocks. At τ = 32 the
 plateau is reached from block lengths of about 0.1 ħ/ε (`blocking_V0<V>_N40.pdf`).
 
-**Equilibration** (`python/dmc_equilibration.py`). At V0 = −150 (N = 15–40) and −30
+**Equilibration** (`checks/dmc_equilibration.py`). At V0 = −150 (N = 15–40) and −30
 (N = 40) the running average settles within 1–2 ħ/ε. The first and second halves of the
 production data agree within 0.3–1.0σ, and discarding 2× or 4× more initial time does not
 lower E/N. No equilibration problem.
@@ -195,7 +195,7 @@ moving. In the figure, fit lines are drawn only where a + b/N describes the data
 
 ## 4. Fragmented states and the two-mode model
 
-### 4.1 Split Fock states (`julia/gp/split_energy.jl`)
+### 4.1 Split Fock states (`theory/gp_julia/split_energy.jl`)
 From the GP orbital: φ± are the even/odd-n parts (normalised), and
 χ_A,B = (φ⁺ ± φ⁻)/√2. These are orthonormal and map into each other under x → x + λ/2.
 χ_A,B = (φ⁺ ± φ⁻)/√2 are the orthonormalised (Löwdin) sublattice orbitals; they differ
@@ -232,7 +232,7 @@ because E(all in A) > E_GP there.
 - **The gap is an upper estimate of the fragmentation cost,** because the orbitals are not
   re-optimised for each n_A.
 
-### 4.2 Two-mode ground state (`julia/gp/two_mode.jl`)
+### 4.2 Two-mode ground state (`theory/gp_julia/two_mode.jl`)
 H projected on span{χ_A, χ_B} is an (N+1)×(N+1) tridiagonal matrix:
 - diagonal: N T + (V0/2N) Θ'² [(2n_A − N)² − N],
 - off-diagonal: t √((n_A+1)(N−n_A)), with t = ⟨χ_A|T|χ_B⟩ = 2π² Σ(−1)ⁿ n² (c^A_n)².
@@ -320,7 +320,7 @@ the same way.
 
 ---
 
-## 5. Superfluid fraction (`python/gp_superfluid.py`)
+## 5. Superfluid fraction (`analysis/gp_superfluid.py`)
 
 Leggett formula ρ_s/ρ = 1/(⟨n⟩⟨1/n⟩) over one unit cell, from the GP density:
 - **single branch, n = |φ|²:** for a single-orbital state in 1D this is the exact
@@ -342,7 +342,7 @@ Leggett formula ρ_s/ρ = 1/(⟨n⟩⟨1/n⟩) over one unit cell, from the GP d
 - The QMC Leggett bound agrees with the Z₂-symmetric GP bound from −60 to −100.
 - **This agreement is a consistency check, not independent evidence that DMC samples both
   branches.** The QMC density is symmetrised under x → x + λ/2 in the analysis
-  (`python/leggett_analysis.py`), so its Leggett bound is the two-branch one by
+  (`analysis/leggett_analysis.py`), so its Leggett bound is the two-branch one by
   construction. Testing whether the walkers actually populate both branches would require
   the unsymmetrised density.
 - Near threshold the QMC estimators spread, because of trial-wavefunction bias.
@@ -357,7 +357,7 @@ The QMC Leggett values have not been recomputed with the new τ = 32 runs.
 
 ## 6. Momentum-space OBDM for |V0| ≥ 80 (N = 40)
 
-From `python/obdm_momentum.py`: ρ(x,x') symmetrised, averaged over translations by λ and
+From `analysis/obdm_momentum.py`: ρ(x,x') symmetrised, averaged over translations by λ and
 rescaled to trace N, then Fourier-transformed. The condensate block ρ_{nn'} = ρ(n k, n' k)
 (|n| ≤ 8) is diagonalised and projected onto parity sectors.
 - **|V0| ≥ 80:** the QMC natural orbitals overlap the GP orbitals at 0.98–1.00 in each
@@ -441,34 +441,34 @@ error. A better Ψ_T would instead
 
 ---
 
-## 9. Figures in `final_imag/`
+## 9. Figures in `figures/`
 
 **This analysis**
 
 | figure | content | script | data |
 |---|---|---|---|
-| `gp_delta_vs_invN_V0-25_-30_-40_-60.pdf` | Δ vs 1/N near threshold. A fit line is drawn only where a + b/N fits (χ²/dof < 3) and its intercept is physical (a ≤ 2σ above 0): only −60. The other couplings, including −40 (a = +3σ), are joined by dotted lines | `python/dmc_gp_delta.py --V0kac -25 -30 -40 -60 --N 15 20 25 30 40` | `numpy_arrays_DMC/constant_density_1.0/energies/`, tables in `numpy_arrays_DMC/gp_delta/constant_density_1.0/delta_V0kac<V>.{csv,md}` |
-| `gp_delta_vs_invN_V0-150.pdf` | Δ vs 1/N at −150 (1200 walkers) | `python/dmc_gp_delta.py --V0kac -150` | same |
-| `blocking_V0{-25,-30,-40,-60,-150}_N40.pdf` | blocking plateau, N = 40 | `python/dmc_gp_delta.py` | same |
-| `equilibration_V0-150.pdf`, `equilibration_V0-150_N15-30.pdf`, `equilibration_V0-30.pdf` | energy traces, running averages, discards | `python/dmc_equilibration.py [--V0kac V] [--N …]` | `numpy_arrays_DMC/.../energies/` |
-| `split_energy_N40.pdf` | E(n_A)/N of split Fock states at −40, −80, −150 with E_GP(N) for each. E_DMC is drawn only at −150, where it sits on E_GP; at −40 and −80 only GP is shown | `julia/gp/split_energy.jl` + `python/plots/plot_split.py` | `numpy_arrays_GP/split_energy*.csv` |
-| `two_mode_energy_N40.pdf` | E/N vs V0 (GP, two-mode, DMC) and (E − E_GP)/N | `julia/gp/two_mode.jl` + `python/plots/plot_two_mode.py` | `numpy_arrays_GP/two_mode.csv`, `two_mode_dense_N40.csv` |
-| `two_mode_weights_N40.pdf` | \|ψ(n_A)\|² at −25, −40, −60, −150 | same | `numpy_arrays_GP/two_mode_weights_N40.csv` |
-| `gp_superfluid.pdf` | ρ_s/ρ: GP single branch, GP Z₂-symmetric, QMC | `python/gp_superfluid.py` | `numpy_arrays_GP/gp_superfluid.csv`, `numpy_arrays_DMC/leggett_analysis/constant_density_1.0/leggett*.csv` |
-| `gp_energy.pdf` | E/N vs V0: GP (N = 40, ∞), VMC, DMC | `python/plots/plot_gp.py` | `numpy_arrays_GP/gp_dense.csv`, `thermodynamic_limit` csv |
-| `gp_nk_N40_V0{-40,-100}.pdf` | n(n k_L): QMC vs N c_n² | `python/plots/plot_gp.py` | `numpy_arrays_OBDM/momentum_*.npz`, `numpy_arrays_GP/gp_cn_N40.csv` |
-| `gp_rho_cat_N40_V0{-40,-100}.pdf` | GP cat \|ρ_{nn'}\|/N | `python/plots/plot_gp.py` | `numpy_arrays_GP/gp_cn_N40.csv` |
-| `gp_lambda_N40.pdf` | λ/N vs V0: GP cat λ±/N (Eq. for the symmetric two-branch state, full range) vs QMC estimators, shown only for −15 … −100 (−200 dropped; at −150 the extrapolated estimator is unphysical) | `python/plots/plot_gp.py` | `numpy_arrays_OBDM/summary_N40.csv`, `numpy_arrays_GP/gp_dense.csv` |
-| `gp_overlap_N40.pdf` | overlaps of QMC natural orbitals with the GP φ± per parity sector, only above threshold (\|V0\| > 20.245 at N = 40, where φ⁻ exists) and for V0 ≥ −100 | `python/plots/plot_gp.py` | `numpy_arrays_OBDM/summary_N40.csv` |
-| `rho_kk_N40_V0{-40,-100}_{lin,DMC}.pdf` | QMC \|ρ_{nn'}\|/N | `python/plots/plot_rho_k.py [--estimator DMC]` | `numpy_arrays_OBDM/momentum_*.npz` |
-| `rho_kk_vs_cat_N40_V0-100_lin.pdf` | side by side, same colour scale: GP cat \|ρ_{nn'}\|/N and QMC 2·DMC − VMC at −100. Odd n − n' entries: 0 (cat), ≤ 3×10⁻³ (QMC); even entries agree to 0.006 | `python/plots/plot_rho_cat_compare.py` | `numpy_arrays_GP/gp_cn_N40.csv`, `numpy_arrays_OBDM/momentum_N40_V0kac-100.npz` |
-| `g1sq_map_GP_N40_V0{-40,-100}.pdf` | GP cat \|g¹(x,x')\|² | `python/plots/plot_gp_g1.py` | `numpy_arrays_GP/gp_cn_N40.csv` |
+| `gp_delta_vs_invN_V0-25_-30_-40_-60.pdf` | Δ vs 1/N near threshold. A fit line is drawn only where a + b/N fits (χ²/dof < 3) and its intercept is physical (a ≤ 2σ above 0): only −60. The other couplings, including −40 (a = +3σ), are joined by dotted lines | `analysis/dmc_gp_delta.py --V0kac -25 -30 -40 -60 --N 15 20 25 30 40` | `numpy_arrays_DMC/constant_density_1.0/energies/`, tables in `numpy_arrays_DMC/gp_delta/constant_density_1.0/delta_V0kac<V>.{csv,md}` |
+| `gp_delta_vs_invN_V0-150.pdf` | Δ vs 1/N at −150 (1200 walkers) | `analysis/dmc_gp_delta.py --V0kac -150` | same |
+| `blocking_V0{-25,-30,-40,-60,-150}_N40.pdf` | blocking plateau, N = 40 | `analysis/dmc_gp_delta.py` | same |
+| `equilibration_V0-150.pdf`, `equilibration_V0-150_N15-30.pdf`, `equilibration_V0-30.pdf` | energy traces, running averages, discards | `checks/dmc_equilibration.py [--V0kac V] [--N …]` | `numpy_arrays_DMC/.../energies/` |
+| `split_energy_N40.pdf` | E(n_A)/N of split Fock states at −40, −80, −150 with E_GP(N) for each. E_DMC is drawn only at −150, where it sits on E_GP; at −40 and −80 only GP is shown | `theory/gp_julia/split_energy.jl` + `plots/plot_split.py` | `results/gp/split_energy*.csv` |
+| `two_mode_energy_N40.pdf` | E/N vs V0 (GP, two-mode, DMC) and (E − E_GP)/N | `theory/gp_julia/two_mode.jl` + `plots/plot_two_mode.py` | `results/gp/two_mode.csv`, `two_mode_dense_N40.csv` |
+| `two_mode_weights_N40.pdf` | \|ψ(n_A)\|² at −25, −40, −60, −150 | same | `results/gp/two_mode_weights_N40.csv` |
+| `gp_superfluid.pdf` | ρ_s/ρ: GP single branch, GP Z₂-symmetric, QMC | `analysis/gp_superfluid.py` | `results/gp/gp_superfluid.csv`, `numpy_arrays_DMC/leggett_analysis/constant_density_1.0/leggett*.csv` |
+| `gp_energy.pdf` | E/N vs V0: GP (N = 40, ∞), VMC, DMC | `plots/plot_gp.py` | `results/gp/gp_dense.csv`, `thermodynamic_limit` csv |
+| `gp_nk_N40_V0{-40,-100}.pdf` | n(n k_L): QMC vs N c_n² | `plots/plot_gp.py` | `results/obdm/momentum_*.npz`, `results/gp/gp_cn_N40.csv` |
+| `gp_rho_cat_N40_V0{-40,-100}.pdf` | GP cat \|ρ_{nn'}\|/N | `plots/plot_gp.py` | `results/gp/gp_cn_N40.csv` |
+| `gp_lambda_N40.pdf` | λ/N vs V0: GP cat λ±/N (Eq. for the symmetric two-branch state, full range) vs QMC estimators, shown only for −15 … −100 (−200 dropped; at −150 the extrapolated estimator is unphysical) | `plots/plot_gp.py` | `results/obdm/summary_N40.csv`, `results/gp/gp_dense.csv` |
+| `gp_overlap_N40.pdf` | overlaps of QMC natural orbitals with the GP φ± per parity sector, only above threshold (\|V0\| > 20.245 at N = 40, where φ⁻ exists) and for V0 ≥ −100 | `plots/plot_gp.py` | `results/obdm/summary_N40.csv` |
+| `rho_kk_N40_V0{-40,-100}_{lin,DMC}.pdf` | QMC \|ρ_{nn'}\|/N | `plots/plot_rho_k.py [--estimator DMC]` | `results/obdm/momentum_*.npz` |
+| `rho_kk_vs_cat_N40_V0-100_lin.pdf` | side by side, same colour scale: GP cat \|ρ_{nn'}\|/N and QMC 2·DMC − VMC at −100. Odd n − n' entries: 0 (cat), ≤ 3×10⁻³ (QMC); even entries agree to 0.006 | `plots/plot_rho_cat_compare.py` | `results/gp/gp_cn_N40.csv`, `results/obdm/momentum_N40_V0kac-100.npz` |
+| `g1sq_map_GP_N40_V0{-40,-100}.pdf` | GP cat \|g¹(x,x')\|² | `plots/plot_gp_g1.py` | `results/gp/gp_cn_N40.csv` |
 
-The momentum data come from `python/obdm_momentum.py`. The GP inputs come from
-`julia/gp/gp_scf.jl`.
+The momentum data come from `analysis/obdm_momentum.py`. The GP inputs come from
+`theory/gp_julia/gp_scf.jl`.
 
 **V0 = −200: unconverged, not used.** `gp_nk_N40_V0-200.pdf`, `gp_rho_cat_N40_V0-200.pdf`,
-`rho_kk_N40_V0-200_lin.pdf` and `rho_kk_N40_V0-200_DMC.pdf` are still in `final_imag/`, but
+`rho_kk_N40_V0-200_lin.pdf` and `rho_kk_N40_V0-200_DMC.pdf` are still in `figures/`, but
 V0 = −200 was dropped (section 8). These figures are kept only for the record.
 
 **Earlier thesis figures (VMC / QMC, not part of this analysis), from `plots.ipynb`:**

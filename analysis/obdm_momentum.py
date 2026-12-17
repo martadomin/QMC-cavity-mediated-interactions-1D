@@ -15,9 +15,9 @@ For every (estimator, N, V0_kac), estimator = VMC, DMC (mixed), lin (2 DMC - VMC
      |sum_n c_n^pm d_n^pm|^2.
 
 Usage (from the repository root):
-    python python/obdm_momentum.py                          # N = 40, default V0_kac grid
-    python python/obdm_momentum.py --N 30 40 --V0kac -40 -100
-Output: numpy_arrays_OBDM/momentum_N<N>_V0kac<V0kac>.npz and numpy_arrays_OBDM/summary_N<N>.csv
+    python analysis/obdm_momentum.py                          # N = 40, default V0_kac grid
+    python analysis/obdm_momentum.py --N 30 40 --V0kac -40 -100
+Output: results/obdm/momentum_N<N>_V0kac<V0kac>.npz and results/obdm/summary_N<N>.csv
 """
 
 import argparse
@@ -34,8 +34,8 @@ ESTIMATORS = ["VMC", "DMC", "lin"]
 
 
 def load_gp(N, V0kac):
-    """GP orbital c_n (n = -30..30) from julia/gp/gp_scf.jl, or (None, None)."""
-    f = os.path.join("numpy_arrays_GP", f"gp_cn_N{N}.csv")
+    """GP orbital c_n (n = -30..30) from theory/gp_julia/gp_scf.jl, or (None, None)."""
+    f = os.path.join("results", "gp", f"gp_cn_N{N}.csv")
     if not os.path.isfile(f):
         return None, None
     d = np.loadtxt(f, delimiter=",", skiprows=1)
@@ -133,7 +133,7 @@ def main():
     p.add_argument("--density", type=float, default=1.0)
     args = p.parse_args()
 
-    out_dir = "numpy_arrays_OBDM"
+    out_dir = "results/obdm"
     os.makedirs(out_dir, exist_ok=True)
     base = f"numpy_arrays_DMC/constant_density_{args.density:.1f}"
     for N in args.N:

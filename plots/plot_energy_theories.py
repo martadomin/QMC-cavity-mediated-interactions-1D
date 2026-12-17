@@ -1,18 +1,18 @@
 """
 Energy per particle against V0 (-50 <= V0 <= 0), one panel per N: DMC against three theories, to see where each one fails.
 
-  LMG (solid):           exact two-mode ground state, all terms kept (python/lmg_two_mode.py).
+  LMG (solid):           exact two-mode ground state, all terms kept (common/two_mode.py).
   Hartree (dashed):      single-orbital mean field Psi = prod_i phi(x_i) at finite N: the GP functional with the pair count N(N-1)/2,
-                         V0 -> V0 (N-1)/N (python/dmc_gp_delta.gp_energy(V0, N)). Zero below the Hartree threshold 2 pi^2 N/(N-1).
+                         V0 -> V0 (N-1)/N (common/gp.gp_energy(V0, N)). Zero below the Hartree threshold 2 pi^2 N/(N-1).
   Hartree + Bogoliubov (dot-dashed): Hartree + zero-point energy of the Bogoliubov modes around the uniform state (below the Hartree threshold) or one Hartree branch
                          (above), Delta E = (1/2)[sum_k omega_k - tr Q(L + X)Q]; same function as bogoliubov_energy in
-                         python/plots/plot_energy_several_N.py (copied: importing that script would run it).
-  DMC (dots):            numpy_arrays_GP/energy_vs_V0_several_N.csv (final trial where present), statistical error bars.
+                         plots/plot_energy_several_N.py (copied: importing that script would run it).
+  DMC (dots):            results/gp/energy_vs_V0_several_N.csv (final trial where present), statistical error bars.
 Grey and black solid lines in every panel: the analytic references, exact N = 2 (two Mathieu problems, E/N = pi^2 a_0(|V0|/(8 pi^2)), as in
 plot_energy_several_N.py) and GP at N -> infinity (gp_energy(V0, inf)). Inset in each panel: zoom on the threshold region ZOOM_V.
 
-Usage (from the repository root, after python/plots/plot_energy_several_N.py):  python python/plots/plot_energy_theories.py [preview.png]
-Output: final_imag/energy_theories.pdf, final_imag/energy_theories.png
+Usage (from the repository root, after plots/plot_energy_several_N.py):  python plots/plot_energy_theories.py [preview.png]
+Output: figures/energy_theories.pdf, figures/energy_theories.png
 """
 
 import os
@@ -65,7 +65,7 @@ def bogoliubov_energy(V0, Np):
     return gp_energy(V0, Np) + 0.5 * (om[om > 1e-9].sum() - np.trace(Lp)) / Np
 
 
-R = np.loadtxt(os.path.join("numpy_arrays_GP", "energy_vs_V0_several_N.csv"), delimiter=",", skiprows=1)
+R = np.loadtxt(os.path.join("results", "gp", "energy_vs_V0_several_N.csv"), delimiter=",", skiprows=1)
 # columns: N, V0, E/N, err, trial (0 original, 1 final)
 
 
@@ -119,12 +119,12 @@ lab = ["DMC", "two-mode (LMG)", "Hartree", "Hartree + Bogoliubov", r"Hartree thr
 fig.tight_layout(rect=(0, 0, 1, 0.91))
 fig.legend(h, lab, loc="upper center", ncol=4, bbox_to_anchor=(0.5, 1.0), frameon=False, columnspacing=1.2)
 
-os.makedirs("final_imag", exist_ok=True)
-fig.savefig(os.path.join("final_imag", "energy_theories.pdf"), bbox_inches="tight")
-fig.savefig(os.path.join("final_imag", "energy_theories.png"), bbox_inches="tight", dpi=200)
+os.makedirs("figures", exist_ok=True)
+fig.savefig(os.path.join("figures", "energy_theories.pdf"), bbox_inches="tight")
+fig.savefig(os.path.join("figures", "energy_theories.png"), bbox_inches="tight", dpi=200)
 if len(sys.argv) > 1:
     fig.savefig(sys.argv[1], bbox_inches="tight", dpi=50)
-print("Saved final_imag/energy_theories.pdf and .png")
+print("Saved figures/energy_theories.pdf and .png")
 for N in SIZES:
     D = dmc(N)
     for V in (-15.0, -20.0, -22.0, -25.0, -30.0, -40.0, -50.0):

@@ -3,20 +3,20 @@ Natural orbitals of the standalone VMC runs, N = 40, with GP for comparison (lay
 cell of plots.ipynb: left densities on one period, right the orbitals).
 
 Difference from the notebook: the orbitals are parity-projected. The condensate block rho(n kL, n' kL),
-|n| <= 8, of the translation-averaged rho^(1) (python/obdm_momentum.analyse) is split into its even-n and
+|n| <= 8, of the translation-averaged rho^(1) (analysis/obdm_momentum.analyse) is split into its even-n and
 odd-n sectors and each sector is diagonalised: phi_+ (even n, period lambda/2) and phi_- (odd n) with their
 own occupations lambda_+, lambda_-. (The notebook takes the two leading eigenvectors of rho^(1) directly;
 when lambda_0 ~ lambda_1, e.g. at -200, they are an arbitrary rotation of phi_+, phi_-.)
 Orbitals normalised as in the notebook, int |phi|^2 dx = 1 over the box L = N lambda (uniform: 1/sqrt(N)).
 GP (dashed black): natural orbitals of the GP cat = normalised even / odd parts of the GP orbital at the same
-N (same equations as julia/gp/gp_scf.jl), occupations lambda_pm/N = (1 +- s)(1 +- s^(N-1))/(2(1 + s^N)).
+N (same equations as theory/gp_julia/gp_scf.jl), occupations lambda_pm/N = (1 +- s)(1 +- s^(N-1))/(2(1 + s^N)).
 Left: n(x) (VMC histogram, mean 1), lambda_+ |phi_+|^2, lambda_- |phi_-|^2 and their sum, GP cat density.
 Right: phi_+, phi_- (VMC, solid) and GP (dashed black); grey dotted (phi_+ +- phi_-)/sqrt(2).
 
 Usage (from the repository root):
-    python python/plots/plot_natural_orbitals_vmc.py                   # V0 = 0 -60 -90 -200
-    python python/plots/plot_natural_orbitals_vmc.py --V0kac 0 -40 -150
-Output: final_imag/natural_orbitals_vmc_N40.pdf (or ..._V0<...>.pdf for a custom list)
+    python plots/plot_natural_orbitals_vmc.py                   # V0 = 0 -60 -90 -200
+    python plots/plot_natural_orbitals_vmc.py --V0kac 0 -40 -150
+Output: figures/natural_orbitals_vmc_N40.pdf (or ..._V0<...>.pdf for a custom list)
 """
 
 import argparse
@@ -145,9 +145,9 @@ def main():
     for ax in axes[-1]:
         ax.set_xlabel(r"$x/\lambda$")
     fig.tight_layout()
-    os.makedirs("final_imag", exist_ok=True)
+    os.makedirs("figures", exist_ok=True)
     tag = "" if args.V0kac == DEFAULT else "_V0" + "_".join(f"{V:.0f}" for V in args.V0kac)
-    out = os.path.join("final_imag", f"natural_orbitals_vmc_N{N}{tag}.pdf")
+    out = os.path.join("figures", f"natural_orbitals_vmc_N{N}{tag}.pdf")
     fig.savefig(out, bbox_inches="tight")
     print("Saved", out)
 

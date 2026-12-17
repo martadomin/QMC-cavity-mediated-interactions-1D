@@ -1,6 +1,6 @@
 # Self-consistent (orbital-optimised) two-mode model.
 #
-# Same Hamiltonian as julia/gp/two_mode.jl, but the orbitals are varied instead of fixed from GP:
+# Same Hamiltonian as theory/gp_julia/two_mode.jl, but the orbitals are varied instead of fixed from GP:
 #   φ⁺ = Σ_{n even} d⁺_n e^{2πinx},  φ⁻ = Σ_{n odd} d⁻_n e^{2πinx},  d^±_{−n} = d^±_n real, Σ (d^±_n)² = 1,
 #   χ_{A,B} = (φ⁺ ± φ⁻)/√2   (⟨χ_A|cos|χ_B⟩ = 0 for any such pair, so H2 below is the exact projection),
 #   H2 = N T + t (a_A†a_B + h.c.) + V0/(2N) Θ'² [(n_A − n_B)² − N],
@@ -14,9 +14,9 @@
 #   dE2 = n₊ dε₊ + n₋ dε₋ + 2 W Θ' dΘ',  n± = N/2 ± ⟨a_A†a_B⟩,  W = V0/(2N) ⟨(n_A − n_B)² − N⟩,
 # projected on the tangent of the normalisation sphere (checked against finite differences below).
 #
-# Usage (repo root):  julia julia/gp/two_mode_opt.jl
-# Output: numpy_arrays_GP/two_mode_opt.csv, two_mode_opt_dense_N40.csv, two_mode_opt_orbitals.csv
-#         (figure: python/plots/plot_two_mode_opt.py)
+# Usage (repo root):  julia theory/gp_julia/two_mode_opt.jl
+# Output: results/gp/two_mode_opt.csv, two_mode_opt_dense_N40.csv, two_mode_opt_orbitals.csv
+#         (figure: plots/plot_two_mode_opt.py)
 
 using LinearAlgebra, Roots, Printf, DelimitedFiles, NPZ, Logging
 
@@ -238,7 +238,7 @@ for (N, V) in pts
     @printf("%6.1f %3d  %10.5f  %10.5f  %10.5f  %s   %7.3f   %7.3f   %s\n", V, N, x.gpo.egp, x.gpo.E2, x.best.E2,
             d === nothing ? "      —            " : @sprintf("%9.5f±%.5f", ed, ee), fg, fo, run)
 end
-open("numpy_arrays_GP/two_mode_opt.csv", "w") do io
+open("results/gp/two_mode_opt.csv", "w") do io
     println(io, "V0,N,E_GP_per_N,E2_GPorb_per_N,E2_opt_per_N,E_DMC_per_N,E_DMC_err,frac_GPorb,frac_opt," *
                 "lambda_plus_GPorb,lambda_minus_GPorb,lambda_plus_opt,lambda_minus_opt," *
                 "lambda0_DMC,lambda1_DMC,lambda0_lin,lambda1_lin,overlap2_plus,overlap2_minus," *
@@ -259,7 +259,7 @@ for r in rows
 end
 
 # ---------------------------------------------------------------- orbitals and dense curve (N = 40)
-open("numpy_arrays_GP/two_mode_opt_orbitals.csv", "w") do io
+open("results/gp/two_mode_opt_orbitals.csv", "w") do io
     println(io, "V0,N,orbital,n,d_opt,d_GPorb")
     for (N, V) in pts, (lab, f) in (("plus", :p), ("minus", :m))
         x = res[(N, V)]
@@ -271,7 +271,7 @@ open("numpy_arrays_GP/two_mode_opt_orbitals.csv", "w") do io
         end
     end
 end
-open("numpy_arrays_GP/two_mode_opt_dense_N40.csv", "w") do io
+open("results/gp/two_mode_opt_dense_N40.csv", "w") do io
     println(io, "V0,E_GP_per_N,E2_GPorb_per_N,E2_opt_per_N,lambda_plus_opt,lambda_minus_opt")
     xprev = nothing
     for V in 0.0:-0.5:-60.0
@@ -285,4 +285,4 @@ open("numpy_arrays_GP/two_mode_opt_dense_N40.csv", "w") do io
         @printf(io, "%.1f,%.12g,%.12g,%.12g,%.12g,%.12g\n", V, tm.egp, tm.E2, x.E2, x.λp, x.λm)
     end
 end
-println("\nSaved numpy_arrays_GP/two_mode_opt.csv, two_mode_opt_dense_N40.csv, two_mode_opt_orbitals.csv")
+println("\nSaved results/gp/two_mode_opt.csv, two_mode_opt_dense_N40.csv, two_mode_opt_orbitals.csv")

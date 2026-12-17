@@ -6,8 +6,8 @@
 # One-body h[A]: diagonal epsk n^2, off-diagonal A/2, with A = V0 (N-1)/N Theta1.
 # The nontrivial root of f(A) = A - V0 (N-1)/N Theta1(A) is found with Brent.
 #
-# Usage (from the repository root):  julia julia/gp/gp_scf.jl
-# Output: numpy_arrays_GP/gp_scf_N<N>.csv and gp_scf_Ninf.csv (+ c_n files gp_cn_*.csv)
+# Usage (from the repository root):  julia theory/gp_julia/gp_scf.jl
+# Output: results/gp/gp_scf_N<N>.csv and gp_scf_Ninf.csv (+ c_n files gp_cn_*.csv)
 
 using LinearAlgebra, Roots, Printf, DelimitedFiles, NPZ
 
@@ -124,28 +124,28 @@ end
 check("variational ordering E_DMC/N <= E_GP/N at every V0", ord_ok)
 
 # ---------------------------------------------------------------- output
-mkpath("numpy_arrays_GP")
+mkpath("results/gp")
 for (Nc, tag) in ((N, "N$N"), (Inf, "Ninf"))
     sts = [solve_gp(V, Nc) for V in V0_GRID]
     occ = [cat_occupations(x.s, Nc) for x in sts]
-    open("numpy_arrays_GP/gp_scf_$tag.csv", "w") do io
+    open("results/gp/gp_scf_$tag.csv", "w") do io
         println(io, "V0,A,Theta1,E_per_N,s,lambda_plus_per_N,lambda_minus_per_N")
         for (V, x, o) in zip(V0_GRID, sts, occ)
             @printf(io, "%.1f,%.15g,%.15g,%.15g,%.15g,%.15g,%.15g\n", V, x.A, x.theta1, x.e, x.s, o[1], o[2])
         end
     end
-    open("numpy_arrays_GP/gp_cn_$tag.csv", "w") do io     # one row per V0, columns n = -30..30
+    open("results/gp/gp_cn_$tag.csv", "w") do io     # one row per V0, columns n = -30..30
         println(io, "V0," * join(-30:30, ","))
         for (V, x) in zip(V0_GRID, sts)
             println(io, string(V) * "," * join(x.c, ","))
         end
     end
 end
-println("\nSaved numpy_arrays_GP/gp_scf_N$N.csv, gp_scf_Ninf.csv, gp_cn_*.csv")
+println("\nSaved results/gp/gp_scf_N$N.csv, gp_scf_Ninf.csv, gp_cn_*.csv")
 
 # dense curves (1 eps steps) for plotting: E/N, Theta1, s, lambda_pm/N for N = 40 and N -> inf
 let Vd = collect(0.0:-0.5:-210.0)
-    open("numpy_arrays_GP/gp_dense.csv", "w") do io
+    open("results/gp/gp_dense.csv", "w") do io
         println(io, "V0,E_N40,Theta1_N40,s_N40,lp_N40,lm_N40,E_Ninf,Theta1_Ninf,s_Ninf,lp_Ninf,lm_Ninf")
         for V in Vd
             a, b = solve_gp(V, N), solve_gp(V, Inf)

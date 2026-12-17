@@ -4,21 +4,21 @@ Bragg peak of the static structure factor, S(k_c) at k_c = 2 pi / lambda: QMC vs
 Normalisation. Here S(k) = <|rho_k|^2> / N with rho_k = sum_a exp(i k x_a) (S -> 1 at large k), and
 the plotted quantity is S(k_c)/N = <|rho_k|^2>/N^2, which tends to Theta^2 deep in the phase.
 The saved arrays do NOT share one normalisation:
-  * VMC (julia/src/sampler.jl, numpy_arrays_VMC/.../SSF and numpy_arrays_DMC/.../SSF_vmc_*):
+  * VMC (common/qmc_core/sampler.jl, numpy_arrays_VMC/.../SSF and numpy_arrays_DMC/.../SSF_vmc_*):
     <|rho_k|^2>              (large-k tail -> N)
-  * DMC mixed (julia/dmc/dmc_core.jl, numpy_arrays_DMC/.../SSF_<walkers>_*):
+  * DMC mixed (qmc/dmc_core.jl, numpy_arrays_DMC/.../SSF_<walkers>_*):
     <|rho_k|^2> / N          (large-k tail -> 1)
 so the saved SSF_extrap_* = 2 SSF_DMC - SSF_vmc is wrong. Here both are converted to S(k) first and
 the extrapolated estimator is recomputed as 2 S_DMC - S_VMC (VMC reference of the same DMC run).
 
 GP (product state phi^N, and the cat up to terms ~ s^N):  <|rho_k|^2> = N + N(N-1) Theta^2, i.e.
-S_GP(k_c) = 1 + (N-1) Theta^2, with Theta = sum_n c_n c_{n+1} from julia/gp/gp_scf.jl (gp_dense.csv).
+S_GP(k_c) = 1 + (N-1) Theta^2, with Theta = sum_n c_n c_{n+1} from theory/gp_julia/gp_scf.jl (gp_dense.csv).
 
 DMC run per point: longest imaginary time, then most walkers. V0 = -200 (dropped) is not shown for DMC.
 No statistical errors are saved for S(k), so the QMC points have no error bars.
 
-Usage (from the repository root):  python python/plots/plot_skc_gp.py
-Output: final_imag/Skc_vs_V0_GP_N40.pdf, numpy_arrays_GP/skc_gp_qmc_N40.csv
+Usage (from the repository root):  python plots/plot_skc_gp.py
+Output: figures/Skc_vs_V0_GP_N40.pdf, results/gp/skc_gp_qmc_N40.csv
 """
 
 import glob
@@ -79,7 +79,7 @@ def dmc_skc(Vk):
 
 
 # GP
-dense = np.loadtxt(os.path.join("numpy_arrays_GP", "gp_dense.csv"), delimiter=",", skiprows=1)
+dense = np.loadtxt(os.path.join("results", "gp", "gp_dense.csv"), delimiter=",", skiprows=1)
 Vg, th = dense[:, 0], dense[:, 2]                                  # Theta1 at N = 40
 s_gp = (1 + (N - 1) * th ** 2) / N
 
@@ -115,11 +115,11 @@ ax.set_xlim(-155, 0)
 ax.grid(True, ls="--", alpha=0.6)
 ax.legend(loc="lower left")
 fig.tight_layout()
-os.makedirs("final_imag", exist_ok=True)
-fig.savefig(os.path.join("final_imag", f"Skc_vs_V0_GP_N{N}.pdf"), dpi=600, bbox_inches="tight")
+os.makedirs("figures", exist_ok=True)
+fig.savefig(os.path.join("figures", f"Skc_vs_V0_GP_N{N}.pdf"), dpi=600, bbox_inches="tight")
 
 # table
-with open(os.path.join("numpy_arrays_GP", f"skc_gp_qmc_N{N}.csv"), "w") as f:
+with open(os.path.join("results", "gp", f"skc_gp_qmc_N{N}.csv"), "w") as f:
     f.write("V0,S_GP_over_N,S_VMC_over_N,S_VMCref_over_N,S_DMC_over_N,S_lin_over_N,DMC_run\n")
     for r in rows:
         f.write(",".join(f"{x:.6g}" for x in r[:6]) + f",{r[6]}\n")
@@ -127,4 +127,4 @@ print(f"N = {N}, S(k_c)/N   (threshold |V0|_c = {VC:.3f})")
 print("    V0   GP      VMC     VMC(ref) DMC mix  2DMC-VMC   VMC-GP   DMC-GP   lin-GP   [DMC run]")
 for v, g, vm, vr, sd, sl, run in rows:
     print(f"{v:6.0f}  {g:.4f}  {vm:.4f}  {vr:.4f}   {sd:.4f}   {sl:.4f}   {vr - g:+.4f}  {sd - g:+.4f}  {sl - g:+.4f}   [{run}]")
-print(f"Saved final_imag/Skc_vs_V0_GP_N{N}.pdf and numpy_arrays_GP/skc_gp_qmc_N{N}.csv")
+print(f"Saved figures/Skc_vs_V0_GP_N{N}.pdf and results/gp/skc_gp_qmc_N{N}.csv")

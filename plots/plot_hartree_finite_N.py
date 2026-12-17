@@ -2,12 +2,12 @@
 Finite-N Hartree (single-orbital mean field, all atoms in one orbital phi) against DMC at three sizes, one panel each.
 
 With g = 0 the Hartree ansatz Psi = prod_i phi(x_i) gives the GP functional with the pair count N(N-1)/2, i.e. V0 -> V0 (N-1)/N
-(python/dmc_gp_delta.gp_energy(V0, N)); its threshold moves to |V0|_c(N) = 2 pi^2 N/(N-1). Also shown: GP at N -> infinity, Hartree +
+(common/gp.gp_energy(V0, N)); its threshold moves to |V0|_c(N) = 2 pi^2 N/(N-1). Also shown: GP at N -> infinity, Hartree +
 Bogoliubov zero-point energy (bogoliubov_energy from plot_energy_several_N.py, same formula), and the DMC energies (final-setting cat and
 single-branch runs, read directly so that the deep runs are included).
 
-Usage (from the repository root, after python/plots/plot_energy_several_N.py):  python python/plots/plot_hartree_finite_N.py [preview.png]
-Output: final_imag/hartree_finite_N.png
+Usage (from the repository root, after plots/plot_energy_several_N.py):  python plots/plot_hartree_finite_N.py [preview.png]
+Output: figures/hartree_finite_N.png
 """
 
 import glob
@@ -68,7 +68,7 @@ def lmg_energy(V0, Np):
     """E/N of the exact ground state of the two-mode (LMG) truncation: phi_0 = 1, phi_1 = sqrt2 cos(2 pi x).
     H = 2 pi^2 n_1 + V0/(2N) (C^2 - N/2), C = (a0+ a1 + a1+ a0)/sqrt2 = sqrt2 J_x, i.e. 2 pi^2 (J_z + N/2) + (V0/N) J_x^2 - V0/4.
     Basis |n_1 = k>, k even (Z2-even sector, where the ground state lives); C^2 is tridiagonal in k -> k +- 2.
-    Same Hamiltonian as python/exact_diag_cell.Cell(N, M=2) (agrees to 1e-10)."""
+    Same Hamiltonian as common/exact_cell.Cell(N, M=2) (agrees to 1e-10)."""
     k = np.arange(0, Np + 1, 2).astype(float)
     up = lambda q: np.sqrt((Np - q) * (q + 1))                          # <q+1| a1+ a0 |q>
     d = (up(k) ** 2 + up(k - 1) ** 2 * (k > 0)) / 2                     # <k| C^2 |k>
@@ -131,8 +131,8 @@ lab = [r"GP, $N\to\infty$", r"Hartree, finite $N$", "Hartree + Bogoliubov", "LMG
 fig.tight_layout(rect=(0, 0, 1, 0.93))
 fig.legend(h, lab, loc="upper center", ncol=5, bbox_to_anchor=(0.5, 1.0), fontsize=28, frameon=False, columnspacing=2.0)
 
-os.makedirs("final_imag", exist_ok=True)
-fig.savefig(os.path.join("final_imag", "hartree_finite_N.png"), bbox_inches="tight", dpi=200)
+os.makedirs("figures", exist_ok=True)
+fig.savefig(os.path.join("figures", "hartree_finite_N.png"), bbox_inches="tight", dpi=200)
 if len(sys.argv) > 1:
     fig.savefig(sys.argv[1], bbox_inches="tight", dpi=50)
-print("Saved final_imag/hartree_finite_N.png")
+print("Saved figures/hartree_finite_N.png")

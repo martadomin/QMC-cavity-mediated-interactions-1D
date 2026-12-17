@@ -1,19 +1,19 @@
 """
 GP one-body density matrix rho^(1)(x,x') in real space for the symmetric two-branch (cat) state, N = 40,
-over one cavity wavelength, at the couplings of python/plots/plot_gp_branches.py.
+over one cavity wavelength, at the couplings of plots/plot_gp_branches.py.
 
-With phi_A(x) = sum_n c_n exp(2 pi i n x) (c_n from julia/gp/gp_scf.jl, normalised on one period) and
+With phi_A(x) = sum_n c_n exp(2 pi i n x) (c_n from theory/gp_julia/gp_scf.jl, normalised on one period) and
 phi_B(x) = phi_A(x + lambda/2) (c_n -> (-1)^n c_n), s = <phi_A|phi_B>, density 1:
     rho(x,x') = [ phiA phiA' + phiB phiB' + s^(N-1) (phiA phiB' + phiB phiA') ] / (2 (1 + s^N))
-(the same expression as python/plots/plot_gp_g1.py). The diagonal rho(x,x) is the cat density of
+(the same expression as plots/plot_gp_g1.py). The diagonal rho(x,x) is the cat density of
 gp_branches_N40.pdf. rho is periodic in x and x' separately (no decay with |x - x'|: GP has full
 off-diagonal long-range order), so one period in each variable shows all of it.
 Bottom row: cuts rho(x, 0) and rho(x, lambda/2) (x' on a peak of branch A or B) and the density n(x) = rho(x, x).
 
-Usage (from the repository root, after julia julia/gp/gp_scf.jl):
-    python python/plots/plot_gp_rho1_x.py                       # V0 = -25 -40 -60 -150
-    python python/plots/plot_gp_rho1_x.py --V0kac -30 -100
-Output: final_imag/gp_rho1_x_N40.pdf (or gp_rho1_x_N40_V0<...>.pdf for a custom list)
+Usage (from the repository root, after julia theory/gp_julia/gp_scf.jl):
+    python plots/plot_gp_rho1_x.py                       # V0 = -25 -40 -60 -150
+    python plots/plot_gp_rho1_x.py --V0kac -30 -100
+Output: figures/gp_rho1_x_N40.pdf (or gp_rho1_x_N40_V0<...>.pdf for a custom list)
 """
 
 import argparse
@@ -46,7 +46,7 @@ def main():
     p.add_argument("--V0kac", type=float, nargs="+", default=DEFAULT)
     args = p.parse_args()
 
-    path = os.path.join("numpy_arrays_GP", f"gp_cn_N{N}.csv")
+    path = os.path.join("results", "gp", f"gp_cn_N{N}.csv")
     with open(path) as f:
         n = np.array([int(v) for v in f.readline().strip().split(",")[1:]])
     cn = np.loadtxt(path, delimiter=",", skiprows=1)
@@ -89,9 +89,9 @@ def main():
     fig.tight_layout(rect=(0, 0.05, 1, 1))
     fig.legend(h, lab, loc="lower center", ncol=3, fontsize=30, frameon=False)
 
-    os.makedirs("final_imag", exist_ok=True)
+    os.makedirs("figures", exist_ok=True)
     tag = "" if args.V0kac == DEFAULT else "_V0" + "_".join(f"{V:.0f}" for V in Vs)
-    out = os.path.join("final_imag", f"gp_rho1_x_N{N}{tag}.pdf")
+    out = os.path.join("figures", f"gp_rho1_x_N{N}{tag}.pdf")
     fig.savefig(out, bbox_inches="tight")
     print("Saved", out)
 

@@ -1,7 +1,7 @@
 """
 lambda_0 and lambda_1 of the one-body density matrix for every final-trial DMC run (N = 2 ... 50), no new runs.
 
-Same estimator as python/plots/plot_critical_window.py (N = 40): rho^(1) symmetrised and averaged over translations by lambda, projected on the
+Same estimator as plots/plot_critical_window.py (N = 40): rho^(1) symmetrised and averaged over translations by lambda, projected on the
 lambda-periodic plane waves |n| <= 8 (the only modes the interaction couples to the condensate), bin averaging divided out (element (n, m) / (s_n s_m),
 s_n = sinc(n dx)), no trace rescaling. The ground state is even under x -> x + 1/2, so the block splits into even n and odd n:
     lambda_0 = top eigenvalue of the even block   (phi_+ of the cat; the uniform condensate below threshold)
@@ -17,8 +17,8 @@ phase the walkers stay on one branch, so this is the depletion of the symmetry-b
 computes. (In the cat the even-odd blocks cancel and that depletion is absorbed into lambda_0 + lambda_1.) Both the tau = 8 runs and the longer
 tau = 32 runs (VMC 800000 sweeps, half the noise) are listed, with a tau column.
 
-Usage (from the repository root):  python python/obdm_eigs_vs_N.py
-Output: numpy_arrays_OBDM/obdm_eigs_vs_N.csv, numpy_arrays_OBDM/branch_depletion.csv
+Usage (from the repository root):  python analysis/obdm_eigs_vs_N.py
+Output: results/obdm/obdm_eigs_vs_N.csv, results/obdm/branch_depletion.csv
 """
 
 import glob
@@ -84,13 +84,13 @@ def main():
                     *_, noise, top = measure(np.load(brt[V].replace("obdm_extrap_", prefix)), N)
                     brows.append((N, V, tau, code, top, noise, N - top))
         print(f"N={N}: {len(cat)} cat, {len(br)} branch runs", flush=True)
-    np.savetxt(os.path.join("numpy_arrays_OBDM", "branch_depletion.csv"), np.array(brows), delimiter=",", comments="", fmt="%.8g",
+    np.savetxt(os.path.join("results", "obdm", "branch_depletion.csv"), np.array(brows), delimiter=",", comments="", fmt="%.8g",
                header="N,V0,tau,estimator_1mixed_2extrap,lambda0_branch,noise,N_minus_lambda0_branch")
-    print("Saved numpy_arrays_OBDM/branch_depletion.csv")
+    print("Saved results/obdm/branch_depletion.csv")
     A = np.array(rows)
-    np.savetxt(os.path.join("numpy_arrays_OBDM", "obdm_eigs_vs_N.csv"), A, delimiter=",", comments="", fmt="%.8g",
+    np.savetxt(os.path.join("results", "obdm", "obdm_eigs_vs_N.csv"), A, delimiter=",", comments="", fmt="%.8g",
                header="N,V0,trial_0cat_1branch,estimator_0VMC_1mixed_2extrap,lambda0,lambda1,noise,N_minus_l0_minus_l1")
-    print("Saved numpy_arrays_OBDM/obdm_eigs_vs_N.csv")
+    print("Saved results/obdm/obdm_eigs_vs_N.csv")
 
 
 if __name__ == "__main__":

@@ -19,7 +19,7 @@ $$
 - Recoil energy ε_k = ħ²k²/2m = 2π² ≈ 19.739 ε.
 - V0 is the **Kac-scaled** amplitude; the pair amplitude in H is V0/N. The sum runs over
   i < j (no extra ½). In the QMC code this is `V0_bare = V0_kac / N`
-  (`julia/dmc/run_dmc.jl`), used in `julia/src/energy.jl`.
+  (`qmc/run_dmc.jl`), used in `common/qmc_core/energy.jl`.
 - Density n = 1, so the box has L = N and contains N cavity periods (periodic boundaries).
 - The ground state of H is periodic with period λ, so all mean-field orbitals live on
   **one unit cell** and are expanded in plane waves e^{i2πnx}, n = −n_max … n_max.
@@ -100,16 +100,16 @@ root appears continuously. Both converge to the same solution.
    energy file, DMC N → ∞ from `thermodynamic_limit.py`). **This check currently fails**
    at some couplings. Together with check 4, this makes the script end with exit code 1. The cause is DMC bias (old
    short runs, and population-control bias at large N and |V0|), not GP. See
-   `python/dmc_gp_delta.py` and `python/dmc_equilibration.py`.
+   `analysis/dmc_gp_delta.py` and `checks/dmc_equilibration.py`.
 
 The results agree with the earlier independent Python mean-field code to all printed
 digits (e.g. E/N = −58.15629 at V0 = −200, N → ∞).
 
 ### Run and output
 ```
-julia julia/gp/gp_scf.jl
+julia theory/gp_julia/gp_scf.jl
 ```
-| file (`numpy_arrays_GP/`) | content |
+| file (`results/gp/`) | content |
 |---|---|
 | `gp_scf_N40.csv`, `gp_scf_Ninf.csv` | V0, A, Θ₁, E/N, s, λ±/N on the V0 grid −15 … −200 |
 | `gp_cn_N40.csv`, `gp_cn_Ninf.csv` | GP orbital c_n, n = −30 … 30, one row per V0 |
@@ -155,7 +155,7 @@ The fragmentation gap (50/50 minus all in one orbital) is |V0| Θ'²/2 per parti
 total gap grows ∝ N. For odd N, "50/50" means n_A = (N−1)/2.
 
 ### Inputs, checks, output
-- GP orbitals: N = 40 from `numpy_arrays_GP/gp_cn_N40.csv`. Other N are computed with
+- GP orbitals: N = 40 from `results/gp/gp_cn_N40.csv`. Other N are computed with
   `solve_gp` from `gp_scf.jl`. **Only its definitions are loaded** (`const`, `struct`,
   `function` expressions, via `Meta.parseall`). Its top-level code doesn't run, and the
   file is not modified. The same mechanism is used in `two_mode.jl`.
@@ -166,14 +166,14 @@ total gap grows ∝ N. For odd N, "50/50" means n_A = (N−1)/2.
 - Runs: V0 = −25 … −150 at N = 40, and V0 = −150 at N = 15, 20, 25, 30.
 
 ```
-julia julia/gp/split_energy.jl
-python python/plots/plot_split.py
+julia theory/gp_julia/split_energy.jl
+python plots/plot_split.py
 ```
 | output | content |
 |---|---|
-| `numpy_arrays_GP/split_energy.csv` | V0, N, T, Θ', s, E(all A)/N, E(50/50)/N, gap/N, total gap, E_GP/N, E_DMC/N ± err, DMC run |
-| `numpy_arrays_GP/split_energy_curves_N40.csv` | E(n_A)/N vs n_A/N at N = 40 (data behind the figure) |
-| `final_imag/split_energy_N40.pdf` | E(n_A)/N for V0 = −40, −80, −150 with E_GP and E_DMC(−150) lines |
+| `results/gp/split_energy.csv` | V0, N, T, Θ', s, E(all A)/N, E(50/50)/N, gap/N, total gap, E_GP/N, E_DMC/N ± err, DMC run |
+| `results/gp/split_energy_curves_N40.csv` | E(n_A)/N vs n_A/N at N = 40 (data behind the figure) |
+| `figures/split_energy_N40.pdf` | E(n_A)/N for V0 = −40, −80, −150 with E_GP and E_DMC(−150) lines |
 
 ---
 
@@ -233,41 +233,41 @@ This gives t = −π². At V0 = 0 the ground state is then exactly all particles
 
 ### Run and output
 ```
-julia julia/gp/two_mode.jl
-python python/plots/plot_two_mode.py
+julia theory/gp_julia/two_mode.jl
+python plots/plot_two_mode.py
 ```
 Runs V0 = −20, −25, −30, −35, −40, −50, −60, −80, −100, −150 at N = 40. Other N
 (15 … 35) are added to the table where a DMC run with τ ≥ 32 exists.
 
 | output | content |
 |---|---|
-| `numpy_arrays_GP/two_mode.csv` | V0, N, E_GP/N, E2/N, E_DMC/N ± err, E_DMC − E2, λ±/N (two-mode), λ₀,λ₁/N from QMC (VMC, DMC mixed, 2·DMC−VMC; N = 40), s, T, t, Θ', DMC run |
-| `numpy_arrays_GP/two_mode_dense_N40.csv` | E_GP/N, E2/N, λ±/N on a 0.5 ε grid (0 … −60) |
-| `numpy_arrays_GP/two_mode_weights_N40.csv` | \|ψ(n_A)\|² for V0 = −25, −40, −60, −150 |
-| `final_imag/two_mode_energy_N40.pdf` | E/N vs V0 in the crossover (GP, two-mode, DMC) and (E − E_GP)/N |
-| `final_imag/two_mode_weights_N40.pdf` | \|ψ(n_A)\|² vs n_A/N (log scale) |
+| `results/gp/two_mode.csv` | V0, N, E_GP/N, E2/N, E_DMC/N ± err, E_DMC − E2, λ±/N (two-mode), λ₀,λ₁/N from QMC (VMC, DMC mixed, 2·DMC−VMC; N = 40), s, T, t, Θ', DMC run |
+| `results/gp/two_mode_dense_N40.csv` | E_GP/N, E2/N, λ±/N on a 0.5 ε grid (0 … −60) |
+| `results/gp/two_mode_weights_N40.csv` | \|ψ(n_A)\|² for V0 = −25, −40, −60, −150 |
+| `figures/two_mode_energy_N40.pdf` | E/N vs V0 in the crossover (GP, two-mode, DMC) and (E − E_GP)/N |
+| `figures/two_mode_weights_N40.pdf` | \|ψ(n_A)\|² vs n_A/N (log scale) |
 
 ---
 
-## 5. GP superfluid fraction — `python/gp_superfluid.py`
+## 5. GP superfluid fraction — `analysis/gp_superfluid.py`
 
 Leggett formula on one unit cell: ρ_s/ρ = 1 / (⟨n⟩⟨1/n⟩), evaluated on 8000 points.
 Two GP densities:
 - **single branch** n(x) = |φ(x)|² (period λ). For a single-orbital state in 1D this is
   the exact phase-twist superfluid fraction of that state.
 - **Z₂-symmetric** n(x) = ½[|φ(x)|² + |φ(x+½)|²] (period λ/2). This is the like-for-like
-  comparison with the QMC values (`python/leggett_analysis.py`), which symmetrise the
+  comparison with the QMC values (`analysis/leggett_analysis.py`), which symmetrise the
   measured density under x → x + ½. For a cat state it is an upper bound, not ρ_s itself.
 
 The GP orbital is computed with the same equations as `gp_scf.jl` (solver imported from
-`python/dmc_gp_delta.py`) and checked against `gp_cn_N40.csv`.
+`analysis/dmc_gp_delta.py`) and checked against `gp_cn_N40.csv`.
 
-Output: `numpy_arrays_GP/gp_superfluid.csv` (0 … −200, N = 40 and N → ∞) and
-`final_imag/gp_superfluid.pdf` (with VMC, DMC mixed and 2·DMC−VMC at N = 40 and N → ∞).
+Output: `results/gp/gp_superfluid.csv` (0 … −200, N = 40 and N → ∞) and
+`figures/gp_superfluid.pdf` (with VMC, DMC mixed and 2·DMC−VMC at N = 40 and N → ∞).
 
 ---
 
-## 6. DMC vs GP at finite N — `python/dmc_gp_delta.py`
+## 6. DMC vs GP at finite N — `analysis/dmc_gp_delta.py`
 
 Δ(N) = E_DMC/N − E_GP(N)/N. E_GP(N) is a rigorous upper bound, so the exact Δ ≤ 0. With Kac
 scaling, mean field is exact for N → ∞ and Δ → 0 as O(1/N).
@@ -284,13 +284,13 @@ scaling, mean field is exact for N → ∞ and Δ → 0 as O(1/N).
   Δτ = 10⁻³), not by file date.
 
 ```
-python python/dmc_gp_delta.py --V0kac -150
-python python/dmc_gp_delta.py --V0kac -25 -30 -40 -60 --N 15 20 25 30 40
+python analysis/dmc_gp_delta.py --V0kac -150
+python analysis/dmc_gp_delta.py --V0kac -25 -30 -40 -60 --N 15 20 25 30 40
 ```
 Output: `numpy_arrays_DMC/gp_delta/constant_density_1.0/delta_V0kac<V>.{csv,md}`,
-`final_imag/gp_delta_vs_invN_V0<V…>.pdf`, `final_imag/blocking_V0<V>_N<N>.pdf`.
+`figures/gp_delta_vs_invN_V0<V…>.pdf`, `figures/blocking_V0<V>_N<N>.pdf`.
 
-## 7. Equilibration check — `python/dmc_equilibration.py`
+## 7. Equilibration check — `checks/dmc_equilibration.py`
 
 For each run: energy trace E(τ) (0.1-τ block means), running averages from τ = 0 and from
 the burn-in, means of the first and second half of the production data, and E/N for 1×,
@@ -298,10 +298,10 @@ the burn-in, means of the first and second half of the production data, and E/N 
 shows up as E/N drifting down when more is discarded.
 
 ```
-python python/dmc_equilibration.py                 # V0 = -150, N = 35 40
-python python/dmc_equilibration.py --N 15 20 25 30
+python checks/dmc_equilibration.py                 # V0 = -150, N = 35 40
+python checks/dmc_equilibration.py --N 15 20 25 30
 ```
-Output: `final_imag/equilibration_V0<V>.pdf`.
+Output: `figures/equilibration_V0<V>.pdf`.
 
 ---
 
@@ -309,10 +309,10 @@ Output: `final_imag/equilibration_V0<V>.pdf`.
 
 | script | what it does | output |
 |---|---|---|
-| `python/obdm_momentum.py` | For VMC, DMC mixed and 2·DMC−VMC: symmetrise ρ(x,x'), average over translations by λ, rescale the trace to N (stored traces are off by up to ~3 %), report the most negative eigenvalue; Fourier transform ρ(k_j,k_j') = (dx²/L) Σ e^{−ik_j x} ρ(x,x') e^{ik_j' x'}; n(k); condensate block ρ_{nn'} = ρ(nk, n'k) (\|n\| ≤ 8), its two leading eigenvectors, depletion; parity projection (even/odd n) and overlaps with the GP orbitals. | `numpy_arrays_OBDM/momentum_N40_V0kac<V>.npz`, `summary_N40.csv` |
-| `python/plots/plot_rho_k.py` | Heatmap of \|ρ_{nn'}\|/N | `final_imag/rho_kk_N40_V0<V>_<est>.pdf` |
-| `python/plots/plot_gp.py` | E/N vs V0 (GP N = 40 and ∞, VMC, DMC); n(nk) QMC vs N c_n²; GP cat \|ρ_{nn'}\|; λ/N vs V0 (QMC vs GP cat); orbital overlaps per parity sector | `final_imag/gp_energy.pdf`, `gp_nk_*`, `gp_rho_cat_*`, `gp_lambda_N40.pdf`, `gp_overlap_N40.pdf` |
-| `python/plots/plot_gp_g1.py` | GP cat prediction for \|g¹(x,x')\|² on one period | `final_imag/g1sq_map_GP_N40_V0<V>.pdf` |
+| `analysis/obdm_momentum.py` | For VMC, DMC mixed and 2·DMC−VMC: symmetrise ρ(x,x'), average over translations by λ, rescale the trace to N (stored traces are off by up to ~3 %), report the most negative eigenvalue; Fourier transform ρ(k_j,k_j') = (dx²/L) Σ e^{−ik_j x} ρ(x,x') e^{ik_j' x'}; n(k); condensate block ρ_{nn'} = ρ(nk, n'k) (\|n\| ≤ 8), its two leading eigenvectors, depletion; parity projection (even/odd n) and overlaps with the GP orbitals. | `results/obdm/momentum_N40_V0kac<V>.npz`, `summary_N40.csv` |
+| `plots/plot_rho_k.py` | Heatmap of \|ρ_{nn'}\|/N | `figures/rho_kk_N40_V0<V>_<est>.pdf` |
+| `plots/plot_gp.py` | E/N vs V0 (GP N = 40 and ∞, VMC, DMC); n(nk) QMC vs N c_n²; GP cat \|ρ_{nn'}\|; λ/N vs V0 (QMC vs GP cat); orbital overlaps per parity sector | `figures/gp_energy.pdf`, `gp_nk_*`, `gp_rho_cat_*`, `gp_lambda_N40.pdf`, `gp_overlap_N40.pdf` |
+| `plots/plot_gp_g1.py` | GP cat prediction for \|g¹(x,x')\|² on one period | `figures/g1sq_map_GP_N40_V0<V>.pdf` |
 
 OBDM caveat: the 2·DMC−VMC estimator is reliable for |V0| ≥ 80 only. Near threshold
 (−25 … −60) the VMC, DMC mixed and extrapolated estimators disagree because of
@@ -325,13 +325,13 @@ negative eigenvalues down to −3.5 % of N.
 ## 9. Order of execution
 
 ```
-julia julia/gp/gp_scf.jl              # GP orbitals and tables   -> numpy_arrays_GP/
-julia julia/gp/split_energy.jl        # needs gp_cn_N40.csv
-julia julia/gp/two_mode.jl            # needs gp_cn_N40.csv (+ OBDM summary for QMC λ)
-python python/obdm_momentum.py        # needs QMC ρ(x,x') and gp_cn_*.csv
-python python/plots/plot_gp.py; python python/plots/plot_rho_k.py; python python/plots/plot_gp_g1.py
-python python/plots/plot_split.py; python python/plots/plot_two_mode.py
-python python/gp_superfluid.py        # needs leggett_analysis.py output for the QMC points
-python python/dmc_gp_delta.py --V0kac ...;  python python/dmc_equilibration.py
+julia theory/gp_julia/gp_scf.jl              # GP orbitals and tables   -> results/gp/
+julia theory/gp_julia/split_energy.jl        # needs gp_cn_N40.csv
+julia theory/gp_julia/two_mode.jl            # needs gp_cn_N40.csv (+ OBDM summary for QMC λ)
+python analysis/obdm_momentum.py        # needs QMC ρ(x,x') and gp_cn_*.csv
+python plots/plot_gp.py; python plots/plot_rho_k.py; python plots/plot_gp_g1.py
+python plots/plot_split.py; python plots/plot_two_mode.py
+python analysis/gp_superfluid.py        # needs leggett_analysis.py output for the QMC points
+python analysis/dmc_gp_delta.py --V0kac ...;  python checks/dmc_equilibration.py
 ```
 Everything except the DMC runs takes seconds to minutes.

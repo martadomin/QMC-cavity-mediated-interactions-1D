@@ -1,14 +1,14 @@
 """
 Quantum depletion in particles, N_dep = N - N_0 - N_1 (N_0,1 = lambda_0,1, the two leading eigenvalues of the
-full rho^(1)), from the spectra of python/obdm_depletion.py (N = 40, all V0) and python/obdm_depletion_vs_N.py
+full rho^(1)), from the spectra of analysis/obdm_depletion.py (N = 40, all V0) and analysis/obdm_depletion_vs_N.py
 (N = 15 ... 50). Error bars: the noise level of rho^(1) in particles, N |lambda_min|/N (the most negative
 eigenvalue of a matrix that should be positive semi-definite). The trace of each matrix is rescaled to N
 (0.3 - 4 % bin-smearing deficit), so N_dep is also affected by that normalisation. GP (single branch or cat):
 N_dep = 0.
 
-Usage (from the repository root, after python python/obdm_depletion.py and python python/obdm_depletion_vs_N.py):
-    python python/plots/plot_depletion_particles.py
-Output: final_imag/depletion_particles.pdf
+Usage (from the repository root, after python analysis/obdm_depletion.py and python analysis/obdm_depletion_vs_N.py):
+    python plots/plot_depletion_particles.py
+Output: figures/depletion_particles.pdf
 """
 
 import os
@@ -30,8 +30,8 @@ plt.rcParams.update({
     "text.usetex": True,
 })
 
-A = np.loadtxt(os.path.join("numpy_arrays_OBDM", "depletion_N40.csv"), delimiter=",", skiprows=1)
-B = np.loadtxt(os.path.join("numpy_arrays_OBDM", "depletion_vs_N.csv"), delimiter=",", skiprows=1)
+A = np.loadtxt(os.path.join("results", "obdm", "depletion_N40.csv"), delimiter=",", skiprows=1)
+B = np.loadtxt(os.path.join("results", "obdm", "depletion_vs_N.csv"), delimiter=",", skiprows=1)
 N40 = 40
 
 fig, (ax, axn, axv) = plt.subplots(1, 3, figsize=(42, 11))
@@ -85,8 +85,8 @@ axv.set_ylim(-1.0, 1.0)
 axv.grid(True, ls="--", alpha=0.6)
 axv.legend(loc="lower right", fontsize=22, ncol=2)
 fig.tight_layout()
-os.makedirs("final_imag", exist_ok=True)
-fig.savefig(os.path.join("final_imag", "depletion_particles.pdf"), bbox_inches="tight")
+os.makedirs("figures", exist_ok=True)
+fig.savefig(os.path.join("figures", "depletion_particles.pdf"), bbox_inches="tight")
 
 print("N = 40, DMC mixed: N - N0 - N1 (noise)")
 r = A[A[:, 1] == 1]
@@ -96,4 +96,4 @@ print("vs N, DMC mixed: N - N0 - N1")
 for V in V0S:
     r = B[(B[:, 0] == V) & (B[:, 2] == 0)]
     print(f"  {V:6.0f}: " + "  ".join(f"N={int(n)}: {n * (1 - a - b):+.3f}" for n, a, b in zip(r[:, 1], r[:, 3], r[:, 4])))
-print("Saved final_imag/depletion_particles.pdf")
+print("Saved figures/depletion_particles.pdf")

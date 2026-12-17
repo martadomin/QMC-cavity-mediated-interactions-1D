@@ -28,7 +28,7 @@ end
 Spline of the two-body wavefunction that is smooth *and periodic* on the unit cell.
 
 `psi` is the Ng×Ng grid on [-L_cell/2, L_cell/2) (periodic, endpoint excluded), as saved by
-python/imaginary_time_evolution.py. Dierckx has no periodic 2D splines: splining only the
+trials/imaginary_time_evolution.py. Dierckx has no periodic 2D splines: splining only the
 closed cell matches ψ at x = ±L_cell/2 but not its derivatives, which leaves a kink at every
 cell boundary. ∇²Ψ then has a delta function that the local energy E_L never sees, biasing
 both VMC and DMC energies (for N = 2, V0 = −5: ⟨E_L⟩ = −0.15717 vs the true variational

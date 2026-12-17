@@ -5,16 +5,16 @@ single-branch trial from |V0| = 30 to 80 (numpy_arrays_DMC_branch). Total energi
 The single-branch run at V0 = -25 is not used: its walkers stay in one well, so it gives the energy of an isolated well (0.24 above the even ground state).
 At |V0| >= 30 the even-odd splitting is negligible (Delta/2 = 6e-4 at V0 = -30).
 
-E_Bog = (sum_k omega_k - tr A) / 2, A = Q (h - mu + X) Q, with the BdG matrix of python/bogoliubov_depletion.py (below threshold it reduces to the analytic
+E_Bog = (sum_k omega_k - tr A) / 2, A = Q (h - mu + X) Q, with the BdG matrix of analysis/bogoliubov_depletion.py (below threshold it reduces to the analytic
 [omega - e - V0 r / 2] / 2, omega = sqrt(e (e + V0 r)), r = (N - 1) / N). The threshold line and top axis use the finite-N |V0|_c = 2 pi^2 N / (N - 1), where GP turns.
 
 Panels: E/N, full range; E/N, zoomed on the threshold region; E - E_GP against E_Bog; E_DMC - E_GP against N at fixed V0, to see that it stays O(1).
 The N-dependence panel uses the original-trial runs (numpy_arrays_DMC; longest, then largest, run of each point), the only ones at several N; the open points are
 the new-trial values at N = 40, drawn at N = 41 so they can be seen. Error bars are statistical only.
 
-Usage (from the repository root):  python python/plots/plot_energy_final.py
-Output: final_imag/energy_vs_V0_N40.pdf, numpy_arrays_GP/energy_final_N40.csv, numpy_arrays_GP/energy_scaling_vs_N.csv
-Note: python/plots/plot_energy_vs_V0.py writes the same PDF name with the original trial.
+Usage (from the repository root):  python plots/plot_energy_final.py
+Output: figures/energy_vs_V0_N40.pdf, results/gp/energy_final_N40.csv, results/gp/energy_scaling_vs_N.csv
+Note: plots/plot_energy_vs_V0.py writes the same PDF name with the original trial.
 """
 
 import glob
@@ -84,7 +84,7 @@ def load(base, V):
 
 data = {t: np.array([(V, gp_energy(V, N) * N, e_bog(V), *load(b, V)) for V in Vs]) for t, (b, Vs, _) in TRIALS.items()}   # V, GP, Bog, DMC, err, VMC, err
 A = np.vstack([np.c_[data[t], np.full(len(data[t]), i)] for i, t in enumerate(TRIALS)])
-np.savetxt(os.path.join("numpy_arrays_GP", f"energy_final_N{N}.csv"), A, delimiter=",", comments="", fmt="%.10g",
+np.savetxt(os.path.join("results", "gp", f"energy_final_N{N}.csv"), A, delimiter=",", comments="", fmt="%.10g",
            header="V0,E_GP,E_Bog,E_DMC,E_DMC_err,E_VMC,E_VMC_err,trial_0cat_1branch")
 print("    V0      E_GP    E_Bog     E_VMC              E_DMC           DMC-GP  DMC-(GP+Bog)")
 for V, g, b, d, ed, v, ev, _ in A:
@@ -112,7 +112,7 @@ def scaling_run(V, Np):
 
 
 SC = np.array([(V, Np, *r, e_bog(V, Np)) for V in SCALING_V for Np in SCALING_N if (r := scaling_run(V, Np)) is not None])
-np.savetxt(os.path.join("numpy_arrays_GP", "energy_scaling_vs_N.csv"), SC, delimiter=",", comments="", fmt="%.10g",
+np.savetxt(os.path.join("results", "gp", "energy_scaling_vs_N.csv"), SC, delimiter=",", comments="", fmt="%.10g",
            header="V0,N,E_DMC_minus_E_GP,err,walkers,tau,E_Bog")
 print("\nE_DMC - E_GP against N, original trial (E_Bog in brackets)")
 for V in SCALING_V:
@@ -176,7 +176,7 @@ an.set_xlabel(r"$N$")
 an.set_ylabel(r"$E_{\rm DMC}-E_{\rm GP}\,[\varepsilon]$")
 fig.suptitle(r"$g=0$; $N=40$ except lower right", fontsize=34, y=0.995)
 fig.tight_layout()
-fig.savefig(os.path.join("final_imag", f"energy_vs_V0_N{N}.pdf"), bbox_inches="tight")
+fig.savefig(os.path.join("figures", f"energy_vs_V0_N{N}.pdf"), bbox_inches="tight")
 if len(sys.argv) > 1:
     fig.savefig(sys.argv[1], bbox_inches="tight", dpi=50)       # optional PNG preview
-print(f"Saved final_imag/energy_vs_V0_N{N}.pdf, numpy_arrays_GP/energy_final_N{N}.csv")
+print(f"Saved figures/energy_vs_V0_N{N}.pdf, results/gp/energy_final_N{N}.csv")

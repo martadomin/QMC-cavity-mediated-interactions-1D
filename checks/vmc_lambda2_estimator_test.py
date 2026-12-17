@@ -1,14 +1,14 @@
 """
 VMC test of OBDM mode-occupation estimators for lambda_2 (g = 0), before touching the DMC code.
 
-Trial: the exact M-mode ground state of python/exact_diag_cell.Cell(N, M) (cat sector), written in real space as
+Trial: the exact M-mode ground state of common/exact_cell.Cell(N, M) (cat sector), written in real space as
     Psi(x_1..x_N) = sum_n v_n sqrt(prod_k n_k! / N!) e_n(x),   e_n = coefficient of prod_k t_k^{n_k} in prod_i (sum_k t_k phi_k(x_i)),
 phi_0 = 1, phi_k = sqrt2 cos(2 pi k x) (one cell; Psi has period 1 in every x_i, so positions are sampled in [0, 1)).
 With this trial VMC must reproduce the Cell natural occupations exactly: any deviation is estimator bias.
 
 Occupation of a known orbital u (cell-normalised):  n_u = < sum_i u(x_i) avg_{x'} [u(x') Psi(..x'..)/Psi(..x_i..)] >_{|Psi|^2}
 with x' uniform in one cell. Four ways to do the x' average, on the same configurations:
-  A1: one random x' per particle (as julia/src/sampler.jl accumulate_obdm!, but projected directly instead of binned),
+  A1: one random x' per particle (as common/qmc_core/sampler.jl accumulate_obdm!, but projected directly instead of binned),
   A8: K = 8 random x' per particle (same cost as Q8),
   Q4, Q8, Q16: 4-, 8- or 16-point uniform grid with a random offset (unbiased for any periodic trial; Q8 is exact for the mode trial, whose integrand is a
       trigonometric polynomial of degree <= 2M - 2 < 8).
@@ -18,8 +18,8 @@ Second trial: Psi = exp(b C^2/(2N)), C = sum_i cos(2 pi x_i), a Jastrow-type cat
 Error bars: 20 blocks of the series of walker-averaged measurements. sigma_1 = standard deviation of one measurement of one walker
 (the noise per sample, compared at equal configurations); "eff" = variance x cost relative to A1 (cost = Psi ratios per particle).
 
-Usage (from the repository root):  python python/vmc_lambda2_estimator_test.py
-Output: numpy_arrays_OBDM/vmc_lambda2_estimator_test.csv
+Usage (from the repository root):  python checks/vmc_lambda2_estimator_test.py
+Output: results/obdm/vmc_lambda2_estimator_test.csv
 """
 
 import itertools
@@ -159,8 +159,8 @@ for N, B in JASTROW:
     V0 = np.nan
     run(CollectiveJastrow(N, B), N, 4, f"N={N}, Jastrow trial exp(b C^2/2N), b={B}")
 
-os.makedirs("numpy_arrays_OBDM", exist_ok=True)
-np.savetxt(os.path.join("numpy_arrays_OBDM", "vmc_lambda2_estimator_test.csv"), np.array(rows), delimiter=",",
+os.makedirs("results/obdm", exist_ok=True)
+np.savetxt(os.path.join("results", "obdm", "vmc_lambda2_estimator_test.csv"), np.array(rows), delimiter=",",
            header="N,V0,b_jastrow,estimator_0A1_1A8_2Q4_3Q8_4Q16,cost,lambda2_ref,lambda2_vmc,err,sigma1,lambda0_vmc,err0,lambda1_vmc,err1",
            comments="", fmt="%.8g")
-print("\nSaved numpy_arrays_OBDM/vmc_lambda2_estimator_test.csv")
+print("\nSaved results/obdm/vmc_lambda2_estimator_test.csv")

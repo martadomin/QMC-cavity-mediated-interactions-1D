@@ -10,7 +10,7 @@
 # Each run covers the same total imaginary time τ_total, so smaller Δτ means more steps.
 # Run this for a weak- and a strong-coupling point and the largest N you plan to use.
 #
-# Usage:  julia -t auto julia/dmc/convergence_dmc.jl   (from the repository root)
+# Usage:  julia -t auto qmc/convergence_dmc.jl   (from the repository root)
 
 using Printf, NPZ, Plots, Statistics
 using Base.Threads
@@ -86,7 +86,7 @@ for V0_kac in V0_kac_list, N in num_particles_array
         ψ_2 = periodic_wave_function(NPZ.npzread(psi_path))
     end
 
-    # --- Initial trial energy: saved VMC energy (julia/vmc/run_vmc_energy.jl), else a short VMC run ---
+    # --- Initial trial energy: saved VMC energy (qmc/run_vmc_energy.jl), else a short VMC run ---
     E_vmc_path = @sprintf "numpy_arrays_VMC/constant_density_%.1f/energy/V0=%.3f/energy_%d_%.3f_%.1f.npy" density_val V0 N V0 L
     if isfile(E_vmc_path)
         E_T = Float64(first(NPZ.npzread(E_vmc_path)))   # scalar or 0-d array

@@ -2,17 +2,17 @@
 lambda_2 against N, one panel per V0 with its own y axis, DMC only (tau = 32 runs, N <= 20), against exact diagonalisation.
 
 DMC lambda_2 is estimated as n2 = <phi2|rho|phi2>, the occupation of the exact lambda_2 natural orbital phi2 in the DMC one-body
-density matrix (python/lambda012_vs_N.py, column n2). For the exact rho this is lambda_2 itself; for a noisy rho it avoids the upward bias
+density matrix (analysis/lambda012_vs_N.py, column n2). For the exact rho this is lambda_2 itself; for a noisy rho it avoids the upward bias
 of taking an eigenvalue (the largest of many noise eigenvalues). Error bars: noise of one mode occupation.
   filled triangles: DMC mixed, filled circles: DMC extrapolated (2 mixed - VMC), with the cat trial of the production runs;
   open diamonds (V0 <= -30): ratio extrapolation mixed^2 / VMC (= linear extrapolation of ln rho), asymmetric error bars from mixed +- error (linear
   propagation fails when mixed is within its error of 0), VMC error added in quadrature; only
   where mixed and VMC are both positive;
-  stars (N = 5, V0 <= -30): DMC extrapolated with the two-mode trial of python/two_mode_trial_dmc.py (12-parameter Jastrow);
+  stars (N = 5, V0 <= -30): DMC extrapolated with the two-mode trial of trials/two_mode_trial_dmc.py (12-parameter Jastrow);
   line: exact diagonalisation.
 
-Usage (from the repository root, after python/lambda012_vs_N.py):  python python/plots/plot_lambda2_panels.py [preview.png]
-Output: final_imag/lambda2_panels.png
+Usage (from the repository root, after analysis/lambda012_vs_N.py):  python plots/plot_lambda2_panels.py [preview.png]
+Output: figures/lambda2_panels.png
 """
 
 import os
@@ -38,8 +38,8 @@ REGIME = {-10.0: "uniform", -20.0: "threshold", -30.0: "shallow cat", -50.0: "ca
 COLORS = {V: plt.cm.viridis(i / (len(V0S) - 1)) for i, V in enumerate(V0S)}
 PREVIEW = next((x for x in sys.argv[1:] if not x.startswith("--")), None)
 
-R = np.loadtxt(os.path.join("numpy_arrays_OBDM", "lambda012_vs_N.csv"), delimiter=",", skiprows=1)
-TM = os.path.join("numpy_arrays_OBDM", "two_mode_trial_test_big.csv")
+R = np.loadtxt(os.path.join("results", "obdm", "lambda012_vs_N.csv"), delimiter=",", skiprows=1)
+TM = os.path.join("results", "obdm", "two_mode_trial_test_big.csv")
 T2 = np.atleast_2d(np.loadtxt(TM, delimiter=",", skiprows=1)) if os.path.exists(TM) else np.zeros((0, 15))
 
 fig, axs = plt.subplots(2, 3, figsize=(27, 15))
@@ -95,8 +95,8 @@ lg.text(0.5, 0.02, r"DMC: $\lambda_2\simeq\langle\phi_2|\rho|\phi_2\rangle$, $\p
         fontsize=21, transform=lg.transAxes)
 fig.tight_layout()
 
-os.makedirs("final_imag", exist_ok=True)
-fig.savefig(os.path.join("final_imag", "lambda2_panels.png"), bbox_inches="tight", dpi=200)
+os.makedirs("figures", exist_ok=True)
+fig.savefig(os.path.join("figures", "lambda2_panels.png"), bbox_inches="tight", dpi=200)
 if PREVIEW:
     fig.savefig(PREVIEW, bbox_inches="tight", dpi=50)
-print("Saved final_imag/lambda2_panels.png")
+print("Saved figures/lambda2_panels.png")

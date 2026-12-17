@@ -2,7 +2,7 @@
 Bogoliubov quantum depletion around the single-branch GP state (cf. Nagy, Szirmai, Domokos, Fig. 8, g_c = 0),
 for H = sum_i (-1/2 d^2_i) + (V0/N) sum_{i<j} cos(2 pi x_i) cos(2 pi x_j), N = 40.
 
-GP branch phi_A (same equations as julia/gp/gp_scf.jl, via python/dmc_gp_delta._ground): ground state of
+GP branch phi_A (same equations as theory/gp_julia/gp_scf.jl, via common/gp._ground): ground state of
 h[A] = -1/2 d^2 + A cos(2 pi x), A = V0 (N-1)/N Theta, mu = its eigenvalue. Bogoliubov-de Gennes with the
 separable kernel W(x, y) = (V0/N) cos(2 pi x) cos(2 pi y):
     L = h[A] - mu,   X = V0 (N-1)/N |cos phi_A><cos phi_A|      (exchange / pairing; phi_A real)
@@ -21,8 +21,8 @@ Two-mode curves: the exact ground state of H2, and Bogoliubov restricted to the 
 N grows (ratio 1.25 at N = 40, 1.01 at N = 800, V0 = -30). This is not N'_in = N' - N'_out: the full collective mode leaves
 the two-mode space more and more deep in the phase.
 
-Usage (from the repository root):  python python/bogoliubov_depletion.py
-Output: final_imag/bogoliubov_depletion_N40.pdf, bogoliubov_depletion_sqrtNeta_N40.pdf, numpy_arrays_GP/bogoliubov_depletion_N40.csv
+Usage (from the repository root):  python analysis/bogoliubov_depletion.py
+Output: figures/bogoliubov_depletion_N40.pdf, bogoliubov_depletion_sqrtNeta_N40.pdf, results/gp/bogoliubov_depletion_N40.csv
 """
 
 import os
@@ -109,7 +109,7 @@ for V in V0S:
     Nd, Nin, Nout, om, lam = bogoliubov(V)
     rows.append((V, Nd, Nin, Nout, om, *lam))
 Rw = np.array(rows)
-np.savetxt(os.path.join("numpy_arrays_GP", f"bogoliubov_depletion_N{N}.csv"), Rw, delimiter=",", comments="",
+np.savetxt(os.path.join("results", "gp", f"bogoliubov_depletion_N{N}.csv"), Rw, delimiter=",", comments="",
            fmt="%.10g", header="V0,N_dep,N_dep_in_two_mode_space,N_dep_outside,omega_min,mode0,mode1,mode2")
 
 print(f"N = {N}, |V0|_c = {VC:.3f}")
@@ -121,7 +121,7 @@ for V in (-5, -15, -19, -20, -21, -22, -25, -30, -40, -60, -100, -150, -200):
 # QMC at N = 40 (normalised to the measured trace). Below threshold the depletion lives in the odd orbital
 # phi_- = sqrt(2) cos(2 pi x), so lambda_1 is compared with N' (N - N0 - N1 would subtract it). Just above threshold
 # lambda_1 includes the cat weight and is not depletion, so those points are not shown; N - N0 - N1 is compared with N'_out.
-D = np.loadtxt(os.path.join("numpy_arrays_OBDM", f"depletion_N{N}.csv"), delimiter=",", skiprows=1)
+D = np.loadtxt(os.path.join("results", "obdm", f"depletion_N{N}.csv"), delimiter=",", skiprows=1)
 dmc = D[D[:, 1] == 1]
 above = dmc[:, 0] < -VC
 dep = N * (1 - dmc[:, 2] - dmc[:, 3])
@@ -179,7 +179,7 @@ ordered = Rw[:, 0] < -VC                      # N'_out = 0 below threshold, not 
 
 
 def two_mode(V0):
-    """(E2, lambda_-, one-branch depletion, P(N/2)/P_max) of the two-mode ground state (H as in julia/gp/two_mode.jl).
+    """(E2, lambda_-, one-branch depletion, P(N/2)/P_max) of the two-mode ground state (H as in theory/gp_julia/two_mode.jl).
     Nothing lies outside the two modes, so depletion means: below threshold the odd-mode occupation lambda_-; above
     threshold the smaller eigenvalue of rho^(1) in the n_A > N/2 half of the state (meaningful only if P(n_A) has two
     separate peaks, i.e. P(N/2) << P_max)."""
@@ -208,7 +208,7 @@ def two_mode(V0):
 
 Vtm = -np.unique(np.concatenate([np.linspace(0.5, 19, 38), np.linspace(19, 30, 111), np.linspace(30, 340, 156)]))
 TM = np.array([(V, *two_mode(V)) for V in Vtm])
-np.savetxt(os.path.join("numpy_arrays_GP", f"two_mode_depletion_N{N}.csv"), TM, delimiter=",", comments="", fmt="%.10g",
+np.savetxt(os.path.join("results", "gp", f"two_mode_depletion_N{N}.csv"), TM, delimiter=",", comments="", fmt="%.10g",
            header="V0,E2_total,lambda_minus,one_branch_depletion,P_centre_over_P_max")
 tm_lo = TM[TM[:, 0] > -VC]                    # lambda_-
 tm_hi = TM[TM[:, 4] < 0.1]                    # one branch, once P(n_A) has two separate peaks
@@ -263,8 +263,8 @@ ax.set_xlim(-205, 0)
 ax.grid(True, which="both", ls="--", alpha=0.5)
 ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, fontsize=22)
 fig.tight_layout()
-os.makedirs("final_imag", exist_ok=True)
-fig.savefig(os.path.join("final_imag", f"bogoliubov_depletion_N{N}.pdf"), bbox_inches="tight")
+os.makedirs("figures", exist_ok=True)
+fig.savefig(os.path.join("figures", f"bogoliubov_depletion_N{N}.pdf"), bbox_inches="tight")
 
 # Nagy 2008 axis: sqrt(N) eta in units of omega_R, parameters of their Fig. 8
 fnagy = lambda v, dt: np.sqrt(np.abs(v) / (2 * np.pi ** 2) * dt / 2)
@@ -275,7 +275,7 @@ ax.semilogy(fnagy(Rw[ordered, 0], 295.0), Rw[ordered, 3], ":", color="C3", lw=3,
 draw_two_mode(ax, lambda v: fnagy(v, 295.0))
 draw_dmc(ax, lambda v: fnagy(v, 295.0))
 draw_band(ax, fnagy(VC, 295.0), 50)
-NG8 = np.loadtxt(os.path.join("numpy_arrays_GP", "nagy2008_fig8_NU0m10.csv"), delimiter=",", skiprows=3)
+NG8 = np.loadtxt(os.path.join("results", "gp", "nagy2008_fig8_NU0m10.csv"), delimiter=",", skiprows=3)
 ax.semilogy(NG8[:, 0], NG8[:, 1], "x", color="C6", ms=10, mew=2.5, label=r"Nagy et al.\ 2008, Fig.\ 8 ($NU_0=-10$)")
 ax.axvline(fnagy(VC, 295.0), color="0.4", ls="--", lw=2)
 ax.set_xlabel(r"$\sqrt{N}\eta\,[\omega_R]$")
@@ -286,10 +286,10 @@ ax.set_xlim(0, 50)
 ax.grid(True, which="both", ls="--", alpha=0.5)
 ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, fontsize=22)
 fig.tight_layout()
-fig.savefig(os.path.join("final_imag", f"bogoliubov_depletion_sqrtNeta_N{N}.pdf"), bbox_inches="tight")
+fig.savefig(os.path.join("figures", f"bogoliubov_depletion_sqrtNeta_N{N}.pdf"), bbox_inches="tight")
 print("Nagy axis, N' at sqrt(N) eta (|Delta_c~| = 295):")
 for V in (-15, -21, -25, -40, -60, -100, -150, -200, -335):
     print(f"  V0 = {V:5d}  sqrt(N) eta = {fnagy(V, 295.0):6.2f}  N' = {bogoliubov(float(V))[0]:.4f}")
 i = np.argmax(Rw[:, 1])
 print(f"Peak on the grid: V0 = {Rw[i, 0]:.3f}, N' = {Rw[i, 1]:.3f}, sqrt(N) eta = {fnagy(Rw[i, 0], 295.0):.2f}")
-print(f"Saved final_imag/bogoliubov_depletion_N{N}.pdf, final_imag/bogoliubov_depletion_sqrtNeta_N{N}.pdf and numpy_arrays_GP/bogoliubov_depletion_N{N}.csv")
+print(f"Saved figures/bogoliubov_depletion_N{N}.pdf, figures/bogoliubov_depletion_sqrtNeta_N{N}.pdf and results/gp/bogoliubov_depletion_N{N}.csv")

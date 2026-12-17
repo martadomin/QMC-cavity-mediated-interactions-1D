@@ -1,5 +1,5 @@
 """
-One-body density matrix analysis of the VMC / DMC production runs (julia/dmc/run_dmc.jl).
+One-body density matrix analysis of the VMC / DMC production runs (qmc/run_dmc.jl).
 
 Estimators of ρ₁(x, x') for every (N, V0_kac):
   * VMC                           ⟨ρ₁⟩_VMC
@@ -26,7 +26,7 @@ From each matrix:
 n₀ and n₁ are extrapolated to N → ∞ with a linear fit in 1/N.
 
 Usage (from the repository root):
-    python python/obdm_analysis.py              # all estimators, plots in imag_DMC/obdm_analysis/
+    python analysis/obdm_analysis.py              # all estimators, plots in imag_DMC/obdm_analysis/
 """
 
 import argparse

@@ -1,22 +1,22 @@
 """
 Lowdin orbitals chi_{A,B} = (phi_+ +- phi_-)/sqrt(2) in real space: QMC natural orbitals vs GP
-(layout of python/plots/plot_gp_branches.py), N = 40. Like is compared with like:
+(layout of plots/plot_gp_branches.py), N = 40. Like is compared with like:
 
 QMC (markers): phi_+ = sum_{n even} d+_n exp(2 pi i n x), phi_- = sum_{n odd} d-_n ..., the even and odd
-natural orbitals of the condensate block of rho^(1) (python/obdm_momentum.py,
-numpy_arrays_OBDM/momentum_N40_V0kac<V>.npz, |n| <= 8, real, d_{-n} = d_n, normalised).
-GP (lines): phi_+ and phi_- = the even / odd parts of the GP orbital phi_A (julia/gp/gp_scf.jl), each
-normalised (the orbitals of julia/gp/two_mode.jl).
+natural orbitals of the condensate block of rho^(1) (analysis/obdm_momentum.py,
+results/obdm/momentum_N40_V0kac<V>.npz, |n| <= 8, real, d_{-n} = d_n, normalised).
+GP (lines): phi_+ and phi_- = the even / odd parts of the GP orbital phi_A (theory/gp_julia/gp_scf.jl), each
+normalised (the orbitals of theory/gp_julia/two_mode.jl).
 chi_B(x) = chi_A(x + lambda/2). The sign of each QMC phi_pm is fixed by a positive overlap with the GP one.
 (These are the two-mode orbitals, not the GP branch phi_A itself: phi_A weights phi_pm by sqrt((1 +- s)/2).)
 QMC estimators: VMC, DMC mixed and the natural orbitals of the extrapolated OBDM 2 rho_DMC - rho_VMC
 (at -150 its eigenvalues are unphysical, lambda_0 + lambda_1 = 1.06 N, but its orbitals are not: they
 remove the first-order trial-function bias of the DMC orbitals and match GP to 0.99997).
 
-Usage (from the repository root, after julia julia/gp/gp_scf.jl and python python/obdm_momentum.py):
-    python python/plots/plot_qmc_branches.py                    # V0 = -25 -40 -60 -150
-    python python/plots/plot_qmc_branches.py --V0kac -30 -80
-Output: final_imag/qmc_branches_N40.pdf (or qmc_branches_N40_V0<...>.pdf for a custom list)
+Usage (from the repository root, after julia theory/gp_julia/gp_scf.jl and python analysis/obdm_momentum.py):
+    python plots/plot_qmc_branches.py                    # V0 = -25 -40 -60 -150
+    python plots/plot_qmc_branches.py --V0kac -30 -80
+Output: figures/qmc_branches_N40.pdf (or qmc_branches_N40_V0<...>.pdf for a custom list)
 """
 
 import argparse
@@ -50,7 +50,7 @@ def main():
     p.add_argument("--V0kac", type=float, nargs="+", default=DEFAULT)
     args = p.parse_args()
 
-    path = os.path.join("numpy_arrays_GP", f"gp_cn_N{N}.csv")
+    path = os.path.join("results", "gp", f"gp_cn_N{N}.csv")
     with open(path) as f:
         ngp = np.array([int(v) for v in f.readline().strip().split(",")[1:]])
     cn = np.loadtxt(path, delimiter=",", skiprows=1)
@@ -58,7 +58,7 @@ def main():
     xm = np.linspace(0, 2, 41)                                    # marker positions
 
     Vs = [V for V in args.V0kac
-          if np.isclose(cn[:, 0], V).any() and os.path.isfile(f"numpy_arrays_OBDM/momentum_N{N}_V0kac{V:.0f}.npz")]
+          if np.isclose(cn[:, 0], V).any() and os.path.isfile(f"results/obdm/momentum_N{N}_V0kac{V:.0f}.npz")]
     for V in [V for V in args.V0kac if V not in Vs]:
         print(f"V0 = {V:.0f}: no GP or OBDM data, skipped")
     ncol = 2 if len(Vs) > 1 else 1
@@ -77,7 +77,7 @@ def main():
         ax.plot(x, rB, "--", color="C3", lw=2.5, label=r"GP $|\chi_B|^2$")
         ax.axhline(1, color="0.6", lw=1)
 
-        d = np.load(f"numpy_arrays_OBDM/momentum_N{N}_V0kac{V:.0f}.npz")
+        d = np.load(f"results/obdm/momentum_N{N}_V0kac{V:.0f}.npz")
         for est, (mk, col, lab) in EST.items():
             ns = d[f"{est}_ns"]
             pp, pm = d[f"{est}_phi_plus"], d[f"{est}_phi_minus"]
@@ -108,9 +108,9 @@ def main():
     fig.tight_layout(rect=(0, 0, 1, 0.90 if nrow > 1 else 0.80))
     fig.legend(h, lab, loc="upper center", ncol=3, fontsize=26, frameon=False)
 
-    os.makedirs("final_imag", exist_ok=True)
+    os.makedirs("figures", exist_ok=True)
     tag = "" if args.V0kac == DEFAULT else "_V0" + "_".join(f"{V:.0f}" for V in Vs)
-    out = os.path.join("final_imag", f"qmc_branches_N{N}{tag}.pdf")
+    out = os.path.join("figures", f"qmc_branches_N{N}{tag}.pdf")
     fig.savefig(out, bbox_inches="tight")
     print("Saved", out)
 

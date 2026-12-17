@@ -1,5 +1,5 @@
 """
-Quantum depletion vs N: full-spectrum analysis of rho^(1) (as python/obdm_depletion.py) for N = 15 ... 50.
+Quantum depletion vs N: full-spectrum analysis of rho^(1) (as analysis/obdm_depletion.py) for N = 15 ... 50.
 
 For each (N, V0) the QMC rho^(1) (most recent run = converged tau = 32, 1200 walkers; at -150 the N = 40 run
 has 2400 walkers and N = 35 is skipped, population-control bias) is symmetrised, translation-averaged, rescaled
@@ -8,8 +8,8 @@ noise level |lambda_min|/N, for DMC mixed and 2 DMC - VMC. GP (single branch or 
 lambda_2 = 0 at every N. A real depletion (fluctuations out of the two density-wave modes) would grow at small N,
 roughly as 1/N; noise does not have that trend.
 
-Usage (from the repository root):  python python/obdm_depletion_vs_N.py
-Output: final_imag/obdm_depletion_vs_N.pdf, numpy_arrays_OBDM/depletion_vs_N.csv
+Usage (from the repository root):  python analysis/obdm_depletion_vs_N.py
+Output: figures/obdm_depletion_vs_N.pdf, results/obdm/depletion_vs_N.csv
 """
 
 import os
@@ -61,7 +61,7 @@ for V in V0S:
             rows.append((V, N, k, l0, l1, l2, nz))
             print(f"  {V:5.0f}  {N:3d}  {est:4s}  {l0 + l1:.4f}    {l2:.4f}   {nz:.4f}")
 R = np.array(rows)
-np.savetxt(os.path.join("numpy_arrays_OBDM", "depletion_vs_N.csv"), R, delimiter=",", comments="", fmt="%.8g",
+np.savetxt(os.path.join("results", "obdm", "depletion_vs_N.csv"), R, delimiter=",", comments="", fmt="%.8g",
            header="V0,N,estimator(0=DMC,1=lin),lambda0_over_N,lambda1_over_N,lambda2_over_N,noise_absmin_over_N")
 
 cmap = plt.get_cmap("plasma")
@@ -92,6 +92,6 @@ for axl in axes[:, 1]:
 for ax in axes[1]:
     ax.set_xlabel(r"$N$")
 fig.tight_layout()
-os.makedirs("final_imag", exist_ok=True)
-fig.savefig(os.path.join("final_imag", "obdm_depletion_vs_N.pdf"), bbox_inches="tight")
-print("Saved final_imag/obdm_depletion_vs_N.pdf and numpy_arrays_OBDM/depletion_vs_N.csv")
+os.makedirs("figures", exist_ok=True)
+fig.savefig(os.path.join("figures", "obdm_depletion_vs_N.pdf"), bbox_inches="tight")
+print("Saved figures/obdm_depletion_vs_N.pdf and results/obdm/depletion_vs_N.csv")

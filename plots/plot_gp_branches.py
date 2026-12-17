@@ -1,16 +1,16 @@
 """
 The two GP branches in real space: |phi_A(x)|^2 and |phi_B(x)|^2 vs x, N = 40.
 
-phi_A(x) = sum_n c_n exp(2 pi i n x) = c_0 + 2 sum_{n>0} c_n cos(2 pi n x)   (c_n from julia/gp/gp_scf.jl,
+phi_A(x) = sum_n c_n exp(2 pi i n x) = c_0 + 2 sum_{n>0} c_n cos(2 pi n x)   (c_n from theory/gp_julia/gp_scf.jl,
 real and c_{-n} = c_n), and phi_B has c^B_n = (-1)^n c_n, i.e. phi_B(x) = phi_A(x + 1/2): the branch
 shifted by half a cavity wavelength (cos 2 pi x -> -cos 2 pi x). Both are normalised to one on a
 period, so |phi|^2 = 1 is the uniform density. The dotted line is the cat-state density
 (|phi_A|^2 + |phi_B|^2)/2, exact up to terms ~ s^N (s = <phi_A|phi_B>).
 
-Usage (from the repository root, after julia julia/gp/gp_scf.jl):
-    python python/plots/plot_gp_branches.py                       # V0 = -25 -40 -60 -150
-    python python/plots/plot_gp_branches.py --V0kac -30 -80
-Output: final_imag/gp_branches_N40.pdf (or gp_branches_N40_V0<...>.pdf for a custom list)
+Usage (from the repository root, after julia theory/gp_julia/gp_scf.jl):
+    python plots/plot_gp_branches.py                       # V0 = -25 -40 -60 -150
+    python plots/plot_gp_branches.py --V0kac -30 -80
+Output: figures/gp_branches_N40.pdf (or gp_branches_N40_V0<...>.pdf for a custom list)
 """
 
 import argparse
@@ -43,7 +43,7 @@ def main():
     p.add_argument("--V0kac", type=float, nargs="+", default=DEFAULT)
     args = p.parse_args()
 
-    path = os.path.join("numpy_arrays_GP", f"gp_cn_N{N}.csv")
+    path = os.path.join("results", "gp", f"gp_cn_N{N}.csv")
     with open(path) as f:
         n = np.array([int(v) for v in f.readline().strip().split(",")[1:]])
     cn = np.loadtxt(path, delimiter=",", skiprows=1)
@@ -80,9 +80,9 @@ def main():
     fig.tight_layout(rect=(0, 0, 1, 0.94 if nrow > 1 else 0.88))
     fig.legend(h, lab, loc="upper center", ncol=3, fontsize=30, frameon=False)
 
-    os.makedirs("final_imag", exist_ok=True)
+    os.makedirs("figures", exist_ok=True)
     tag = "" if args.V0kac == DEFAULT else "_V0" + "_".join(f"{V:.0f}" for V in Vs)
-    out = os.path.join("final_imag", f"gp_branches_N{N}{tag}.pdf")
+    out = os.path.join("figures", f"gp_branches_N{N}{tag}.pdf")
     fig.savefig(out, bbox_inches="tight")
     print("Saved", out)
 

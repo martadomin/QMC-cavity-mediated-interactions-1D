@@ -1,9 +1,9 @@
 """
 Quantum depletion from the full one-body density matrix, N = 40: are lambda_2, lambda_3, ... zero?
 
-For every V0 the QMC rho^(1)(x, x') (python/obdm_analysis.load_raw: most recent run, i.e. the converged
+For every V0 the QMC rho^(1)(x, x') (common/obdm.load_raw: most recent run, i.e. the converged
 tau = 32 runs where they exist) is symmetrised, averaged over translations by lambda, rescaled to trace N
-(as in python/obdm_momentum.py) and diagonalised on the full real-space grid (1000 x 1000, all momenta, not
+(as in analysis/obdm_momentum.py) and diagonalised on the full real-space grid (1000 x 1000, all momenta, not
 only the condensate block). Reported: the leading eigenvalues lambda_0 >= lambda_1 >= lambda_2 >= ... / N,
 the depletion D = 1 - (lambda_0 + lambda_1)/N (sum rule: everything outside the two density-wave modes),
 and the noise level |lambda_min|/N (a true rho^(1) is positive semi-definite, so the most negative
@@ -14,8 +14,8 @@ GP for comparison (no fluctuations at all, so no depletion in either form):
   * single branch phi_A^N (broken symmetry, no cat):  rho = N |phi_A><phi_A|  ->  lambda_0 = N, all others 0;
   * symmetric cat phi_A^N + phi_B^N:  lambda_pm = N (1 +- s)(1 +- s^(N-1)) / (2 (1 + s^N)), all others 0.
 
-Usage (from the repository root):  python python/obdm_depletion.py
-Output: final_imag/obdm_depletion_N40.pdf, numpy_arrays_OBDM/depletion_N40.csv
+Usage (from the repository root):  python analysis/obdm_depletion.py
+Output: figures/obdm_depletion_N40.pdf, results/obdm/depletion_N40.csv
 """
 
 import os
@@ -55,8 +55,8 @@ def spectrum(rho, L):
 
 
 def gp_lambdas():
-    d = np.loadtxt(os.path.join("numpy_arrays_GP", "gp_dense.csv"), delimiter=",", skiprows=1)
-    with open(os.path.join("numpy_arrays_GP", "gp_dense.csv")) as f:
+    d = np.loadtxt(os.path.join("results", "gp", "gp_dense.csv"), delimiter=",", skiprows=1)
+    with open(os.path.join("results", "gp", "gp_dense.csv")) as f:
         cols = f.readline().strip().split(",")
     return d[:, 0], d[:, cols.index("lp_N40")], d[:, cols.index("lm_N40")]
 
@@ -74,7 +74,7 @@ for V in V0S:
         rows.append((V, list(EST).index(est), *w, D, noise))
         print(f"  {V:5.0f}  {est:4s} " + " ".join(f"{x:7.4f}" for x in w) + f"    {D:+.4f}          {noise:.4f}")
 R = np.array(rows)
-np.savetxt(os.path.join("numpy_arrays_OBDM", f"depletion_N{N}.csv"), R, delimiter=",", comments="", fmt="%.8g",
+np.savetxt(os.path.join("results", "obdm", f"depletion_N{N}.csv"), R, delimiter=",", comments="", fmt="%.8g",
            header="V0,estimator(0=VMC,1=DMC,2=lin)," + ",".join(f"lambda{k}_over_N" for k in range(K)) +
                   ",depletion_1-l0-l1,noise_absmin_over_N")
 
@@ -130,6 +130,6 @@ axl.set_title(r"$\lambda_2$ vs the noise of $\rho^{(1)}$ (GP: $\lambda_2=0$)", f
 axl.grid(True, which="both", ls="--", alpha=0.5)
 axl.legend(loc="upper left", fontsize=22)
 fig.tight_layout()
-os.makedirs("final_imag", exist_ok=True)
-fig.savefig(os.path.join("final_imag", f"obdm_depletion_N{N}.pdf"), bbox_inches="tight")
-print(f"Saved final_imag/obdm_depletion_N{N}.pdf and numpy_arrays_OBDM/depletion_N{N}.csv")
+os.makedirs("figures", exist_ok=True)
+fig.savefig(os.path.join("figures", f"obdm_depletion_N{N}.pdf"), bbox_inches="tight")
+print(f"Saved figures/obdm_depletion_N{N}.pdf and results/obdm/depletion_N{N}.csv")

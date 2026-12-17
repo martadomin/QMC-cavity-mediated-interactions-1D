@@ -1,9 +1,9 @@
 """
 Finite-size scaling in the critical window, exact (single-cell diagonalisation, M = 4 modes) against the two-mode LMG model
-(numpy_arrays_GP/finite_size_scaling.csv, python/finite_size_scaling.py).
+(results/gp/finite_size_scaling.csv, theory/finite_size_scaling.py).
 
 t = 1 - |V0|/V_c, s = t N^(2/3) (s > 0 uniform side). V_c = 2 pi^2 (N -> infinity threshold) unless stated; "Hartree" means the finite-N
-value V_c(N) = 2 pi^2 N/(N-1) used for the DMC exponent 0.47 (python/plots/plot_depletion_collapse.py).
+value V_c(N) = 2 pi^2 N/(N-1) used for the DMC exponent 0.47 (plots/plot_depletion_collapse.py).
 (a) lambda_1 at s = 0 against N: exact and LMG, at both thresholds. Dotted: N^(1/3).
 (b) gaps at s = 0 (V_c = 2 pi^2) against N: even-odd (tunnelling) splitting and lowest even excitation, exact and LMG. Dotted: N^(-1/3).
 (c) collapse lambda_1 / N^(1/3) against s (V_c = 2 pi^2): exact (solid) and LMG (dashed), one colour per N; black dashed: LMG at the
@@ -12,8 +12,8 @@ value V_c(N) = 2 pi^2 N/(N-1) used for the DMC exponent 0.47 (python/plots/plot_
     Hartree threshold, the DMC quantity). Grey band: DMC 0.47 +- 0.03 (fit over N = 15 ... 50). Dotted: 1/3.
 Printed: the same power-law fit as for the DMC (N = 15 ... 50, s_N = 0), exact/LMG amplitude ratios at s = 0, convergence M = 4 -> 5, 6.
 
-Usage (from the repository root, after python/finite_size_scaling.py):  python python/plots/plot_finite_size_scaling.py [preview.png]
-Output: final_imag/finite_size_scaling.pdf, final_imag/finite_size_scaling.png, numpy_arrays_GP/finite_size_scaling_exponents.csv
+Usage (from the repository root, after theory/finite_size_scaling.py):  python plots/plot_finite_size_scaling.py [preview.png]
+Output: figures/finite_size_scaling.pdf, figures/finite_size_scaling.png, results/gp/finite_size_scaling_exponents.csv
 """
 
 import os
@@ -35,7 +35,7 @@ plt.rcParams.update({
     "text.latex.preamble": r"\usepackage{amssymb}",
 })
 
-A = np.loadtxt(os.path.join("numpy_arrays_GP", "finite_size_scaling.csv"), delimiter=",", skiprows=1)
+A = np.loadtxt(os.path.join("results", "gp", "finite_size_scaling.csv"), delimiter=",", skiprows=1)
 # columns: model, N, M, thr, s, V0, E0/N, lambda0, lambda1, lambda2, gap_eo, gap_even
 MODEL, NN, MM, THR, S, V, E, L0, L1, L2, GEO, GEV = range(12)
 M_MAIN = 4
@@ -113,7 +113,7 @@ for n in np.unique(ex0[:, NN]):
          for c in (L1, GEO, GEV)]
     print(f"  N={int(n):3d}:  {r[0]:.4f}  {r[1]:.4f}  {r[2]:.4f}")
 
-with open(os.path.join("numpy_arrays_GP", "finite_size_scaling_exponents.csv"), "w") as fh:
+with open(os.path.join("results", "gp", "finite_size_scaling_exponents.csv"), "w") as fh:
     fh.write("quantity,exponent_fit_N15_50,amplitude\n")
     for name, b, a in rows:
         fh.write(f"{name.strip()},{b:.5f},{a:.5f}\n")
@@ -191,9 +191,9 @@ pd.set_title("(d)")
 for a in (pa, pb, pc, pd):
     a.grid(True, ls="--", alpha=0.5, which="major")
 fig.tight_layout()
-os.makedirs("final_imag", exist_ok=True)
-fig.savefig(os.path.join("final_imag", "finite_size_scaling.pdf"), bbox_inches="tight")
-fig.savefig(os.path.join("final_imag", "finite_size_scaling.png"), bbox_inches="tight", dpi=150)
+os.makedirs("figures", exist_ok=True)
+fig.savefig(os.path.join("figures", "finite_size_scaling.pdf"), bbox_inches="tight")
+fig.savefig(os.path.join("figures", "finite_size_scaling.png"), bbox_inches="tight", dpi=150)
 if len(sys.argv) > 1:
     fig.savefig(sys.argv[1], bbox_inches="tight", dpi=50)
-print("Saved final_imag/finite_size_scaling.pdf and .png")
+print("Saved figures/finite_size_scaling.pdf and .png")

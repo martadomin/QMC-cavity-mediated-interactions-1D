@@ -1,11 +1,11 @@
 """
-Poster figure: the pair correlation <cos(k_L x1) cos(k_L x2)> of the exact two-body ground state (N = 2, Mathieu solution, python/exact_N2.py)
+Poster figure: the pair correlation <cos(k_L x1) cos(k_L x2)> of the exact two-body ground state (N = 2, Mathieu solution, theory/exact_N2.py)
 against V0. Same style and page size as the other poster figures (12 x 11 figure, fixed crop 11.01 x 9.82 in, poster background outside
 the axes). It goes from 0 (uncorrelated, uniform state) towards 1 (both atoms always in the same kind of well) as |V0| grows; small |V0|:
 |q|/2 with q = V0 / 8 pi^2.
 
-Usage (from the repository root, after python/exact_N2.py):  python python/plots/plot_exact_N2_poster.py [preview.png]
-Output: final_imag/exact_N2_coscos_poster.pdf
+Usage (from the repository root, after theory/exact_N2.py):  python plots/plot_exact_N2_poster.py [preview.png]
+Output: figures/exact_N2_coscos_poster.pdf
 """
 
 import os
@@ -33,7 +33,7 @@ plt.rcParams.update({
     "savefig.facecolor": POSTER_BG,
 })
 
-X = np.loadtxt(os.path.join("numpy_arrays_GP", "exact_N2.csv"), delimiter=",", skiprows=1)    # V0 (col 0), <cos cos> (col 19)
+X = np.loadtxt(os.path.join("results", "gp", "exact_N2.csv"), delimiter=",", skiprows=1)    # V0 (col 0), <cos cos> (col 19)
 X = X[np.argsort(X[:, 0])]
 
 fig, ax = plt.subplots(figsize=(12, 11))
@@ -47,8 +47,8 @@ ax.set_ylabel(r"$\langle\cos(k_Lx_1)\cos(k_Lx_2)\rangle$")
 ax.grid(True, ls="--", alpha=0.6)
 ax.text(0.95, 0.93, r"$N=2$, exact", transform=ax.transAxes, ha="right", va="top", fontsize=40)
 
-os.makedirs("final_imag", exist_ok=True)
-fig.savefig(os.path.join("final_imag", "exact_N2_coscos_poster.pdf"), bbox_inches=POSTER_BBOX)
+os.makedirs("figures", exist_ok=True)
+fig.savefig(os.path.join("figures", "exact_N2_coscos_poster.pdf"), bbox_inches=POSTER_BBOX)
 if len(sys.argv) > 1:
     fig.savefig(sys.argv[1], bbox_inches=POSTER_BBOX, dpi=40)
-print("Saved final_imag/exact_N2_coscos_poster.pdf")
+print("Saved figures/exact_N2_coscos_poster.pdf")

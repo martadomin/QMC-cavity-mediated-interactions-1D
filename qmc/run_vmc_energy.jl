@@ -4,7 +4,7 @@
 #   energy, energy_sq, energy_kin, energy_pot  -> means
 #   energy_array                               -> E_L / N at each measurement (for error bars)
 #
-# Usage (from the repository root):  julia -t auto julia/vmc/run_vmc_energy.jl
+# Usage (from the repository root):  julia -t auto qmc/run_vmc_energy.jl
 
 using NPZ, Printf, ProgressMeter, Base.Threads, Statistics
 

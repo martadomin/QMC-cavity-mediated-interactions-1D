@@ -1,11 +1,11 @@
 """
 lambda_0, lambda_1 and lambda_2 against N (log-log, same tick style), side by side, at V0 = -10 (uniform), -20 (threshold), -30 (shallow cat), -50 (cat), -100 (deep cat).
-Lines: exact diagonalisation in one cell (python/exact_diag_cell.py, converged in the number of orbitals). Filled dots: DMC.
+Lines: exact diagonalisation in one cell (theory/exact_diag_cell.py, converged in the number of orbitals). Filled dots: DMC.
 lambda_2 (log scale): exact values as lines; the DMC lambda_2 (open dots) is the statistical noise of the density matrix, an upper bound only
 (N = 2: exact lambda_2 <= 1.4e-3, DMC ~ 1e-2).
 
-Usage (from the repository root, after python/lambda012_vs_N.py):  python python/plots/plot_lambda012_vs_N.py [--linear] [preview.png]
-Output: final_imag/lambda012_vs_N_log.png (default) or final_imag/lambda012_vs_N_linear.png (--linear)
+Usage (from the repository root, after analysis/lambda012_vs_N.py):  python plots/plot_lambda012_vs_N.py [--linear] [preview.png]
+Output: figures/lambda012_vs_N_log.png (default) or figures/lambda012_vs_N_linear.png (--linear)
 """
 
 import os
@@ -54,7 +54,7 @@ def bogoliubov_out(V0, N):
     return np.trace(rho) - np.trace(P @ rho)
 
 
-G = np.loadtxt(os.path.join("numpy_arrays_GP", "gp_dense.csv"), delimiter=",", skiprows=1)
+G = np.loadtxt(os.path.join("results", "gp", "gp_dense.csv"), delimiter=",", skiprows=1)
 lm_gp = lambda V: np.interp(V, G[::-1, 0], G[::-1, 10])               # GP cat lambda_- / N = (1 - s) / 2 at coupling V
 
 plt.rcParams.update({
@@ -95,7 +95,7 @@ def powerfit(N, y, e):
 
 fits = []
 labels_at = {}                                                          # panel -> [(y at N = 50, text, colour)]
-R = np.loadtxt(os.path.join("numpy_arrays_OBDM", "lambda012_vs_N.csv"), delimiter=",", skiprows=1)
+R = np.loadtxt(os.path.join("results", "obdm", "lambda012_vs_N.csv"), delimiter=",", skiprows=1)
 # columns: N, V0, source (0 exact, 1 DMC), lambda0, lambda1, lambda2, noise, M, dlambda2
 
 fig, (a0, a1, a2) = plt.subplots(1, 3, figsize=(36, 11))
@@ -212,13 +212,13 @@ if SHOW_ABOVE:
 fig.legends[0].remove()
 fig.legend(h, lab, loc="upper center", ncol=len(h), bbox_to_anchor=(0.5, 1.0), fontsize=24, frameon=False, columnspacing=1.2,
            handlelength=1.6, handletextpad=0.4)
-np.savetxt(os.path.join("numpy_arrays_OBDM", "lambda012_fits.csv"), np.array(fits), delimiter=",", comments="", fmt="%.6g",
+np.savetxt(os.path.join("results", "obdm", "lambda012_fits.csv"), np.array(fits), delimiter=",", comments="", fmt="%.6g",
            header=f"V0,i,A,b,db  (lambda_i = A N^b, DMC, N >= {FIT_NMIN})")
 for V, i, A_, b, db in fits:
     print(f"V0={V:g} lambda_{int(i)}: b = {b:.3f} +- {db:.3f}")
 
-os.makedirs("final_imag", exist_ok=True)
-fig.savefig(os.path.join("final_imag", OUT + ".png"), bbox_inches="tight", dpi=200)
+os.makedirs("figures", exist_ok=True)
+fig.savefig(os.path.join("figures", OUT + ".png"), bbox_inches="tight", dpi=200)
 if PREVIEW:
     fig.savefig(PREVIEW, bbox_inches="tight", dpi=50)
-print(f"Saved final_imag/{OUT}.png")
+print(f"Saved figures/{OUT}.png")

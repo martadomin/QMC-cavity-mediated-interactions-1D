@@ -19,9 +19,9 @@ from .gp import EPSK, NMAX, n, COS, gp_orbital
 # exact diagonalisation in the basis n_1 = 0..N, all terms kept (same zero of energy as the DMC).
 # The pair term is the two-mode projection of sum_{i<j} cos(2 pi x_i) cos(2 pi x_j) = (1/2)[C_P^2 - sum_i (P cos P)_i^2], and (P cos P)^2 = 1/2 on
 # the two modes, hence N/2. (Subtracting P cos^2 P = N/2 + n_1/4 instead would add the virtual cos(4 pi x) state that is not in the two-mode space.)
-# Same Hamiltonian as python/exact_diag_cell.Cell(N, M=2).
+# Same Hamiltonian as common/exact_cell.Cell(N, M=2).
 # The ground state has even n_1 parity, so <c_0^+ c_1> = 0 and the two-mode OBDM is diagonal: lambda_0 = <n_0> (phi_0, even under x -> x + 1/2),
-# lambda_1 = <n_1> (phi_1 = cos(2 pi x), odd), the same parity blocks as lambda_0, lambda_1 of the full problem (python/obdm_eigs_vs_N.py).
+# lambda_1 = <n_1> (phi_1 = cos(2 pi x), odd), the same parity blocks as lambda_0, lambda_1 of the full problem (analysis/obdm_eigs_vs_N.py).
 
 WR = 2 * np.pi ** 2
 

@@ -1,7 +1,7 @@
 """
 DMC vs single-orbital GP energies at finite N:  Delta(N) = E_DMC/N - E_GP(N)/N.
 
-GP at finite N (same equations as julia/gp/gp_scf.jl):
+GP at finite N (same equations as theory/gp_julia/gp_scf.jl):
     E/N = epsk sum_n n^2 c_n^2 + (V0/2) (N-1)/N Theta1^2,  Theta1 = sum_n c_n c_{n+1},
     c = lowest eigenvector of h[A] (diag epsk n^2, off-diag A/2), A = V0 (N-1)/N Theta1 (Brent).
 E_GP(N) is a rigorous upper bound to the exact ground-state energy, so Delta <= 0 up to
@@ -11,10 +11,10 @@ DMC energy error: blocking (Flyvbjerg-Petersen) of the per-step energy series af
 burn-in used by run_dmc.jl; err = largest blocked error over levels with >= MIN_BLOCKS blocks.
 
 Usage (from the repository root):
-    python python/dmc_gp_delta.py --V0kac -150                        # 1200 walkers, 32000 steps
-    python python/dmc_gp_delta.py --V0kac -25 -30 -40 -60 --N 15 20 25 30 40
+    python analysis/dmc_gp_delta.py --V0kac -150                        # 1200 walkers, 32000 steps
+    python analysis/dmc_gp_delta.py --V0kac -25 -30 -40 -60 --N 15 20 25 30 40
 Output: numpy_arrays_DMC/gp_delta/constant_density_1.0/delta_V0kac<V>.csv/.md,
-        final_imag/gp_delta_vs_invN_V0<V...>.pdf, final_imag/blocking_V0<V>_N<N>.pdf
+        figures/gp_delta_vs_invN_V0<V...>.pdf, figures/blocking_V0<V>_N<N>.pdf
 """
 
 import argparse
@@ -123,7 +123,7 @@ def main():
     p.add_argument("--dtau", type=float, default=1e-3)
     p.add_argument("--plateau-N", type=int, default=40, help="N whose blocking curve is plotted")
     args = p.parse_args()
-    os.makedirs("final_imag", exist_ok=True)
+    os.makedirs("figures", exist_ok=True)
 
     fig, ax = plt.subplots(figsize=(13, 9))
     for i, V in enumerate(args.V0kac):
@@ -160,7 +160,7 @@ def main():
         a2.set_title(fr"$N={Np},\ V_0={V:.0f}\,\varepsilon$")
         a2.grid(True, ls="--", alpha=0.6)
         f2.tight_layout()
-        f2.savefig(os.path.join("final_imag", f"blocking_V0{V:.0f}_N{Np}.pdf"), bbox_inches="tight")
+        f2.savefig(os.path.join("figures", f"blocking_V0{V:.0f}_N{Np}.pdf"), bbox_inches="tight")
         plt.close(f2)
 
     ax.axhline(0, color="k", lw=1)
@@ -171,8 +171,8 @@ def main():
     ax.legend()
     fig.tight_layout()
     tag = "_".join(f"{V:.0f}" for V in args.V0kac)
-    fig.savefig(os.path.join("final_imag", f"gp_delta_vs_invN_V0{tag}.pdf"), bbox_inches="tight")
-    print(f"\nSaved tables in {OUT}/ and figures in final_imag/")
+    fig.savefig(os.path.join("figures", f"gp_delta_vs_invN_V0{tag}.pdf"), bbox_inches="tight")
+    print(f"\nSaved tables in {OUT}/ and figures in figures/")
 
 
 if __name__ == "__main__":

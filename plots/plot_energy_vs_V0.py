@@ -9,7 +9,7 @@ Threshold line: N -> infinity value V0 = -2 pi^2 eps (matches Nagy's normalisati
 is 2 pi^2 N/(N-1) = 20.245 at N = 40, so E_GP = 0 down to V0 = -20.245, just past the line.
 
 Conventions: stored energies are TOTAL (energy files: [E, err]). GP uses N(N-1)/2 pairs (a product state, so
-variational): E_GP/N = kinetic + (V0/2)(N-1)/N Theta^2 (python/dmc_gp_delta.gp_energy).
+variational): E_GP/N = kinetic + (V0/2)(N-1)/N Theta^2 (common/gp.gp_energy).
 DMC: longest imaginary time, then most walkers (tau >= 8), blocking errors of the energy series (filled tau = 32,
 open tau = 8). VMC: reference run of the same DMC run. V0 = -200 is left out (unconverged, violates the bound),
 V0 = -10 has only a tau = 3 run at N = 40.
@@ -21,8 +21,8 @@ only the U_1 term; Nagy's U_2 light shift is not in our Hamiltonian.
 Printed checks: E_DMC <= E_VMC, E_DMC <= E_GP within 2 sigma, and below threshold the Bogoliubov zero-point
 energy E_Bog = [omega - e - V0 r/2]/2, omega = sqrt(e (e + V0 r)), e = 2 pi^2 eps, r = (N-1)/N.
 
-Usage (from the repository root):  python python/plots/plot_energy_vs_V0.py
-Output: final_imag/energy_vs_V0_N40.pdf, energy_vs_eta_N40.pdf, energy_vs_sqrtNeta_N40.pdf, numpy_arrays_GP/energy_vs_V0_N40.csv
+Usage (from the repository root):  python plots/plot_energy_vs_V0.py
+Output: figures/energy_vs_V0_N40.pdf, energy_vs_eta_N40.pdf, energy_vs_sqrtNeta_N40.pdf, results/gp/energy_vs_V0_N40.csv
 """
 
 import os
@@ -80,7 +80,7 @@ for V in V0S:
     Ev, ev = np.load(os.path.join(BASE, "energy", f"V0={v:.3f}", f"energy_vmc_{N}_{v:.3f}_{float(N):.1f}.npy"))
     rows.append((V, Eg * N, Ed * N, ed * N, Ev, ev, w, tau))              # all total energies
 R = np.array(rows)
-np.savetxt(os.path.join("numpy_arrays_GP", f"energy_vs_V0_N{N}.csv"), R, delimiter=",", comments="", fmt="%.10g",
+np.savetxt(os.path.join("results", "gp", f"energy_vs_V0_N{N}.csv"), R, delimiter=",", comments="", fmt="%.10g",
            header="V0,E_GP_total,E_DMC_total,E_DMC_err,E_VMC_total,E_VMC_err,DMC_walkers,DMC_tau")
 
 print(f"N = {N}, total energies     sqrt(|V0|/2pi^2)   checks")
@@ -126,11 +126,11 @@ def figure(fx, xlabel, thr, xlim, out, top_axis):
         add_pump_axis(ax, "eta")
     ax.set_title(fr"$N={N}$", fontsize=32, pad=12)
     fig.tight_layout()
-    fig.savefig(os.path.join("final_imag", out), bbox_inches="tight")
+    fig.savefig(os.path.join("figures", out), bbox_inches="tight")
     plt.close(fig)
 
 
-os.makedirs("final_imag", exist_ok=True)
+os.makedirs("figures", exist_ok=True)
 figure(lambda v: np.asarray(v), r"$V_0/\varepsilon$", -E_R, (-155, 0), f"energy_vs_V0_N{N}.pdf", True)
 figure(lambda v: np.sqrt(np.abs(v) / E_R), r"$\sqrt{N}\eta/(\sqrt{N}\eta)_c=\sqrt{|V_0|/2\pi^2\varepsilon}$", 1.0,
        (0, 2.85), f"energy_vs_eta_N{N}.pdf", False)
@@ -139,4 +139,4 @@ DT = 295.0                                               # |Delta_C - N U_0 / 2|
 fnagy = lambda v: np.sqrt(np.abs(v) / E_R * DT / 2)
 figure(fnagy, r"$\sqrt{N}\eta\,[\omega_R]$", np.sqrt(DT / 2), (0, 35), f"energy_vs_sqrtNeta_N{N}.pdf", False)
 print(f"Nagy axis: threshold sqrt(N) eta_c = {np.sqrt(DT / 2):.2f} omega_R; V0 = -150 -> {fnagy(-150.0):.2f} omega_R")
-print(f"Saved final_imag/energy_vs_V0_N{N}.pdf, final_imag/energy_vs_eta_N{N}.pdf, numpy_arrays_GP/energy_vs_V0_N{N}.csv")
+print(f"Saved figures/energy_vs_V0_N{N}.pdf, figures/energy_vs_eta_N{N}.pdf, results/gp/energy_vs_V0_N{N}.csv")

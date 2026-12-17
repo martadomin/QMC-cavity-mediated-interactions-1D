@@ -6,8 +6,8 @@ lives in the even, lambda-periodic orbitals phi_0 = 1, phi_n = sqrt(2) cos(2 pi 
     H = sum_n e n^2 a+_n a_n + V0/(2N) (C^2 - sum_i c_i^2),   e = 2 pi^2,   C = sum_i c_i,   c = cos(2 pi x) projected on the M orbitals.
 The truncation is variational. Only g = 0 has this structure: a contact term couples the atoms' cells and breaks the symmetry per atom.
 
-Usage (from the repository root):  python python/exact_diag_cell.py          full table, numpy_arrays_GP/exact_cell_energies.csv
-                                   python python/exact_diag_cell.py --check  energy against the number of modes at the strongest coupling
+Usage (from the repository root):  python theory/exact_diag_cell.py          full table, results/gp/exact_cell_energies.csv
+                                   python theory/exact_diag_cell.py --check  energy against the number of modes at the strongest coupling
 """
 
 import itertools
@@ -56,12 +56,12 @@ if __name__ == "__main__":
         with mp.Pool(5) as p:
             res = p.map(check_one, list(CHECK), chunksize=1)
         A = np.array([r for rr in res for r in rr])
-        np.savetxt(os.path.join("numpy_arrays_GP", "exact_cell_convergence.csv"), A, delimiter=",", comments="", fmt="%.12g", header="N,V0,M,dim,E,N_minus_lambda0,n_highest_orbital")
-        print("Saved numpy_arrays_GP/exact_cell_convergence.csv")
+        np.savetxt(os.path.join("results", "gp", "exact_cell_convergence.csv"), A, delimiter=",", comments="", fmt="%.12g", header="N,V0,M,dim,E,N_minus_lambda0,n_highest_orbital")
+        print("Saved results/gp/exact_cell_convergence.csv")
     else:
         with mp.Pool(8) as p:
             res = p.map(table, list(MODES), chunksize=1)
         A = np.array([r for rr in res for r in rr])
         A = A[np.lexsort((-A[:, 1], A[:, 0]))]
-        np.savetxt(os.path.join("numpy_arrays_GP", "exact_cell_energies.csv"), A, delimiter=",", comments="", fmt="%.10g", header="N,V0,E_over_N,modes")
-        print("Saved numpy_arrays_GP/exact_cell_energies.csv")
+        np.savetxt(os.path.join("results", "gp", "exact_cell_energies.csv"), A, delimiter=",", comments="", fmt="%.10g", header="N,V0,E_over_N,modes")
+        print("Saved results/gp/exact_cell_energies.csv")

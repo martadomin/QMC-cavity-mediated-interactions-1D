@@ -6,15 +6,15 @@ Same y axis in both panels. V0 = -10 (uniform), -20 (threshold), -30 (shallow ca
 plot_lambda012_vs_N.py. Error bars: noise of one mode occupation of that matrix.
 For reference (not drawn): the physical lambda_2 from exact diagonalisation / Bogoliubov is <= 3e-3 at all these couplings.
 
-Default: n2 = <phi2|rho|phi2>, the occupation of the exact lambda_2 natural orbital (python/lambda012_vs_N.py, column n2). Linear in rho,
+Default: n2 = <phi2|rho|phi2>, the occupation of the exact lambda_2 natural orbital (analysis/lambda012_vs_N.py, column n2). Linear in rho,
 so it has no eigenvalue bias: it scatters around the true value with the plotted error bars. --eigen: the old quantity, the third
 eigenvalue of rho in 17 plane waves, which the noise biases upwards (always positive, growing with N, the same for every V0).
 
 --tau32: only the higher-statistics tau = 32 runs (N <= 20), with the exact lambda_2 of each V0 drawn as a line.
 --no-exact: with --tau32, leave out the exact lambda_2 lines.
 
-Usage (from the repository root, after python/lambda012_vs_N.py):  python python/plots/plot_lambda2_estimators.py [--eigen] [--tau32] [--no-exact] [preview.png]
-Output: final_imag/lambda2_occupation.png (default), final_imag/lambda2_estimators.png (--eigen), *_tau32.png (--tau32)
+Usage (from the repository root, after analysis/lambda012_vs_N.py):  python plots/plot_lambda2_estimators.py [--eigen] [--tau32] [--no-exact] [preview.png]
+Output: figures/lambda2_occupation.png (default), figures/lambda2_estimators.png (--eigen), *_tau32.png (--tau32)
 """
 
 import os
@@ -49,7 +49,7 @@ if TAU32:
 EXACT = TAU32 and "--no-exact" not in sys.argv                         # draw the exact lambda_2 lines
 PREVIEW = next((x for x in sys.argv[1:] if not x.startswith("--")), None)
 
-R = np.loadtxt(os.path.join("numpy_arrays_OBDM", "lambda012_vs_N.csv"), delimiter=",", skiprows=1)
+R = np.loadtxt(os.path.join("results", "obdm", "lambda012_vs_N.csv"), delimiter=",", skiprows=1)
 # columns: N, V0, source (0 exact, 1 DMC extrapolated, 2 VMC, 3 DMC mixed), lambda0, lambda1, lambda2, noise, M/steps, dlambda2,
 #          lambda2_cos3, n2
 
@@ -92,8 +92,8 @@ if EXACT:
 fig.tight_layout(rect=(0, 0, 1, 0.88))
 fig.legend(h, lab, loc="upper center", ncol=4, bbox_to_anchor=(0.5, 1.0), fontsize=25, frameon=False, columnspacing=1.5)
 
-os.makedirs("final_imag", exist_ok=True)
-fig.savefig(os.path.join("final_imag", OUT + ".png"), bbox_inches="tight", dpi=200)
+os.makedirs("figures", exist_ok=True)
+fig.savefig(os.path.join("figures", OUT + ".png"), bbox_inches="tight", dpi=200)
 if PREVIEW:
     fig.savefig(PREVIEW, bbox_inches="tight", dpi=50)
-print(f"Saved final_imag/{OUT}.png")
+print(f"Saved figures/{OUT}.png")

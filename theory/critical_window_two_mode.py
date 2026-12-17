@@ -1,7 +1,7 @@
 """
 N - lambda_0 of the exact two-mode ground state across the critical window, against the one-mode Bogoliubov N'.
 
-H2 as in julia/gp/two_mode.jl, on the GP orbitals at each (V0, N):
+H2 as in theory/gp_julia/two_mode.jl, on the GP orbitals at each (V0, N):
     H2(n_A, n_A) = N T + V0/(2N) Theta'^2 [(2 n_A - N)^2 - N],   H2(n_A+1, n_A) = t sqrt((n_A+1)(N-n_A))
 The ground state is even under n_A <-> N - n_A, so rho^(1) is diagonal in phi_+, phi_-:
     lambda_0 = N/2 + g,  lambda_- = N - lambda_0 = N/2 - g,  g = <a_A^dag a_B>.
@@ -10,8 +10,8 @@ structure of the cat (-> N (1 - s)/2 deep in the phase), so it is not a depletio
 Bogoliubov (below threshold): N' = (A / omega - 1) / 2, A = eps + V0 R / 2, omega = sqrt(eps (eps + V0 R)), R = (N-1)/N.
 Large N at threshold: quartic oscillator, N - lambda_0 -> (1/2) <q^2> N^(1/3), with H = p^2/2 + q^4/4 (see two_mode_quartic).
 
-Usage (from the repository root):  python python/critical_window_two_mode.py
-Output: numpy_arrays_GP/critical_window_two_mode_N40.csv, numpy_arrays_GP/critical_window_threshold_vs_N.csv
+Usage (from the repository root):  python theory/critical_window_two_mode.py
+Output: results/gp/critical_window_two_mode_N40.csv, results/gp/critical_window_threshold_vs_N.csv
 """
 
 import os
@@ -39,7 +39,7 @@ def main():
         nb = bogoliubov(V, N)[0] if xx < 1 else np.nan
         rows.append((xx, V, lm, nb, ge, g1, j2))
     R = np.array(rows)
-    np.savetxt(os.path.join("numpy_arrays_GP", "critical_window_two_mode_N40.csv"), R, delimiter=",", comments="", fmt="%.10g",
+    np.savetxt(os.path.join("results", "gp", "critical_window_two_mode_N40.csv"), R, delimiter=",", comments="", fmt="%.10g",
                header="V0_over_Vc,V0,N_minus_lambda0,Bogoliubov_Nprime,gap_even_sector,gap_lowest,Jz2")
 
     print(f"N = {N}: |V0|_c = {VC:.4f}, window |t| < {win:.4f}: {VC * (1 - win):.2f} < |V0| < {VC * (1 + win):.2f}")
@@ -56,7 +56,7 @@ def main():
     # at threshold
     Ns = np.array([20, 40, 80, 160, 320, 640, 1280, 2560, 5120, 10240, 20480])
     T = np.array([(M, *two_mode(-Vc(M), M)) for M in Ns])
-    np.savetxt(os.path.join("numpy_arrays_GP", "critical_window_threshold_vs_N.csv"), T, delimiter=",", comments="", fmt="%.10g",
+    np.savetxt(os.path.join("results", "gp", "critical_window_threshold_vs_N.csv"), T, delimiter=",", comments="", fmt="%.10g",
                header="N,N_minus_lambda0,gap_even_sector,gap_lowest,Jz2")
     print("\nAt V0 = -|V0|_c(N):    N    N-l0      local slope    N-l0 / N^(1/3)   gap_even    gap_even N^(1/3) / eps")
     for i, r in enumerate(T):

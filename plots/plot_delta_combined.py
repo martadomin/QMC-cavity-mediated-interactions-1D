@@ -1,6 +1,6 @@
 """
 Delta(N) = E_DMC/N - E_GP(N)/N vs 1/N for the DMC couplings in one panel (same analysis as
-python/dmc_gp_delta.py: blocking errors of the per-step energy series after 20 % burn-in, GP at finite N).
+analysis/dmc_gp_delta.py: blocking errors of the per-step energy series after 20 % burn-in, GP at finite N).
 
 Run per (N, V0): longest imaginary time, then most walkers, among the runs with tau >= 8.
   filled markers: converged runs (tau = 32): V0 = -25, -30, -40, -60 (N = 15 ... 50) and -150
@@ -14,13 +14,13 @@ Left out:
     --include-200 it is drawn in a separate figure.
 Below threshold (|V0| < 2 pi^2 N/(N-1), i.e. -10, -15, -20 at all N here) the GP state is uniform and
 E_GP = 0, so Delta = E_DMC/N.
-Points are joined by lines (no fits: the a + b/N fits are in python/dmc_gp_delta.py).
+Points are joined by lines (no fits: the a + b/N fits are in analysis/dmc_gp_delta.py).
 
 Usage (from the repository root):
-    python python/plots/plot_delta_combined.py                  # 12 couplings (-10 ... -150)
-    python python/plots/plot_delta_combined.py --include-200    # all 13 -> gp_delta_vs_invN_all_with200.pdf
-    python python/plots/plot_delta_combined.py --vs-N           # Delta vs N instead of 1/N -> gp_delta_vs_N_all.pdf
-Output: final_imag/gp_delta_vs_{invN,N}_all[_with200].pdf, numpy_arrays_DMC/gp_delta/constant_density_1.0/delta_combined.csv
+    python plots/plot_delta_combined.py                  # 12 couplings (-10 ... -150)
+    python plots/plot_delta_combined.py --include-200    # all 13 -> gp_delta_vs_invN_all_with200.pdf
+    python plots/plot_delta_combined.py --vs-N           # Delta vs N instead of 1/N -> gp_delta_vs_N_all.pdf
+Output: figures/gp_delta_vs_{invN,N}_all[_with200].pdf, numpy_arrays_DMC/gp_delta/constant_density_1.0/delta_combined.csv
 """
 
 import os
@@ -115,11 +115,11 @@ h += [plt.Line2D([], [], marker="o", ls="", color="0.4", ms=10), plt.Line2D([], 
 lab += [r"$\tau=32$", r"$\tau=8$ (older runs)"]
 ax.legend(h, lab, loc="upper left", bbox_to_anchor=(1.02, 1.0), borderaxespad=0)
 fig.tight_layout()
-os.makedirs("final_imag", exist_ok=True)
+os.makedirs("figures", exist_ok=True)
 FIG = f"gp_delta_vs_{'N' if VS_N else 'invN'}_all{'_with200' if WITH200 else ''}.pdf"
-fig.savefig(os.path.join("final_imag", FIG), bbox_inches="tight")
+fig.savefig(os.path.join("figures", FIG), bbox_inches="tight")
 
 os.makedirs(OUT, exist_ok=True)
 np.savetxt(os.path.join(OUT, "delta_combined.csv"), np.array(out_rows), delimiter=",", comments="",
            header="V0,N,E_DMC_per_N,err,E_GP_per_N,Delta,Delta_err,walkers,tau", fmt="%.10g")
-print(f"Saved final_imag/{FIG} and", os.path.join(OUT, "delta_combined.csv"))
+print(f"Saved figures/{FIG} and", os.path.join(OUT, "delta_combined.csv"))

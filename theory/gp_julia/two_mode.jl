@@ -1,4 +1,4 @@
-# Two-mode (two-orbital) ground state in the split basis φ_A, φ_B of julia/gp/split_energy.jl.
+# Two-mode (two-orbital) ground state in the split basis φ_A, φ_B of theory/gp_julia/split_energy.jl.
 #
 # H = Σ_i (−½ ∂²_i) + (V0/N) Σ_{i<j} cos(2πx_i) cos(2πx_j)     (ħ = m = λ = 1, Kac-scaled V0)
 #
@@ -9,11 +9,11 @@
 # The GP product state lies in this space, so E2 ≤ E_GP(N); E2 ≥ E_exact (variational).
 # Uniform GP (no odd part, below threshold): φ⁻ = cos 2πx, i.e. c⁻ = (δ_{n,1} + δ_{n,−1})/√2.
 #
-# GP orbitals: solve_gp from julia/gp/gp_scf.jl (definitions only; checked against gp_cn_N40.csv).
+# GP orbitals: solve_gp from theory/gp_julia/gp_scf.jl (definitions only; checked against gp_cn_N40.csv).
 #
-# Usage (repo root):  julia julia/gp/two_mode.jl
-# Output: numpy_arrays_GP/two_mode.csv, two_mode_dense_N40.csv, two_mode_weights_N40.csv
-#         (figures: python/plots/plot_two_mode.py)
+# Usage (repo root):  julia theory/gp_julia/two_mode.jl
+# Output: results/gp/two_mode.csv, two_mode_dense_N40.csv, two_mode_weights_N40.csv
+#         (figures: plots/plot_two_mode.py)
 
 using LinearAlgebra, Roots, Printf, DelimitedFiles, NPZ
 
@@ -51,9 +51,9 @@ function dmc_energy(N, V0kac)
     return E / N, err / N, best[3], best[4]
 end
 
-# ---- QMC OBDM occupations at N = 40 (python/obdm_momentum.py): estimator 0 = VMC, 1 = DMC, 2 = lin
+# ---- QMC OBDM occupations at N = 40 (analysis/obdm_momentum.py): estimator 0 = VMC, 1 = DMC, 2 = lin
 function qmc_lambdas()
-    f = "numpy_arrays_OBDM/summary_N40.csv"
+    f = "results/obdm/summary_N40.csv"
     d = Dict{Tuple{Float64,Int},Tuple{Float64,Float64}}()
     isfile(f) || return d
     m = readdlm(f, ','; skipstart = 1)
@@ -117,7 +117,7 @@ chk(name, cond, info = "") = (@printf("  [%s] %s %s\n", cond ? "PASS" : "FAIL", 
 r0 = two_mode(0.0, 40)
 chk("V0 = 0: all particles in φ⁺ (λ+ = N), E2 = 0", abs(r0.λp - 1) < 1e-10 && abs(r0.E2) < 1e-10,
     @sprintf("(λ+/N = %.12f, E2/N = %.1e)", r0.λp, r0.E2))
-CN40 = readdlm("numpy_arrays_GP/gp_cn_N40.csv", ','; skipstart = 1)
+CN40 = readdlm("results/gp/gp_cn_N40.csv", ','; skipstart = 1)
 dc = maximum(maximum(abs.(two_mode(V, 40).c .- CN40[findfirst(isapprox(V), CN40[:, 1]), 2:end])) for V in V0_RUNS)
 chk("GP orbitals = gp_cn_N40.csv", dc < 1e-12, @sprintf("(max |Δc| = %.1e)", dc))
 r = two_mode(-150.0, 40)
@@ -142,7 +142,7 @@ for N in vcat(40, N_OTHER), V in (N == 40 ? sort(vcat(V0_RUNS, V0_DIP), rev = tr
                  (N == 40 ? vcat(collect.(q)...) : fill(NaN, 6))...,
                  x.s, x.T, x.t, x.Θ, d === nothing ? 0 : d[3], d === nothing ? NaN : d[4]))
 end
-open("numpy_arrays_GP/two_mode.csv", "w") do io
+open("results/gp/two_mode.csv", "w") do io
     println(io, "V0,N,E_GP_per_N,E2_per_N,E_DMC_per_N,E_DMC_err,E_DMC_minus_E2,lambda_plus_2m,lambda_minus_2m," *
                 "lambda0_VMC,lambda1_VMC,lambda0_DMC,lambda1_DMC,lambda0_lin,lambda1_lin,s,T,t,Theta_prime,DMC_walkers,DMC_tau")
     for r in rows; println(io, join([@sprintf("%.12g", v) for v in r], ",")); end
@@ -159,7 +159,7 @@ for r in rows
 end
 
 # ---------------------------------------------------------------- figure data (N = 40)
-open("numpy_arrays_GP/two_mode_dense_N40.csv", "w") do io
+open("results/gp/two_mode_dense_N40.csv", "w") do io
     println(io, "V0,E_GP_per_N,E2_per_N,lambda_plus_2m,lambda_minus_2m")
     for V in 0.0:-0.5:-60.0
         x = two_mode(V, 40)
@@ -167,11 +167,11 @@ open("numpy_arrays_GP/two_mode_dense_N40.csv", "w") do io
     end
 end
 let Vw = [-25.0, -40.0, -60.0, -150.0], W = [two_mode(V, 40).w for V in Vw]
-    open("numpy_arrays_GP/two_mode_weights_N40.csv", "w") do io
+    open("results/gp/two_mode_weights_N40.csv", "w") do io
         println(io, "nA_over_N," * join([@sprintf("w_V0%.0f", V) for V in Vw], ","))
         for k in 0:40
             println(io, @sprintf("%.6f", k / 40), ",", join([@sprintf("%.12g", w[k+1]) for w in W], ","))
         end
     end
 end
-println("\nSaved numpy_arrays_GP/two_mode.csv, two_mode_dense_N40.csv, two_mode_weights_N40.csv")
+println("\nSaved results/gp/two_mode.csv, two_mode_dense_N40.csv, two_mode_weights_N40.csv")

@@ -12,10 +12,10 @@ and 0 otherwise. Hence S_GP(k) = 1 + (N-1) F_j^2 at the Bragg peaks k = j k_c an
 
 DMC run: longest imaginary time, then most walkers.
 
-Usage (from the repository root, after julia julia/gp/gp_scf.jl):
-    python python/plots/plot_sk_gp.py                          # N = 40, V0 = -40 -150
-    python python/plots/plot_sk_gp.py --V0kac -60 --N 40
-Output: final_imag/Sk_vs_k_GP_N<N>_V0<V>.pdf
+Usage (from the repository root, after julia theory/gp_julia/gp_scf.jl):
+    python plots/plot_sk_gp.py                          # N = 40, V0 = -40 -150
+    python plots/plot_sk_gp.py --V0kac -60 --N 40
+Output: figures/Sk_vs_k_GP_N<N>_V0<V>.pdf
 """
 
 import argparse
@@ -75,13 +75,13 @@ def main():
     N, L = args.N, float(args.N)
     k_over_kc = np.arange(1, int(5 * L) + 1) / L              # k / k_c on the QMC grid
 
-    cn = np.loadtxt(os.path.join("numpy_arrays_GP", f"gp_cn_N{N}.csv"), delimiter=",", skiprows=1)
-    os.makedirs("final_imag", exist_ok=True)
+    cn = np.loadtxt(os.path.join("results", "gp", f"gp_cn_N{N}.csv"), delimiter=",", skiprows=1)
+    os.makedirs("figures", exist_ok=True)
 
     for Vk in args.V0kac:
         row = cn[np.isclose(cn[:, 0], Vk)]
         if not len(row):
-            print(f"V0 = {Vk:.0f}: not in numpy_arrays_GP/gp_cn_N{N}.csv, skipped")
+            print(f"V0 = {Vk:.0f}: not in results/gp/gp_cn_N{N}.csv, skipped")
             continue
         c = row[0, 1:]
         jmax = int(k_over_kc[-1])
@@ -110,7 +110,7 @@ def main():
         ax.grid(True, ls="--", alpha=0.6)
         ax.legend(loc="upper right", fontsize=22)
         fig.tight_layout()
-        out = os.path.join("final_imag", f"Sk_vs_k_GP_N{N}_V0{Vk:.0f}.pdf")
+        out = os.path.join("figures", f"Sk_vs_k_GP_N{N}_V0{Vk:.0f}.pdf")
         fig.savefig(out, dpi=600, bbox_inches="tight")
         plt.close(fig)
 

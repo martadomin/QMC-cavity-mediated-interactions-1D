@@ -1,13 +1,13 @@
 """
 lambda_0 (top eigenvalue of the even sector, phi_+) against N at fixed V0; companion of plot_lambda1_vs_N.py (same V0 values and colours).
-Left: lambda_0 / N, which tends to 1 below threshold and to lambda_+^GP / N (GP cat, numpy_arrays_GP/gp_dense.csv, dashed) above it.
+Left: lambda_0 / N, which tends to 1 below threshold and to lambda_+^GP / N (GP cat, results/gp/gp_dense.csv, dashed) above it.
 Right: the depletion N - lambda_0, log-log: O(1) below threshold, O(N) above it.
 Dash-dot: exact two-mode (LMG) ground state, phi_0 = 1, phi_1 = sqrt2 cos(2 pi x) (as in plot_depletion_lmg.py): lambda_0 = max(<n_0>, <n_1>),
 drawn to N = 1000 to show the large-N trend. Two modes overestimate the overlap of the branches, so above threshold LMG lambda_0 lies above DMC.
-DMC: 2 DMC - VMC, final trials (python/obdm_eigs_vs_N.py); error bars: noise of one mode occupation.
+DMC: 2 DMC - VMC, final trials (analysis/obdm_eigs_vs_N.py); error bars: noise of one mode occupation.
 
-Usage (from the repository root, after python/obdm_eigs_vs_N.py):  python python/plots/plot_lambda0_vs_N.py [preview.png]
-Output: final_imag/lambda0_vs_N.png
+Usage (from the repository root, after analysis/obdm_eigs_vs_N.py):  python plots/plot_lambda0_vs_N.py [preview.png]
+Output: figures/lambda0_vs_N.png
 """
 
 import os
@@ -48,9 +48,9 @@ def lmg_lambda0(V0, Np):
     return max(n1, Np - n1)
 
 
-A = np.loadtxt(os.path.join("numpy_arrays_OBDM", "obdm_eigs_vs_N.csv"), delimiter=",", skiprows=1)
+A = np.loadtxt(os.path.join("results", "obdm", "obdm_eigs_vs_N.csv"), delimiter=",", skiprows=1)
 A = A[A[:, 3] == 2]                                                     # extrapolated estimator; columns N, V0, ., ., lambda0, lambda1, noise
-G = np.loadtxt(os.path.join("numpy_arrays_GP", "gp_dense.csv"), delimiter=",", skiprows=1)
+G = np.loadtxt(os.path.join("results", "gp", "gp_dense.csv"), delimiter=",", skiprows=1)
 lp_inf = lambda V: np.interp(V, G[::-1, 0], G[::-1, 9])                # GP cat lambda_+ / N at N -> infinity
 
 NL = np.unique(np.round(np.geomspace(2, NMAX_LMG, 70)).astype(int))
@@ -86,8 +86,8 @@ labels = [fr"$V_0={V:g}$ ({REGIME[V]})" for V in V0S]
 al.legend(handles, labels, loc="center right", bbox_to_anchor=(1.0, 0.62), ncol=1, columnspacing=0.9, handletextpad=0.4, handlelength=1.6)
 fig.tight_layout()
 
-os.makedirs("final_imag", exist_ok=True)
-fig.savefig(os.path.join("final_imag", "lambda0_vs_N.png"), bbox_inches="tight", dpi=200)
+os.makedirs("figures", exist_ok=True)
+fig.savefig(os.path.join("figures", "lambda0_vs_N.png"), bbox_inches="tight", dpi=200)
 if len(sys.argv) > 1:
     fig.savefig(sys.argv[1], bbox_inches="tight", dpi=50)
-print("Saved final_imag/lambda0_vs_N.png")
+print("Saved figures/lambda0_vs_N.png")

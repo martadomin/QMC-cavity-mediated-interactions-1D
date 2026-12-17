@@ -1,7 +1,7 @@
 """
 Cat branch vs Lowdin (Fock) modes from the same two orbitals, GP, N = 40.
 
-phi_+ and phi_- are the normalised even / odd parts of the GP orbital (julia/gp/gp_scf.jl), i.e. the natural
+phi_+ and phi_- are the normalised even / odd parts of the GP orbital (theory/gp_julia/gp_scf.jl), i.e. the natural
 orbitals of the cat, with occupations lambda_pm/N ~ (1 +- s)/2. From them:
     branches (cat): phi_{A,B} = sqrt((1+s)/2) phi_+ +- sqrt((1-s)/2) phi_-  (weights = occupations; phi_A = GP
                     orbital, phi_B(x) = phi_A(x + lambda/2))
@@ -11,10 +11,10 @@ weight on the B sites; deep in the phase (s -> 0) they coincide.
 Plotted: the (real) amplitudes phi(x), chi(x), normalised to one on a period (uniform state: 1); the
 printed peaks and weights refer to the densities |...|^2.
 
-Usage (from the repository root, after julia julia/gp/gp_scf.jl):
-    python python/plots/plot_branch_vs_lowdin.py                 # V0 = -25 -60 -150
-    python python/plots/plot_branch_vs_lowdin.py --V0kac -30 -100
-Output: final_imag/branch_vs_lowdin_N40.pdf (or branch_vs_lowdin_N40_V0<...>.pdf for a custom list)
+Usage (from the repository root, after julia theory/gp_julia/gp_scf.jl):
+    python plots/plot_branch_vs_lowdin.py                 # V0 = -25 -60 -150
+    python plots/plot_branch_vs_lowdin.py --V0kac -30 -100
+Output: figures/branch_vs_lowdin_N40.pdf (or branch_vs_lowdin_N40_V0<...>.pdf for a custom list)
 """
 
 import argparse
@@ -47,7 +47,7 @@ def main():
     p.add_argument("--V0kac", type=float, nargs="+", default=DEFAULT)
     args = p.parse_args()
 
-    path = os.path.join("numpy_arrays_GP", f"gp_cn_N{N}.csv")
+    path = os.path.join("results", "gp", f"gp_cn_N{N}.csv")
     with open(path) as f:
         n = np.array([int(v) for v in f.readline().strip().split(",")[1:]])
     cn = np.loadtxt(path, delimiter=",", skiprows=1)
@@ -86,9 +86,9 @@ def main():
     fig.tight_layout(rect=(0, 0, 1, 0.86))
     fig.legend(h, lab, loc="upper center", ncol=4, frameon=False)
 
-    os.makedirs("final_imag", exist_ok=True)
+    os.makedirs("figures", exist_ok=True)
     tag = "" if args.V0kac == DEFAULT else "_V0" + "_".join(f"{V:.0f}" for V in Vs)
-    out = os.path.join("final_imag", f"branch_vs_lowdin_N{N}{tag}.pdf")
+    out = os.path.join("figures", f"branch_vs_lowdin_N{N}{tag}.pdf")
     fig.savefig(out, bbox_inches="tight")
     print("Saved", out)
 

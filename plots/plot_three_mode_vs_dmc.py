@@ -5,14 +5,14 @@ Three-mode truncation psi(x) = phi_0 c_0 + phi_1 c_1 + phi_2 c_2, phi_0 = 1, phi
   H_3 = omega_R (n_1 + 4 n_2) + V0/(2N) [C^2 - N/2 - n_1/4 + n_2/4 - (c_0^+ c_2 + h.c.)/(2 sqrt2)],
   C = (c_0^+ c_1 + h.c.)/sqrt2 + (c_1^+ c_2 + h.c.)/2,
 i.e. the subtracted one-body term is sum_i (P cos P)^2_i (P = projector on the three modes), the exact projection of the pair interaction.
-Diagonalised exactly with python/exact_diag_cell.Cell(N, 3) (cat sector, same zero of energy as DMC).
-Solid lines: three-mode; thin dashed lines: two-mode (LMG, python/lmg_two_mode.py) for reference; dots: DMC (final trial where present,
-else the original trial), numpy_arrays_GP/energy_vs_V0_several_N.csv.
+Diagonalised exactly with common/exact_cell.Cell(N, 3) (cat sector, same zero of energy as DMC).
+Solid lines: three-mode; thin dashed lines: two-mode (LMG, common/two_mode.py) for reference; dots: DMC (final trial where present,
+else the original trial), results/gp/energy_vs_V0_several_N.csv.
 
 Range V0 >= VMIN = -50. Inset: zoom on the threshold region ZOOM_V.
 
-Usage (from the repository root, after python/plots/plot_energy_several_N.py):  python python/plots/plot_three_mode_vs_dmc.py [preview.png]
-Output: final_imag/three_mode_vs_dmc.pdf, final_imag/three_mode_vs_dmc.png
+Usage (from the repository root, after plots/plot_energy_several_N.py):  python plots/plot_three_mode_vs_dmc.py [preview.png]
+Output: figures/three_mode_vs_dmc.pdf, figures/three_mode_vs_dmc.png
 """
 
 import os
@@ -51,7 +51,7 @@ def three_mode(N, V):
     return np.array([out[v] for v in V])
 
 
-R = np.loadtxt(os.path.join("numpy_arrays_GP", "energy_vs_V0_several_N.csv"), delimiter=",", skiprows=1)
+R = np.loadtxt(os.path.join("results", "gp", "energy_vs_V0_several_N.csv"), delimiter=",", skiprows=1)
 # columns: N, V0, E/N, err, trial (0 original, 1 final)
 
 fig, ax = plt.subplots(figsize=(16, 11.5))
@@ -103,9 +103,9 @@ lab += ["three-mode, exact", "two-mode (LMG)", "DMC"]                  # 3 x 3 l
 fig.tight_layout(rect=(0, 0, 1, 0.87))
 fig.legend(h, lab, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.0), frameon=False, columnspacing=1.5)
 
-os.makedirs("final_imag", exist_ok=True)
-fig.savefig(os.path.join("final_imag", "three_mode_vs_dmc.pdf"), bbox_inches="tight")
-fig.savefig(os.path.join("final_imag", "three_mode_vs_dmc.png"), bbox_inches="tight", dpi=200)
+os.makedirs("figures", exist_ok=True)
+fig.savefig(os.path.join("figures", "three_mode_vs_dmc.pdf"), bbox_inches="tight")
+fig.savefig(os.path.join("figures", "three_mode_vs_dmc.png"), bbox_inches="tight", dpi=200)
 if len(sys.argv) > 1:
     fig.savefig(sys.argv[1], bbox_inches="tight", dpi=50)
-print("Saved final_imag/three_mode_vs_dmc.pdf and .png")
+print("Saved figures/three_mode_vs_dmc.pdf and .png")

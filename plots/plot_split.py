@@ -1,11 +1,11 @@
 """
-Figure of the two-orbital split energies E(n_A)/N at N = 40 (data from julia/gp/split_energy.jl),
+Figure of the two-orbital split energies E(n_A)/N at N = 40 (data from theory/gp_julia/split_energy.jl),
 with E_GP(N)/N (dashed) and E_DMC/N (dotted) for each V0 as horizontal lines in the colour of the curve.
 On this scale E_DMC and E_GP coincide (|E_DMC - E_GP|/N <= 0.01); the DMC run at -80 is an older tau = 8 run.
 
-Usage (from the repository root, after julia julia/gp/split_energy.jl):
-    python python/plots/plot_split.py
-Output: final_imag/split_energy_N40.pdf
+Usage (from the repository root, after julia theory/gp_julia/split_energy.jl):
+    python plots/plot_split.py
+Output: figures/split_energy_N40.pdf
 """
 
 import os
@@ -26,11 +26,11 @@ plt.rcParams.update({
 
 V0_SHOW = [-40.0, -80.0, -150.0]
 
-with open("numpy_arrays_GP/split_energy_curves_N40.csv") as f:
+with open("results/gp/split_energy_curves_N40.csv") as f:
     cols = f.readline().strip().split(",")
-data = np.loadtxt("numpy_arrays_GP/split_energy_curves_N40.csv", delimiter=",", skiprows=1)
+data = np.loadtxt("results/gp/split_energy_curves_N40.csv", delimiter=",", skiprows=1)
 curves = {c: data[:, i] for i, c in enumerate(cols)}
-table = np.genfromtxt("numpy_arrays_GP/split_energy.csv", delimiter=",", names=True)
+table = np.genfromtxt("results/gp/split_energy.csv", delimiter=",", names=True)
 x = curves["nA_over_N"]
 
 fig, ax = plt.subplots(figsize=(13, 10))
@@ -49,6 +49,6 @@ ax.set_title(r"$N=40$")
 ax.grid(True, ls="--", alpha=0.6)
 ax.legend(loc="lower center", bbox_to_anchor=(0.5, 0.06), fontsize=20)
 fig.tight_layout()
-os.makedirs("final_imag", exist_ok=True)
-fig.savefig(os.path.join("final_imag", "split_energy_N40.pdf"), bbox_inches="tight")
-print("Saved final_imag/split_energy_N40.pdf")
+os.makedirs("figures", exist_ok=True)
+fig.savefig(os.path.join("figures", "split_energy_N40.pdf"), bbox_inches="tight")
+print("Saved figures/split_energy_N40.pdf")

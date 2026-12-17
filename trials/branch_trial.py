@@ -1,19 +1,19 @@
 """
-Single-branch trial function for DMC (julia/dmc/run_dmc.jl --branch), written in the pair-product form the DMC
+Single-branch trial function for DMC (qmc/run_dmc.jl --branch), written in the pair-product form the DMC
 core already uses, so that no sampling code changes:
 
     Psi_T = prod_{i<j} f(x_i, x_j),
     f(x, y) = [phi_A(x) phi_A(y)]^(1/(N-1)) exp[ (beta/N) (cos 2 pi x - Theta) (cos 2 pi y - Theta) ].
 
-The first factor multiplies out to prod_i phi_A(x_i), the GP branch (ground state of h[A], python/dmc_gp_delta._ground).
+The first factor multiplies out to prod_i phi_A(x_i), the GP branch (ground state of h[A], common/gp._ground).
 A bare product state is not enough: a_perp |Psi_T> = 0 makes the mixed rho^(1) exactly zero outside phi_A, so the mixed
 estimator could not see depletion. The second factor is exp[beta/(2N) (S - N Theta)^2] up to O(1/N) one-body terms,
 S = sum_i cos 2 pi x_i: a Gaussian squeezing of the collective mode. Its width relative to the product state is
     r_T = Var(S) / Var_GP(S),   1/r_T = 1 - 2 beta g2,   g2 = <cos^2>_phi - Theta^2,
 and beta is set so that r_T = r_Bog = sum_k (g.(u_k + v_k))^2 / g2 from the BdG modes (same equations as
-python/bogoliubov_depletion.py).
+analysis/bogoliubov_depletion.py).
 
-Usage (from the repository root):  python python/branch_trial.py --V0kac -23 -25 -30 -40 [--N 40]
+Usage (from the repository root):  python trials/branch_trial.py --V0kac -23 -25 -30 -40 [--N 40]
 Output: numpy_arrays_VMC/wavefunction_branch/V0=.../wavefunction_<V0>_<N>.npy (Ng x Ng on [-1/2, 1/2), as read by
 periodic_wave_function), and the parameters printed.
 """

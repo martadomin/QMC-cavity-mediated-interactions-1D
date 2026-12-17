@@ -22,8 +22,8 @@ with |0> the H2 ground state. Two trials, to see how much it depends on the form
     "H2"   ground state of H2 with a weaker interaction V_T;
     "Jas"  sqrt(binomial(N, n_A)) exp[beta (2 n_A - N)^2 / N]: phi_+ product times a Jastrow of Sigma cos, as the QMC trial.
 
-Usage (from the repository root):  python python/critical_window_dmc.py
-Output: numpy_arrays_OBDM/critical_window_dmc_N40.csv (all runs), numpy_arrays_OBDM/critical_window_calibration_N40.csv
+Usage (from the repository root):  python analysis/critical_window_dmc.py
+Output: results/obdm/critical_window_dmc_N40.csv (all runs), results/obdm/critical_window_calibration_N40.csv
 """
 
 import glob
@@ -119,7 +119,7 @@ def main():
                       f"{r['tr'] - N:+6.3f} | {r['lowq']:+.3f} | {en}")
                 rows.append((V, w, tau, dt, code, r['d'], r['scaled'], r['l1'], r['err'], r['bar'], r['tr'], r['lowq'], r['second']))
     A = np.array(rows)
-    np.savetxt(os.path.join("numpy_arrays_OBDM", "critical_window_dmc_N40.csv"), A, delimiter=",", comments="", fmt="%.8g",
+    np.savetxt(os.path.join("results", "obdm", "critical_window_dmc_N40.csv"), A, delimiter=",", comments="", fmt="%.8g",
                header="V0,walkers,tau,dtau,estimator_0VMC_1mixed_2extrap,N_minus_l0,N_minus_l0_trace_rescaled,lambda1_odd,err,noise_bar,trace,lowq_occupation,second_even")
 
     print("\nBest run of each V0 (longest tau, then most walkers) against theory, and two-mode calibration of the estimators")
@@ -135,7 +135,7 @@ def main():
         print(f"  {V:5.0f}  {-V / Vc(N):.3f}  {nb:6.3f}  | {c['exact']:8.3f}     | {vd[5]:6.3f} {md[5]:6.3f} {xd[5]:6.3f} | "
               f"{c['H2'][1]:8.3f} {c['H2'][2]:6.3f}    | {c['Jas'][1]:8.3f} {c['Jas'][2]:6.3f}")
         cal.append((V, nb, c['exact'], vd[5], vd[8], md[5], md[8], xd[5], xd[8], md[1], md[2], *c['H2'][1:], *c['Jas'][1:]))
-    np.savetxt(os.path.join("numpy_arrays_OBDM", "critical_window_calibration_N40.csv"), np.array(cal), delimiter=",", comments="", fmt="%.8g",
+    np.savetxt(os.path.join("results", "obdm", "critical_window_calibration_N40.csv"), np.array(cal), delimiter=",", comments="", fmt="%.8g",
                header="V0,Bogoliubov,two_mode_exact,VMC,VMC_err,mixed,mixed_err,extrap,extrap_err,walkers,tau,model_H2_mixed,model_H2_extrap,model_Jas_mixed,model_Jas_extrap")
 
     print("\nSensitivity of the raw normalisation deep in the phase: N - l0 - l1, unscaled vs trace-rescaled (mixed, longest run)")

@@ -1,6 +1,6 @@
 # Shared VMC/DMC core: trial wavefunction, particle moves, energy estimators,
-# and the VMC sampler. Included by both julia/vmc/run_vmc.jl and
-# julia/dmc/dmc_core.jl, so a fix made here is picked up by both.
+# and the VMC sampler. Included by both qmc/run_vmc.jl and
+# qmc/dmc_core.jl, so a fix made here is picked up by both.
 #
 # Include order follows the physical dependency chain:
 #   utils          -> periodic geometry, contact-interaction root finding

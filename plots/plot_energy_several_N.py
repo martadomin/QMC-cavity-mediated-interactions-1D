@@ -3,15 +3,15 @@ Energy per particle against V0 at several N: DMC (dots joined by lines), the ana
 Right: zoom on the threshold region. For N = 2 the Hamiltonian separates in x1 + x2 and x1 - x2 into two Mathieu problems, so E/N = pi^2 a_0(V0 / (8 pi^2)).
 
 Bogoliubov (dashed, one per N >= BOG_NMIN = 10, colour of that N): E/N = E_GP(N)/N + Delta E/N, around the uniform state below the finite-N threshold
-2 pi^2 N/(N - 1) and around one GP branch above it, with the BdG matrix of python/bogoliubov_depletion.py (V0 -> V0 (N - 1)/N):
+2 pi^2 N/(N - 1) and around one GP branch above it, with the BdG matrix of analysis/bogoliubov_depletion.py (V0 -> V0 (N - 1)/N):
 Delta E = (1/2)[sum_k omega_k - tr Q(L + X)Q], the zero-point energy of the q = 0 modes (q != 0 modes have v = 0). Correct to O(1/N): fails in the
 threshold window (cusp where the soft mode goes soft) and at small N (N = 2: -0.046 against the exact -0.079 at V0 = -10).
 
-DMC: filled dots are the final trials (cat or single branch, 1200 walkers, tau = 8; N = 40 from numpy_arrays_GP/energy_final_N40.csv, written by python/plots/plot_energy_final.py). Open dots are the
+DMC: filled dots are the final trials (cat or single branch, 1200 walkers, tau = 8; N = 40 from results/gp/energy_final_N40.csv, written by plots/plot_energy_final.py). Open dots are the
 original trial (numpy_arrays_DMC; longest, then largest, run), used only where no final-trial run exists yet. Error bars are statistical only.
 
-Usage (from the repository root):  python python/plots/plot_energy_several_N.py [preview.png]
-Output: final_imag/energy_vs_V0_several_N.pdf, numpy_arrays_GP/energy_vs_V0_several_N.csv, numpy_arrays_GP/energy_vs_V0_theory.csv (GP, N = 2, Bogoliubov curves)
+Usage (from the repository root):  python plots/plot_energy_several_N.py [preview.png]
+Output: figures/energy_vs_V0_several_N.pdf, results/gp/energy_vs_V0_several_N.csv, results/gp/energy_vs_V0_theory.csv (GP, N = 2, Bogoliubov curves)
 """
 
 import glob
@@ -99,17 +99,17 @@ for Np in sorted(set(FINAL_N) | set(ORIGINAL_N)):
     rows += [(Np, V, e, err, 1) for V, (e, err) in fin.items()]
     if Np in ORIGINAL_N:
         rows += [(Np, V, *r, 0) for V in COUPLINGS if V not in fin and (r := original_run(V, Np)) is not None]
-F = np.loadtxt(os.path.join("numpy_arrays_GP", "energy_final_N40.csv"), delimiter=",", skiprows=1)
+F = np.loadtxt(os.path.join("results", "gp", "energy_final_N40.csv"), delimiter=",", skiprows=1)
 rows += [(40, V, e / 40, err / 40, 1) for V, _, _, e, err, _, _, _ in F]
 D = np.array(sorted(rows, key=lambda r: (r[0], -r[1])))
-np.savetxt(os.path.join("numpy_arrays_GP", "energy_vs_V0_several_N.csv"), D, delimiter=",", comments="", fmt="%.10g", header="N,V0,E_over_N,err,trial_0original_1final")
+np.savetxt(os.path.join("results", "gp", "energy_vs_V0_several_N.csv"), D, delimiter=",", comments="", fmt="%.10g", header="N,V0,E_over_N,err,trial_0original_1final")
 
 Vd = np.unique(np.concatenate([np.linspace(-85, -VC_INF * 1.05, 120), np.linspace(-VC_INF * 1.05, -VC_INF, 120), np.linspace(-VC_INF, 0, 40)]))
 Eg = np.array([gp_energy(v, np.inf) for v in Vd])
 E2 = np.pi ** 2 * mathieu_a(0, np.abs(Vd) / (8 * np.pi ** 2))     # a_0 is even in q
 EB = {int(Np): np.array([bogoliubov_energy(v, int(Np)) for v in Vd]) for Np in np.unique(D[:, 0]) if Np >= BOG_NMIN}
-np.savetxt(os.path.join("numpy_arrays_GP", "energy_vs_V0_theory.csv"), np.column_stack([Vd, Eg, E2, *EB.values()]), delimiter=",", comments="", fmt="%.10g",
-           header="V0,GP_inf,exact_N2," + ",".join(f"bogoliubov_N{Np}" for Np in EB))     # read by python/plots/plot_energy_poster.py
+np.savetxt(os.path.join("results", "gp", "energy_vs_V0_theory.csv"), np.column_stack([Vd, Eg, E2, *EB.values()]), delimiter=",", comments="", fmt="%.10g",
+           header="V0,GP_inf,exact_N2," + ",".join(f"bogoliubov_N{Np}" for Np in EB))     # read by plots/plot_energy_poster.py
 
 fig, (ax, az) = plt.subplots(1, 2, figsize=(28, 11.5))
 for a in (ax, az):
@@ -144,8 +144,8 @@ az.set_xlim(-31, -8)
 az.set_ylim(-1.0, 0.05)
 fig.tight_layout()
 
-os.makedirs("final_imag", exist_ok=True)
-fig.savefig(os.path.join("final_imag", "energy_vs_V0_several_N.pdf"), bbox_inches="tight")
+os.makedirs("figures", exist_ok=True)
+fig.savefig(os.path.join("figures", "energy_vs_V0_several_N.pdf"), bbox_inches="tight")
 if len(sys.argv) > 1:
     fig.savefig(sys.argv[1], bbox_inches="tight", dpi=60)      # optional PNG preview
-print("Saved final_imag/energy_vs_V0_several_N.pdf, numpy_arrays_GP/energy_vs_V0_several_N.csv")
+print("Saved figures/energy_vs_V0_several_N.pdf, results/gp/energy_vs_V0_several_N.csv")

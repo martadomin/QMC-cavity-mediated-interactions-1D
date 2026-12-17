@@ -1,17 +1,17 @@
 """
 lambda_0 / N and lambda_1 / N against V0 at several N: DMC (2 DMC - VMC; dots joined by lines, colours as in energy_vs_V0_several_N.pdf)
-and the GP cat at N -> infinity, lambda_pm / N = (1 +- S) / 2 with S the overlap of the two branches (numpy_arrays_GP/gp_dense.csv).
+and the GP cat at N -> infinity, lambda_pm / N = (1 +- S) / 2 with S the overlap of the two branches (results/gp/gp_dense.csv).
 lambda_0: top eigenvalue in the even sector (phi_+); lambda_1: top eigenvalue in the odd sector (phi_-; the cos(2 pi x) mode below threshold).
 
-DMC points: final trials (python/obdm_eigs_vs_N.py) and, only where no final-trial run exists (deeper than the final runs of that N), the
+DMC points: final trials (analysis/obdm_eigs_vs_N.py) and, only where no final-trial run exists (deeper than the final runs of that N), the
 original trial (numpy_arrays_DMC; longest, then largest, run, same estimator via obdm_eigs_vs_N.measure), drawn alike. Where both exist
 (-25 ... -50) they differ by up to 0.05 in lambda/N; deep in the phase the original-trial lambda_0 + lambda_1 exceeds N (by 6 % at V0 = -200).
 Error bars: noise of one mode occupation, mostly smaller than the dots.
 
-lambda_vs_V0_poster.pdf: both in one panel, poster type sizes, N = 2 as the exact Mathieu line (numpy_arrays_GP/exact_N2.csv), legends inside, same page size as the depletion posters.
+lambda_vs_V0_poster.pdf: both in one panel, poster type sizes, N = 2 as the exact Mathieu line (results/gp/exact_N2.csv), legends inside, same page size as the depletion posters.
 
-Usage (from the repository root, after python/obdm_eigs_vs_N.py and python/exact_N2.py):  python python/plots/plot_lambda_vs_V0.py [preview.png]
-Output: final_imag/lambda_vs_V0_several_N.pdf, final_imag/lambda_vs_V0_poster.pdf
+Usage (from the repository root, after analysis/obdm_eigs_vs_N.py and theory/exact_N2.py):  python plots/plot_lambda_vs_V0.py [preview.png]
+Output: figures/lambda_vs_V0_several_N.pdf, figures/lambda_vs_V0_poster.pdf
 """
 
 import glob
@@ -44,11 +44,11 @@ ALL_SIZES = (2, 3, 5, 7, 10, 15, 20, 25, 30, 35, 40, 50)     # same colours as p
 COLORS = {Np: plt.cm.jet(i / (len(ALL_SIZES) - 1)) for i, Np in enumerate(ALL_SIZES)}
 XMIN = -205
 
-A = np.loadtxt(os.path.join("numpy_arrays_OBDM", "obdm_eigs_vs_N.csv"), delimiter=",", skiprows=1)
+A = np.loadtxt(os.path.join("results", "obdm", "obdm_eigs_vs_N.csv"), delimiter=",", skiprows=1)
 A = A[A[:, 3] == 2]                                                    # extrapolated estimator; columns N, V0, ., ., lambda0, lambda1, noise
-G = np.loadtxt(os.path.join("numpy_arrays_GP", "gp_dense.csv"), delimiter=",", skiprows=1)
+G = np.loadtxt(os.path.join("results", "gp", "gp_dense.csv"), delimiter=",", skiprows=1)
 G = G[G[:, 0] >= XMIN]
-X2 = np.loadtxt(os.path.join("numpy_arrays_GP", "exact_N2.csv"), delimiter=",", skiprows=1)   # python/exact_N2.py: V0, ..., lambda0 (15), lambda1 (16)
+X2 = np.loadtxt(os.path.join("results", "gp", "exact_N2.csv"), delimiter=",", skiprows=1)   # theory/exact_N2.py: V0, ..., lambda0 (15), lambda1 (16)
 X2 = X2[(X2[:, 0] >= XMIN)]
 X2 = X2[np.argsort(X2[:, 0])]
 
@@ -115,11 +115,11 @@ labels = [r"GP cat, $N\to\infty$", r"$|V_0|_c=2\pi^2$", "DMC"] + [fr"$N={Np}$" f
 axes[1].legend(handles, labels, loc="lower left", ncol=2, columnspacing=0.9, handletextpad=0.4, handlelength=1.4)
 fig.tight_layout()
 
-os.makedirs("final_imag", exist_ok=True)
-fig.savefig(os.path.join("final_imag", "lambda_vs_V0_several_N.pdf"), bbox_inches="tight")
+os.makedirs("figures", exist_ok=True)
+fig.savefig(os.path.join("figures", "lambda_vs_V0_several_N.pdf"), bbox_inches="tight")
 if len(sys.argv) > 1:
     fig.savefig(sys.argv[1], bbox_inches="tight", dpi=60)      # optional PNG preview
-print("Saved final_imag/lambda_vs_V0_several_N.pdf")
+print("Saved figures/lambda_vs_V0_several_N.pdf")
 
 # single panel: lambda_0/N (upper family) and lambda_1/N (lower family) together, poster type sizes, N = 2 exact. Same page size as the
 # depletion posters (12 x 11 figure, fixed crop POSTER_BBOX, 11.01 x 9.82 in), legends inside: line types upper left, sizes over an empty
@@ -152,8 +152,8 @@ with plt.rc_context({"font.size": 38, "axes.labelsize": 42, "xtick.labelsize": 3
     ax.add_artist(leg_n)
     ax.legend([Line2D([], [], color="k", lw=4.5), Line2D([], [], color="0.4", ls="--", lw=2.5), Line2D([], [], marker="o", color="0.55", mec="k", ls="", ms=13)],
               [r"GP, $N\to\infty$", r"$|V_0|_c=2\pi^2$", "DMC"], loc="upper left", **LEG)
-    fig.savefig(os.path.join("final_imag", "lambda_vs_V0_poster.pdf"), bbox_inches=POSTER_BBOX)
+    fig.savefig(os.path.join("figures", "lambda_vs_V0_poster.pdf"), bbox_inches=POSTER_BBOX)
     if len(sys.argv) > 1:
         fig.savefig(sys.argv[1].replace(".png", "_poster.png"), bbox_inches=POSTER_BBOX, dpi=40)
     plt.close(fig)
-print("Saved final_imag/lambda_vs_V0_poster.pdf")
+print("Saved figures/lambda_vs_V0_poster.pdf")

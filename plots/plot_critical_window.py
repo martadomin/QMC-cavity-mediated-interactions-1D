@@ -12,8 +12,8 @@ two branches and is not used at |V0| = 25.
 Lower panel: DMC / two-mode - 1, with the time-step check at V0 = -21. Side panel: two-mode N - lambda_0 at V0 = -|V0|_c(N) against N, with the analytic
 asymptote 0.228 N^(1/3) of the quartic oscillator.
 
-Usage (from the repository root, after critical_window_two_mode.py and critical_window_dmc.py):  python python/plots/plot_critical_window.py
-Output: final_imag/critical_window_N40.pdf, numpy_arrays_OBDM/critical_window_final_N40.csv
+Usage (from the repository root, after critical_window_two_mode.py and critical_window_dmc.py):  python plots/plot_critical_window.py
+Output: figures/critical_window_N40.pdf, results/obdm/critical_window_final_N40.csv
 """
 
 import glob
@@ -85,12 +85,12 @@ tc, tb, th = (np.array([tm(V) for V in A[:, 0]]) for A in (cmain, B, chalf))
 
 rows = [(V, 0, dt, m, em, x, ex, t) for (V, dt, m, em, x, ex), t in zip(cmain, tc)] + [(V, 1, dt, m, em, x, ex, t) for (V, dt, m, em, x, ex), t in zip(B, tb)] \
     + [(V, 0, dt, m, em, x, ex, t) for (V, dt, m, em, x, ex), t in zip(chalf, th)]
-np.savetxt(os.path.join("numpy_arrays_OBDM", "critical_window_final_N40.csv"), np.array(rows), delimiter=",", comments="", fmt="%.8g",
+np.savetxt(os.path.join("results", "obdm", "critical_window_final_N40.csv"), np.array(rows), delimiter=",", comments="", fmt="%.8g",
            header="V0,trial_0cat_1branch,dtau,mixed,mixed_err,extrap,extrap_err,two_mode")
 
-TM = np.loadtxt(os.path.join("numpy_arrays_GP", "critical_window_two_mode_N40.csv"), delimiter=",", skiprows=1)
-TH = np.loadtxt(os.path.join("numpy_arrays_GP", "critical_window_threshold_vs_N.csv"), delimiter=",", skiprows=1)
-OLD = np.loadtxt(os.path.join("numpy_arrays_OBDM", "critical_window_calibration_N40.csv"), delimiter=",", skiprows=1)
+TM = np.loadtxt(os.path.join("results", "gp", "critical_window_two_mode_N40.csv"), delimiter=",", skiprows=1)
+TH = np.loadtxt(os.path.join("results", "gp", "critical_window_threshold_vs_N.csv"), delimiter=",", skiprows=1)
+OLD = np.loadtxt(os.path.join("results", "obdm", "critical_window_calibration_N40.csv"), delimiter=",", skiprows=1)
 xg = np.geomspace(XLIM[0], XLIM[1], 300)
 tg = np.array([tm(-a * VC) for a in xg])
 xc, xb = -cmain[:, 0] / VC, -B[:, 0] / VC
@@ -153,8 +153,8 @@ axn.set_ylabel(r"$N-\lambda_0$ at $|V_0|_c(N)$")
 axn.grid(True, which="major", ls="--", alpha=0.4)
 axn.legend(loc="upper left")
 
-os.makedirs("final_imag", exist_ok=True)
-fig.savefig(os.path.join("final_imag", "critical_window_N40.pdf"), bbox_inches="tight")
+os.makedirs("figures", exist_ok=True)
+fig.savefig(os.path.join("figures", "critical_window_N40.pdf"), bbox_inches="tight")
 if len(sys.argv) > 1:
     fig.savefig(sys.argv[1], bbox_inches="tight", dpi=60)      # optional PNG preview
-print("Saved final_imag/critical_window_N40.pdf, numpy_arrays_OBDM/critical_window_final_N40.csv")
+print("Saved figures/critical_window_N40.pdf, results/obdm/critical_window_final_N40.csv")

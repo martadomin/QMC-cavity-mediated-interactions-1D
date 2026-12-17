@@ -1,5 +1,5 @@
 """
-Quantum depletion against V0 at several N, DMC (2 DMC - VMC, final trials, python/obdm_eigs_vs_N.py), colours as in energy_vs_V0_several_N.pdf.
+Quantum depletion against V0 at several N, DMC (2 DMC - VMC, final trials, analysis/obdm_eigs_vs_N.py), colours as in energy_vs_V0_several_N.pdf.
 
 Three panels:
   (a) N - lambda_0 (log scale). Above threshold it counts the second condensate: for the cat, N - lambda_0 ~ N (1 - s) / 2 with s the overlap of
@@ -12,17 +12,17 @@ Three panels:
 Dashed line: the thermodynamic-limit threshold 2 pi^2.
 
 Bogoliubov (black, N -> infinity, the same line in all three panels): the total depletion N' = sum_k ||v_k||^2, around the uniform state below
-threshold and around one GP branch above it, as in python/bogoliubov_depletion.py but with (N - 1)/N -> 1 (the quantity of Nagy et al. 2008, Fig. 8).
+threshold and around one GP branch above it, as in analysis/bogoliubov_depletion.py but with (N - 1)/N -> 1 (the quantity of Nagy et al. 2008, Fig. 8).
 It diverges at 2 pi^2 from both sides through the soft mode. Below threshold that mode is cos(2 pi x) = phi_-, so N' is lambda_1 and is removed in
 (b); above threshold the soft mode lies in span{phi_+, phi_-} (it moves atoms between the two branches), so in the cat it is condensate and is also
 removed by N - lambda_0 - lambda_1. Only N'_out ~ 2e-3, the part outside the two modes, is left for (b). Nagy's near-threshold form
 hbar omega_R / (4 lambda_1) is only the divergent part of N' and overshoots it by 1.5-30x on our V0 grid, so it is not drawn.
-Single-branch diamonds (SHOW_BRANCH, off for now) in (a) and (c): the single-branch runs as they are (numpy_arrays_OBDM/branch_depletion.csv, from python/obdm_eigs_vs_N.py), N - lambda_0 of
+Single-branch diamonds (SHOW_BRANCH, off for now) in (a) and (c): the single-branch runs as they are (results/obdm/branch_depletion.csv, from analysis/obdm_eigs_vs_N.py), N - lambda_0 of
 one branch, the depletion of the symmetry-broken state: the quantity Bogoliubov around one branch computes (non-positive values left out in (a)). All single-branch runs are shown.
 Error bars: noise of one mode occupation (sqrt(2) x for N - lambda_0 - lambda_1).
 
-Usage (from the repository root, after python/obdm_eigs_vs_N.py):  python python/plots/plot_quantum_depletion.py [preview.png]
-Output: final_imag/quantum_depletion_several_N.pdf, final_imag/quantum_depletion_poster.pdf (panel (a) alone, poster style)
+Usage (from the repository root, after analysis/obdm_eigs_vs_N.py):  python plots/plot_quantum_depletion.py [preview.png]
+Output: figures/quantum_depletion_several_N.pdf, figures/quantum_depletion_poster.pdf (panel (a) alone, poster style)
 """
 
 import os
@@ -88,9 +88,9 @@ def bogoliubov_inf(V0):
     return np.trace(rho), np.trace(rho) - np.trace(P @ rho), omega
 
 
-A = np.loadtxt(os.path.join("numpy_arrays_OBDM", "obdm_eigs_vs_N.csv"), delimiter=",", skiprows=1)
+A = np.loadtxt(os.path.join("results", "obdm", "obdm_eigs_vs_N.csv"), delimiter=",", skiprows=1)
 A = A[(A[:, 3] == 2) & (A[:, 1] >= -50)]                               # extrapolated estimator, common V0 range
-BR = np.loadtxt(os.path.join("numpy_arrays_OBDM", "branch_depletion.csv"), delimiter=",", skiprows=1)
+BR = np.loadtxt(os.path.join("results", "obdm", "branch_depletion.csv"), delimiter=",", skiprows=1)
 BR = BR[(BR[:, 3] == 2) & (BR[:, 1] >= -50)]                           # single-branch runs, N - lambda_0 of one branch, extrapolated
 BR = np.array([r for r in BR if r[2] == BR[(BR[:, 0] == r[0]) & (BR[:, 1] == r[1]), 2].max()])   # longest run (tau = 32 where it exists)
 BR = np.delete(BR, [2, 3], axis=1)                                     # columns: N, V0, lambda0_branch, noise, N - lambda0_branch
@@ -145,13 +145,13 @@ pc.text(0.03, 0.97, r"$N-\lambda_0$ for $|V_0|<2\pi^2N/(N-1)$," "\n" r"$N-\lambd
         bbox=dict(boxstyle="round", fc="white", ec="0.7"))
 fig.tight_layout()
 
-os.makedirs("final_imag", exist_ok=True)
-fig.savefig(os.path.join("final_imag", "quantum_depletion_several_N.pdf"), bbox_inches="tight")
+os.makedirs("figures", exist_ok=True)
+fig.savefig(os.path.join("figures", "quantum_depletion_several_N.pdf"), bbox_inches="tight")
 if len(sys.argv) > 1:
     fig.savefig(sys.argv[1], bbox_inches="tight", dpi=50)      # optional PNG preview
-print("Saved final_imag/quantum_depletion_several_N.pdf")
+print("Saved figures/quantum_depletion_several_N.pdf")
 
-# poster: panel (a) only, styled as python/plots/plot_energy_poster.py (larger type), legends inside: the sizes in the upper right corner and the
+# poster: panel (a) only, styled as plots/plot_energy_poster.py (larger type), legends inside: the sizes in the upper right corner and the
 # line types in a box just left of it, both over an empty strip V0 in (0, XMAX] added on the right (no tick labels there)
 XMAX = 0.0
 POSTER_W = 12                                                       # poster figure width (inches; height 11)
@@ -160,7 +160,7 @@ STYLE_H = [Line2D([], [], color="k", lw=4.5), Line2D([], [], color="0.4", ls="--
 STYLE_L = ["Bogoliubov", r"$|V_0|_c=2\pi^2$", "DMC"]
 SIZE_H = [Line2D([], [], color=COLORS[Np], lw=5) for Np in shown]
 SIZE_L = [fr"${Np}$" for Np in shown]                               # legend title N, entries just the numbers
-X2 = np.loadtxt(os.path.join("numpy_arrays_GP", "exact_N2.csv"), delimiter=",", skiprows=1)   # python/exact_N2.py: V0 (col 0), lambda_0 (col 15)
+X2 = np.loadtxt(os.path.join("results", "gp", "exact_N2.csv"), delimiter=",", skiprows=1)   # theory/exact_N2.py: V0 (col 0), lambda_0 (col 15)
 X2 = X2[np.argsort(X2[:, 0])]
 LEG = dict(fontsize=27, framealpha=0.95, handlelength=1.4, handletextpad=0.4, labelspacing=0.25, columnspacing=0.9, borderaxespad=0.4)
 
@@ -186,11 +186,11 @@ with plt.rc_context({"font.size": 38, "axes.labelsize": 42, "xtick.labelsize": 3
     ax.grid(True, ls="--", alpha=0.6)
     ax.add_artist(ax.legend(SIZE_H, SIZE_L, loc="upper right", ncol=1, title=r"$N$", title_fontsize=29, **LEG))
     ax.legend(STYLE_H, STYLE_L, loc="upper left", **LEG)              # line types in the upper left corner
-    fig.savefig(os.path.join("final_imag", "quantum_depletion_poster.pdf"), bbox_inches=POSTER_BBOX)
+    fig.savefig(os.path.join("figures", "quantum_depletion_poster.pdf"), bbox_inches=POSTER_BBOX)
     if len(sys.argv) > 1:
         fig.savefig(sys.argv[1].replace(".png", "_poster.png"), bbox_inches=POSTER_BBOX, dpi=40)
     plt.close(fig)
-print("Saved final_imag/quantum_depletion_poster.pdf")
+print("Saved figures/quantum_depletion_poster.pdf")
 
 
 def gp_fraction(V0):
@@ -228,8 +228,8 @@ with plt.rc_context({"font.size": 38, "axes.labelsize": 42, "xtick.labelsize": 3
     fig.canvas.draw()
     x0 = ax.transAxes.inverted().transform(leg_n.get_window_extent())[0, 0]
     ax.legend([STYLE_H[0]] + STYLE_H[1:], [r"GP, $N\to\infty$"] + STYLE_L[1:], loc="upper right", bbox_to_anchor=(x0 - 0.005, 1.0), **LEG)
-    fig.savefig(os.path.join("final_imag", "quantum_depletion_fraction_poster.pdf"), bbox_inches=POSTER_BBOX)
+    fig.savefig(os.path.join("figures", "quantum_depletion_fraction_poster.pdf"), bbox_inches=POSTER_BBOX)
     if len(sys.argv) > 1:
         fig.savefig(sys.argv[1].replace(".png", "_fraction_poster.png"), bbox_inches=POSTER_BBOX, dpi=40)
     plt.close(fig)
-print("Saved final_imag/quantum_depletion_fraction_poster.pdf")
+print("Saved figures/quantum_depletion_fraction_poster.pdf")

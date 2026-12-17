@@ -5,8 +5,8 @@ them diverge at d = 0, so a factor of 2 shows up as two parallel lines.
     ours:     N' = (A / omega - 1) / 2,  A = omega_R (1 - s / 2),  omega = lambda_1 = omega_R sqrt(1 - s),  s = (eta / eta_c)^2
     Eq. (25): N' = omega_R / (8 lambda_1) = (1/8) [omega_R delta_C / (8 N (eta_c - eta)^2)]^(1/4),  delta_C = 295 omega_R
 
-Usage (from the repository root):  python python/plots/plot_nagy_eq25.py
-Output: final_imag/nagy_eq25_threshold.pdf
+Usage (from the repository root):  python plots/plot_nagy_eq25.py
+Output: figures/nagy_eq25_threshold.pdf
 """
 
 import os
@@ -33,7 +33,7 @@ ours = 0.5 * ((1 - s / 2) / lam - 1)
 eq25_lam = 1 / (8 * lam)
 eq25_eta = (DC / (8 * (YC * d) ** 2)) ** 0.25 / 8
 
-F8 = np.loadtxt(os.path.join("numpy_arrays_GP", "nagy2008_fig8_NU0m10.csv"), delimiter=",", skiprows=3)
+F8 = np.loadtxt(os.path.join("results", "gp", "nagy2008_fig8_NU0m10.csv"), delimiter=",", skiprows=3)
 F8 = F8[F8[:, 0] < 12.1]                      # the vertices from 12.13 on lie in the numerically rounded peak of Fig. 8
 
 for dd in (1e-1, 1e-2, 1e-3, 1e-4, 1e-5):
@@ -72,6 +72,6 @@ print("Fig. 8 vertices: 1 - y/y_c, N' lambda_1 / omega_R (ours -> 1/4, Eq. 25 = 
 for yy, nn, ll in zip(yf, F8[:, 1], lf):
     print(f"  {1 - yy / YC:.2e}  {nn * ll:.4f}")
 fig.tight_layout()
-os.makedirs("final_imag", exist_ok=True)
-fig.savefig(os.path.join("final_imag", "nagy_eq25_threshold.pdf"), bbox_inches="tight")
-print("Saved final_imag/nagy_eq25_threshold.pdf")
+os.makedirs("figures", exist_ok=True)
+fig.savefig(os.path.join("figures", "nagy_eq25_threshold.pdf"), bbox_inches="tight")
+print("Saved figures/nagy_eq25_threshold.pdf")

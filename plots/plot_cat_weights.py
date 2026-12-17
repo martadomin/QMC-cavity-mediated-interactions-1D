@@ -1,6 +1,6 @@
 """
 Two-mode ground state in the Fock basis |n_A, N - n_A> of the Lowdin modes chi_A, chi_B: weights |c_{n_A}|^2
-vs n_A/N on a linear scale (data from julia/gp/two_mode.jl, numpy_arrays_GP/two_mode_weights_N40.csv), N = 40,
+vs n_A/N on a linear scale (data from theory/gp_julia/two_mode.jl, results/gp/two_mode_weights_N40.csv), N = 40,
 compared with the GP cat.
 
 GP cat in the same basis: phi_A = a chi_A + b chi_B, phi_B = b chi_A + a chi_B with
@@ -10,9 +10,9 @@ GP cat in the same basis: phi_A = a chi_A + b chi_B, phi_B = b chi_A + a chi_B w
 bimodal with peaks at a^2 = (1 + sqrt(1 - s^2))/2 and b^2 = 1 - a^2 that move to the edges as s -> 0.
 n_A counts atoms in the orthogonal mode chi_A; the label "phi_A^N + phi_B^N" names the state (GP cat), not the basis.
 
-Usage (from the repository root, after julia julia/gp/two_mode.jl):
-    python python/plots/plot_cat_weights.py                    # V0 = -25 -60 -150
-Output: final_imag/cat_weights_N40.pdf
+Usage (from the repository root, after julia theory/gp_julia/two_mode.jl):
+    python plots/plot_cat_weights.py                    # V0 = -25 -60 -150
+Output: figures/cat_weights_N40.pdf
 """
 
 import argparse
@@ -48,8 +48,8 @@ def main():
     p.add_argument("--V0kac", type=float, nargs="+", default=[-25.0, -60.0, -150.0])
     args = p.parse_args()
 
-    wts = read_csv("numpy_arrays_GP/two_mode_weights_N40.csv")
-    tab = read_csv("numpy_arrays_GP/two_mode.csv")
+    wts = read_csv("results/gp/two_mode_weights_N40.csv")
+    tab = read_csv("results/gp/two_mode.csv")
     k = np.arange(N + 1)
     Vs = [V for V in args.V0kac if f"w_V0{V:.0f}" in wts]
     for V in [V for V in args.V0kac if V not in Vs]:
@@ -78,8 +78,8 @@ def main():
     h, lab = axes[0, 0].get_legend_handles_labels()
     fig.tight_layout(rect=(0, 0, 1, 0.86))
     fig.legend(h, lab, loc="upper center", ncol=2, frameon=False)
-    os.makedirs("final_imag", exist_ok=True)
-    out = os.path.join("final_imag", f"cat_weights_N{N}.pdf")
+    os.makedirs("figures", exist_ok=True)
+    out = os.path.join("figures", f"cat_weights_N{N}.pdf")
     fig.savefig(out, bbox_inches="tight")
     print("Saved", out)
 

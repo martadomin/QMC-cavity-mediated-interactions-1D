@@ -1,23 +1,23 @@
 """
 Two-mode model on the two cat-branch orbitals, against LMG (uniform + cos 2 pi x) and exact diagonalisation.
 
-Orbitals (cell basis phi_0 = 1, phi_n = sqrt2 cos 2 pi n x, as python/exact_diag_cell.Cell):
+Orbitals (cell basis phi_0 = 1, phi_n = sqrt2 cos 2 pi n x, as common/exact_cell.Cell):
   phi_+ = sum_{n even} c+_n phi_n   (even under x -> x + 1/2),   phi_- = sum_{n odd} c-_n phi_n   (odd),
   phi_A = (phi_+ + phi_-)/sqrt2,  phi_B = (phi_+ - phi_-)/sqrt2   (the two branches, density peaked at x = 0 and x = 1/2).
 Exact projection of H on span{phi_A, phi_B} (<A|cos|B> = 0, (P cos P)^2 = Theta^2 on the two modes), basis |n_A, N - n_A>:
   H(n_A, n_A)   = N T + V0/(2N) Theta^2 [(2 n_A - N)^2 - N],     H(n_A + 1, n_A) = t sqrt((n_A + 1)(N - n_A)),
   T = (T_++ + T_--)/2,  t = (T_++ - T_--)/2,  Theta = <phi_+|cos 2 pi x|phi_->,  T_nn = 2 pi^2 n^2.
 Ground state in the Z2-even sector (symmetric under n_A <-> N - n_A); lambda_0 = <n_+> = N/2 + <a_A^+ a_B>, lambda_1 = N - lambda_0.
-Same Hamiltonian as julia/gp/two_mode.jl and python/critical_window_two_mode.py, there only on the GP orbitals.
-  c+ = (1), c- = (0, 1)   ->  LMG (python/lmg_two_mode.py), checked.
+Same Hamiltonian as theory/gp_julia/two_mode.jl and theory/critical_window_two_mode.py, there only on the GP orbitals.
+  c+ = (1), c- = (0, 1)   ->  LMG (common/two_mode.py), checked.
 Models:
   LMG    uniform + cos 2 pi x;
   GP     phi_+ / phi_- = even / odd harmonics of the GP (Hartree) orbital at (V0, N); uniform GP below the Hartree threshold = LMG;
   opt    c+ and c- minimise the two-mode energy (best two-mode state, variational: E_exact <= E_opt <= E_GP, E_LMG);
-  exact  Cell(N, M), M = MODES[N] (N = 50: M = 5, 5e-5 from converged at V0 = -100, numpy_arrays_GP/exact_cell_convergence_deep.csv).
+  exact  Cell(N, M), M = MODES[N] (N = 50: M = 5, 5e-5 from converged at V0 = -100, results/gp/exact_cell_convergence_deep.csv).
 
-Usage (from the repository root):  python python/branch_two_mode.py
-Output: numpy_arrays_GP/branch_two_mode.csv
+Usage (from the repository root):  python theory/branch_two_mode.py
+Output: results/gp/branch_two_mode.csv
   columns: N, V0, model (0 LMG, 1 GP, 2 opt, 3 exact), E_over_N, lambda0, lambda1, Theta, T, t
 """
 
@@ -37,7 +37,7 @@ from common.two_mode import K, NN, EV, OD, CM, scalars, solve, gp_cell  # noqa: 
 SIZES = (2, 5, 10, 20, 30, 50)
 V0S = tuple(np.unique(np.concatenate([np.arange(-2.0, -14.0, -2.0), np.arange(-14.0, -30.25, -0.5), np.arange(-32.0, -50.0, -2.0),
                                       np.arange(-50.0, -100.5, -5.0)])))     # dense near threshold, for the insets
-OUT = os.path.join("numpy_arrays_GP", "branch_two_mode.csv")
+OUT = os.path.join("results", "gp", "branch_two_mode.csv")
 
 
 def optimise(N, V0, cp0, cm0):

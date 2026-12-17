@@ -2,7 +2,7 @@
 Test of a two-mode (LMG-type) cat trial function for lambda_2, with a small self-contained VMC / DMC (no change to the Julia code).
 
 g = 0: every atom only feels x mod 1, so the whole calculation is done in one cell, x in [0, 1) (exact for the lambda-periodic ground
-state, as in python/exact_diag_cell.py).  H = sum_i -1/2 d^2/dx_i^2 + V0/(2N) (C^2 - sum_i c_i^2),  c = cos 2 pi x,  C = sum_i c_i.
+state, as in theory/exact_diag_cell.py).  H = sum_i -1/2 d^2/dx_i^2 + V0/(2N) (C^2 - sum_i c_i^2),  c = cos 2 pi x,  C = sum_i c_i.
 
 Trial:  Psi_T = Psi_2M(x_1..x_N) * exp(sum_k p_k O_k)
   Psi_2M = sum_n A_n E_n,  E_n = coefficient of t^n in prod_j (e(x_j) + t o(x_j)),  A_n = a_n / sqrt(binom(N, n))
@@ -22,9 +22,9 @@ Estimators: rho_mn in the cell cosine basis (m, n < M) from Psi_T(x_i -> x') / P
 extrapolated = 2 mixed - VMC. n2 = phi2.rho.phi2 with phi2 the exact lambda_2 natural orbital. Errors by blocking (20 blocks).
 DMC: drift-diffusion with Metropolis accept/reject, weights exp(-dt (E_L + E_L')/2 - E_T)), comb resampling every step (fixed W).
 
-Usage (from the repository root):  python python/two_mode_trial_dmc.py [--N 5] [--V0kac -30 -50 -100] [--steps 16000] [--jastrow big]
+Usage (from the repository root):  python trials/two_mode_trial_dmc.py [--N 5] [--V0kac -30 -50 -100] [--steps 16000] [--jastrow big]
                                    [--with-2m]   (also the bare two-mode trial)
-Output: numpy_arrays_OBDM/two_mode_trial_test_<jastrow>.csv
+Output: results/obdm/two_mode_trial_test_<jastrow>.csv
 """
 
 import argparse
@@ -302,8 +302,8 @@ if __name__ == "__main__":
             print(f"  {name:5s} DMC  E = {ed:.4f} +- {sed:.4f}   n2 = {nd_:+.5f} +- {snd:.5f}   l0,l1 = {ld[0]:.4f},{ld[1]:.4f}  acc {accd:.4f} nodes {nd}")
             print(f"  {name:5s} extrapolated n2 = {ne_:+.5f} +- {sne:.5f}   (exact {tr.l2_exact:.5f})   {time.time() - t0:.0f} s", flush=True)
             rows.append((N, V, tr.K if name != "2M" else 0, tr.E_exact, ev, sev, ed, sed, tr.l2_exact, nv_, snv, nd_, snd, ne_, sne))
-    os.makedirs("numpy_arrays_OBDM", exist_ok=True)
-    out = os.path.join("numpy_arrays_OBDM", f"two_mode_trial_test_{a.jastrow}.csv")
+    os.makedirs("results/obdm", exist_ok=True)
+    out = os.path.join("results", "obdm", f"two_mode_trial_test_{a.jastrow}.csv")
     np.savetxt(out, np.array(rows), delimiter=",", comments="", fmt="%.8g",
                header="N,V0,n_jastrow_params,E_exact,E_VMC,dE_VMC,E_DMC,dE_DMC,lambda2_exact,n2_VMC,dn2_VMC,n2_mixed,dn2_mixed,"
                       "n2_extrap,dn2_extrap")

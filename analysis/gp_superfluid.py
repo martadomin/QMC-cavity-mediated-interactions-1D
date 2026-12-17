@@ -6,17 +6,17 @@ Superfluid fraction of the GP state from the Leggett formula, compared with VMC 
 Two GP densities:
   * single branch   n(x) = |phi(x)|^2,  phi(x) = sum_n c_n exp(i 2 pi n x)   (period lambda)
   * Z2-symmetric    n(x) = [|phi(x)|^2 + |phi(x + 1/2)|^2] / 2                 (period lambda/2)
-The QMC values (python/leggett_analysis.py) use the density symmetrized under x -> x + lambda/2,
+The QMC values (analysis/leggett_analysis.py) use the density symmetrized under x -> x + lambda/2,
 i.e. the two-branch (cat) density, so the Z2-symmetric GP curve is the like-for-like comparison.
 For a single-orbital state in 1D the Leggett expression is the exact phase-twist superfluid
 fraction of that state (not only a bound).
 
-GP orbital: same equations as julia/gp/gp_scf.jl (solver from python/dmc_gp_delta.py),
-checked against numpy_arrays_GP/gp_cn_N40.csv.
+GP orbital: same equations as theory/gp_julia/gp_scf.jl (solver from analysis/dmc_gp_delta.py),
+checked against results/gp/gp_cn_N40.csv.
 
 Usage (from the repository root):
-    python python/gp_superfluid.py
-Output: numpy_arrays_GP/gp_superfluid.csv, final_imag/gp_superfluid.pdf
+    python analysis/gp_superfluid.py
+Output: results/gp/gp_superfluid.csv, figures/gp_superfluid.pdf
 """
 
 import os
@@ -77,15 +77,15 @@ def load_qmc(fname):
 
 def main():
     # check the orbitals against gp_scf.jl output (n = -30..30)
-    cn = np.loadtxt("numpy_arrays_GP/gp_cn_N40.csv", delimiter=",", skiprows=1)
+    cn = np.loadtxt("results/gp/gp_cn_N40.csv", delimiter=",", skiprows=1)
     dmax = max(np.max(np.abs(gp_orbital(r[0], 40)[NMAX - 30:NMAX + 31] - r[1:])) for r in cn)
     print(f"check: GP orbitals vs gp_cn_N40.csv, max |dc| = {dmax:.1e}")
     print(f"check: uniform state rho_s/rho = {rho_s(0.0, 40)[0]:.12f}")
 
     V = np.arange(0.0, -200.5, -1.0)
     res = {N: np.array([rho_s(v, N) for v in V]) for N in (40, np.inf)}
-    os.makedirs("numpy_arrays_GP", exist_ok=True)
-    np.savetxt("numpy_arrays_GP/gp_superfluid.csv",
+    os.makedirs("results/gp", exist_ok=True)
+    np.savetxt("results/gp/gp_superfluid.csv",
                np.column_stack([V, res[40][:, 0], res[40][:, 1], res[np.inf][:, 0], res[np.inf][:, 1]]),
                delimiter=",", comments="", fmt="%.10g",
                header="V0,rho_s_single_N40,rho_s_Z2sym_N40,rho_s_single_Ninf,rho_s_Z2sym_Ninf")
@@ -119,9 +119,9 @@ def main():
     axes[0].set_ylabel(r"$\rho_s/\rho$")
     axes[0].legend(loc="upper left")
     fig.tight_layout()
-    os.makedirs("final_imag", exist_ok=True)
-    fig.savefig(os.path.join("final_imag", "gp_superfluid.pdf"), bbox_inches="tight")
-    print("\nSaved numpy_arrays_GP/gp_superfluid.csv and final_imag/gp_superfluid.pdf")
+    os.makedirs("figures", exist_ok=True)
+    fig.savefig(os.path.join("figures", "gp_superfluid.pdf"), bbox_inches="tight")
+    print("\nSaved results/gp/gp_superfluid.csv and figures/gp_superfluid.pdf")
 
 
 if __name__ == "__main__":

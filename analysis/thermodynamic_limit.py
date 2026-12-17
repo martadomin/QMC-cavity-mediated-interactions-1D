@@ -14,10 +14,10 @@ Errors on e(N):
   DMC: the blocking error saved by run_dmc.jl (energy file = [E, err]).
 
 Usage (from the repository root):
-    python python/thermodynamic_limit.py                     # VMC
-    python python/thermodynamic_limit.py --method DMC        # DMC (latest run per point)
-    python python/thermodynamic_limit.py --method DMC --dtau 0.002    # DMC at one Δτ
-    python python/thermodynamic_limit.py --order 2 --nmin 20
+    python analysis/thermodynamic_limit.py                     # VMC
+    python analysis/thermodynamic_limit.py --method DMC        # DMC (latest run per point)
+    python analysis/thermodynamic_limit.py --method DMC --dtau 0.002    # DMC at one Δτ
+    python analysis/thermodynamic_limit.py --order 2 --nmin 20
 """
 
 import argparse

@@ -1,5 +1,5 @@
 """
-Poster figures for the exact two-body problem (N = 2, Mathieu solution, python/exact_N2.py). Same page size and style as the other narrow poster
+Poster figures for the exact two-body problem (N = 2, Mathieu solution, theory/exact_N2.py). Same page size and style as the other narrow poster
 figures (12 x 11 figure, fixed crop 11.01 x 9.82 in, poster background outside the axes), so two of them side by side come out equally tall.
 
   psi2_N2_poster.pdf               |Psi(x1, x2)|^2 on one lambda x lambda cell at V0 = -10, -40, -100, -200 (2 x 2), one shared colour scale,
@@ -9,8 +9,8 @@ figures (12 x 11 figure, fixed crop 11.01 x 9.82 in, poster background outside t
                                    expansion -2|q| + 2 sqrt|q| - 1/4 - 1/(32 sqrt|q|) [DLMF 28.8.1]. Exact line drawn underneath
                                    the two approximations.
 
-Usage (from the repository root, after python/exact_N2.py):  python python/plots/plot_N2_poster.py [preview_prefix]
-Output: final_imag/psi2_N2_poster.pdf, final_imag/energy_N2_expansions_poster.pdf
+Usage (from the repository root, after theory/exact_N2.py):  python plots/plot_N2_poster.py [preview_prefix]
+Output: figures/psi2_N2_poster.pdf, figures/energy_N2_expansions_poster.pdf
 """
 
 import os
@@ -45,11 +45,11 @@ plt.rcParams.update({
     "legend.facecolor": "white",
 })
 prefix = sys.argv[1] if len(sys.argv) > 1 else None
-os.makedirs("final_imag", exist_ok=True)
+os.makedirs("figures", exist_ok=True)
 
 
 def save(fig, name):
-    fig.savefig(os.path.join("final_imag", name + ".pdf"), bbox_inches=POSTER_BBOX)
+    fig.savefig(os.path.join("figures", name + ".pdf"), bbox_inches=POSTER_BBOX)
     if prefix:
         fig.savefig(f"{prefix}_{name}.png", bbox_inches=POSTER_BBOX, dpi=40)
     plt.close(fig)
@@ -61,7 +61,7 @@ def inch_axes(fig, x0, y0, w, h):
 
 
 # ---- |Psi|^2 maps --------------------------------------------------------------------------------------------------------
-W = np.load(os.path.join("numpy_arrays_GP", "exact_N2_wavefunctions.npz"))
+W = np.load(os.path.join("results", "gp", "exact_N2_wavefunctions.npz"))
 x = W["x"]
 dx = x[1] - x[0]
 ext = (x[0], x[-1] + dx, x[0], x[-1] + dx)
@@ -117,4 +117,4 @@ h = [Line2D([], [], color=COLOR_N2, lw=5), Line2D([], [], color="#d1495b", ls="-
 lab = [r"exact, $\pi^2 a_0(q)$", r"small $q$, up to $q^8$", r"large $|q|$, up to $|q|^{-1/2}$"]
 ax.legend(h, lab, loc="lower right", fontsize=28, framealpha=0.95, handlelength=1.6, handletextpad=0.5, labelspacing=0.3)
 save(fig, "energy_N2_expansions_poster")
-print("Saved final_imag/psi2_N2_poster.pdf, final_imag/energy_N2_expansions_poster.pdf")
+print("Saved figures/psi2_N2_poster.pdf, figures/energy_N2_expansions_poster.pdf")

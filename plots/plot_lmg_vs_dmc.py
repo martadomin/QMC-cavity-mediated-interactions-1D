@@ -4,12 +4,12 @@ Two-mode (LMG) energy per particle against DMC, several N.
 Two-mode truncation psi(x) = phi_0 c_0 + phi_1 c_1, phi_0 = 1/sqrt(N), phi_1 = sqrt(2/N) cos(2 pi x), omega_R = 2 pi^2:
   H_2 = omega_R n_1 + V0/(2N) [C^2 - N/2],   C = sqrt2 J_x,  n_1 = J_z + N/2
 diagonalised exactly in the (N+1)-dimensional basis |n_1> (all terms kept, same zero of energy as DMC). Lines: LMG ground state;
-dots: DMC (final trial where present, else the original trial), from numpy_arrays_GP/energy_vs_V0_several_N.csv.
+dots: DMC (final trial where present, else the original trial), from results/gp/energy_vs_V0_several_N.csv.
 
 Range V0 >= VMIN = -50. Inset: zoom on the threshold region ZOOM_V.
 
-Usage (from the repository root, after python/plots/plot_energy_several_N.py):  python python/plots/plot_lmg_vs_dmc.py [preview.png]
-Output: final_imag/lmg_vs_dmc.pdf
+Usage (from the repository root, after plots/plot_energy_several_N.py):  python plots/plot_lmg_vs_dmc.py [preview.png]
+Output: figures/lmg_vs_dmc.pdf
 """
 
 import os
@@ -46,7 +46,7 @@ def lmg_ground(N, V0):
     return np.linalg.eigvalsh(H)[0]
 
 
-R = np.loadtxt(os.path.join("numpy_arrays_GP", "energy_vs_V0_several_N.csv"), delimiter=",", skiprows=1)
+R = np.loadtxt(os.path.join("results", "gp", "energy_vs_V0_several_N.csv"), delimiter=",", skiprows=1)
 # columns: N, V0, E/N, err, trial (0 original, 1 final)
 
 fig, ax = plt.subplots(figsize=(16, 11.5))
@@ -91,8 +91,8 @@ lab += ["two-mode (LMG), exact", "DMC", r"$V_0=-2\pi^2$"]
 fig.tight_layout(rect=(0, 0, 1, 0.87))
 fig.legend(h, lab, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.0), frameon=False, columnspacing=1.5)
 
-os.makedirs("final_imag", exist_ok=True)
-fig.savefig(os.path.join("final_imag", "lmg_vs_dmc.pdf"), bbox_inches="tight")
+os.makedirs("figures", exist_ok=True)
+fig.savefig(os.path.join("figures", "lmg_vs_dmc.pdf"), bbox_inches="tight")
 if len(sys.argv) > 1:
     fig.savefig(sys.argv[1], bbox_inches="tight", dpi=50)
-print("Saved final_imag/lmg_vs_dmc.pdf")
+print("Saved figures/lmg_vs_dmc.pdf")

@@ -8,12 +8,12 @@
 # cos couples n ↔ n±1 (even ↔ odd), so ⟨A|cos|B⟩ = 0 and the Fock state |n_A, n_B⟩ has
 #   E(n_A)/N = T + V0/(2N²) Θ'² [(n_A − n_B)² − N],   T = 2π² Σ n² (c^A_n)²,  Θ' = Σ c^A_n c^A_{n+1}
 #
-# GP orbitals: N = 40 from numpy_arrays_GP/gp_cn_N40.csv; other N from solve_gp of
-# julia/gp/gp_scf.jl (only its definitions are loaded — the script itself is not run).
+# GP orbitals: N = 40 from results/gp/gp_cn_N40.csv; other N from solve_gp of
+# theory/gp_julia/gp_scf.jl (only its definitions are loaded — the script itself is not run).
 #
-# Usage (repo root):  julia julia/gp/split_energy.jl
-# Output: numpy_arrays_GP/split_energy.csv (table), numpy_arrays_GP/split_energy_curves_N40.csv
-#         (E(n_A)/N behind the figure), final_imag/split_energy_N40.pdf (via python/plots/plot_split.py)
+# Usage (repo root):  julia theory/gp_julia/split_energy.jl
+# Output: results/gp/split_energy.csv (table), results/gp/split_energy_curves_N40.csv
+#         (E(n_A)/N behind the figure), figures/split_energy_N40.pdf (via plots/plot_split.py)
 
 using LinearAlgebra, Roots, Printf, DelimitedFiles, NPZ
 
@@ -33,7 +33,7 @@ const RUNS = vcat([(V, 40) for V in (-25.0, -30.0, -40.0, -60.0, -80.0, -100.0, 
                   [(-150.0, N) for N in (15, 20, 25, 30)])
 
 # ---- GP orbital c_n, n = -30..30
-const CN40 = readdlm("numpy_arrays_GP/gp_cn_N40.csv", ','; skipstart = 1)
+const CN40 = readdlm("results/gp/gp_cn_N40.csv", ','; skipstart = 1)
 function gp_orbital(V0, N)
     if N == 40
         i = findfirst(isapprox(V0), CN40[:, 1])
@@ -101,7 +101,7 @@ for (V0, N) in RUNS
 end
 println(allok ? "All checks passed" : "SOME CHECKS FAILED")
 
-open("numpy_arrays_GP/split_energy.csv", "w") do io
+open("results/gp/split_energy.csv", "w") do io
     println(io, "V0,N,T,Theta_prime,s,E_allA_per_N,E_5050_per_N,gap_per_N,gap_total,E_GP_per_N," *
                 "E_DMC_per_N,E_DMC_err,DMC_walkers,DMC_tau")
     for r in rows
@@ -109,7 +109,7 @@ open("numpy_arrays_GP/split_energy.csv", "w") do io
     end
 end
 let Vs = sort(collect(keys(curves)), rev = true)
-    open("numpy_arrays_GP/split_energy_curves_N40.csv", "w") do io
+    open("results/gp/split_energy_curves_N40.csv", "w") do io
         println(io, "nA_over_N," * join([@sprintf("E_V0%.0f", V) for V in Vs], ","))
         for nA in 0:40
             println(io, @sprintf("%.6f", nA / 40), ",", join([@sprintf("%.12g", curves[V][nA+1]) for V in Vs], ","))
@@ -123,4 +123,4 @@ for r in rows
     @printf("%6.1f %3d %9.4f %7.4f %8.5f %10.4f %10.4f %9.4f %10.2f %10.4f  %s\n",
             r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10], dmc)
 end
-println("\nSaved numpy_arrays_GP/split_energy.csv and split_energy_curves_N40.csv")
+println("\nSaved results/gp/split_energy.csv and split_energy_curves_N40.csv")

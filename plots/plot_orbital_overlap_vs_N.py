@@ -1,17 +1,17 @@
 """
-QMC natural orbitals vs GP orbitals as a function of N (style of final_imag/gp_delta_vs_N_all.pdf).
+QMC natural orbitals vs GP orbitals as a function of N (style of figures/gp_delta_vs_N_all.pdf).
 
-For each (N, V0) the condensate block of rho^(1) is analysed exactly as in python/obdm_momentum.py
+For each (N, V0) the condensate block of rho^(1) is analysed exactly as in analysis/obdm_momentum.py
 (symmetrised, translation-averaged, |n| <= 8, even / odd natural orbitals phi_+, phi_-), and compared with
-the GP orbital at the same N (same equations as julia/gp/gp_scf.jl, with the (N-1)/N factor; solved here
+the GP orbital at the same N (same equations as theory/gp_julia/gp_scf.jl, with the (N-1)/N factor; solved here
 because gp_cn_*.csv exists only for N = 40): its normalised even / odd parts c^+, c^-.
 Plotted: the infidelity 1 - |<phi_pm^QMC | c^pm>|^2 vs N (log scale), one curve per V0, for the DMC mixed
 and the extrapolated (2 DMC - VMC) estimators. Filled: tau = 32 runs, open: older tau = 8 runs (the run is
-the most recent OBDM file at each point, as in obdm_analysis.load_raw).
+the most recent OBDM file at each point, as in common/obdm.load_raw).
 Only couplings above the GP threshold at all N shown (the GP odd part phi_- does not exist below it).
 
-Usage (from the repository root):  python python/plots/plot_orbital_overlap_vs_N.py
-Output: final_imag/orbital_overlap_vs_N.pdf, numpy_arrays_OBDM/orbital_overlap_vs_N.csv
+Usage (from the repository root):  python plots/plot_orbital_overlap_vs_N.py
+Output: figures/orbital_overlap_vs_N.pdf, results/obdm/orbital_overlap_vs_N.csv
 """
 
 import glob
@@ -89,7 +89,7 @@ for V in V0S:
         print(f"  {V:5.0f}  {N:3d}  {tau:4g}  |  {1 - out['DMC'][0]:.2e}   {1 - out['DMC'][1]:.2e}  |"
               f"  {1 - out['lin'][0]:.2e}   {1 - out['lin'][1]:.2e}")
 R = np.array(rows)
-np.savetxt(os.path.join("numpy_arrays_OBDM", "orbital_overlap_vs_N.csv"), R, delimiter=",", comments="", fmt="%.10g",
+np.savetxt(os.path.join("results", "obdm", "orbital_overlap_vs_N.csv"), R, delimiter=",", comments="", fmt="%.10g",
            header="V0,N,DMC_tau,overlap_plus_DMC,overlap_minus_DMC,overlap_plus_lin,overlap_minus_lin")
 
 fig, axes = plt.subplots(2, 2, figsize=(26, 19), sharex=True, sharey=True)
@@ -122,6 +122,6 @@ h += [plt.Line2D([], [], marker="o", ls="", color="0.4", ms=11),
 lab += [r"$\tau=32$", r"$\tau=8$ (older runs)"]
 fig.tight_layout(rect=(0, 0, 0.86, 1))
 fig.legend(h, lab, loc="center right", fontsize=24)
-os.makedirs("final_imag", exist_ok=True)
-fig.savefig(os.path.join("final_imag", "orbital_overlap_vs_N.pdf"), bbox_inches="tight")
-print("Saved final_imag/orbital_overlap_vs_N.pdf and numpy_arrays_OBDM/orbital_overlap_vs_N.csv")
+os.makedirs("figures", exist_ok=True)
+fig.savefig(os.path.join("figures", "orbital_overlap_vs_N.pdf"), bbox_inches="tight")
+print("Saved figures/orbital_overlap_vs_N.pdf and results/obdm/orbital_overlap_vs_N.csv")

@@ -1,6 +1,6 @@
 """
-Plots of the GP (SCF) results of julia/gp/gp_scf.jl, with the QMC data overlaid where it exists.
-Same style as plots.ipynb (LaTeX serif fonts, PDF in final_imag/).
+Plots of the GP (SCF) results of theory/gp_julia/gp_scf.jl, with the QMC data overlaid where it exists.
+Same style as plots.ipynb (LaTeX serif fonts, PDF in figures/).
 
   gp_energy.pdf              E/N vs V0: GP (N = 40, N -> inf), VMC and DMC (N -> inf)
   gp_nk_N<N>_V0<V0>.pdf      n(n kL) = N c_n^2 (GP) vs QMC block diagonal
@@ -8,9 +8,9 @@ Same style as plots.ipynb (LaTeX serif fonts, PDF in final_imag/).
   gp_lambda_N<N>.pdf         lambda_pm/N (GP cat) vs QMC lambda_0/N, lambda_1/N
   gp_overlap_N<N>.pdf        |sum_n c_n^pm d_n^pm|^2 per parity sector (QMC natural orbitals)
 
-Usage (from the repository root, after julia julia/gp/gp_scf.jl [and python/obdm_momentum.py]):
-    python python/plots/plot_gp.py
-    python python/plots/plot_gp.py --N 40 --V0kac -40 -100 -200
+Usage (from the repository root, after julia theory/gp_julia/gp_scf.jl [and analysis/obdm_momentum.py]):
+    python plots/plot_gp.py
+    python plots/plot_gp.py --N 40 --V0kac -40 -100 -200
 """
 
 import argparse
@@ -40,17 +40,17 @@ p.add_argument("--V0kac", type=float, nargs="+", default=[-40.0, -100.0, -200.0]
 p.add_argument("--nshow", type=int, default=6)
 args = p.parse_args()
 N = args.N
-GP = "numpy_arrays_GP"
+GP = "results/gp"
 EST = {"VMC": ("o", "C1"), "DMC": ("s", "C2"), "lin": ("^", "C3")}
 EST_LABEL = {"VMC": "VMC", "DMC": "DMC mixed", "lin": r"$2\,$DMC$-$VMC"}
-os.makedirs("final_imag", exist_ok=True)
+os.makedirs("figures", exist_ok=True)
 
 
 def save(fig, name):
     fig.tight_layout()
-    fig.savefig(os.path.join("final_imag", name), dpi=600, bbox_inches="tight")
+    fig.savefig(os.path.join("figures", name), dpi=600, bbox_inches="tight")
     plt.close(fig)
-    print("Saved", os.path.join("final_imag", name))
+    print("Saved", os.path.join("figures", name))
 
 
 def gp_orbitals(tag):
@@ -59,7 +59,7 @@ def gp_orbitals(tag):
 
 
 def qmc_npz(V):
-    f = os.path.join("numpy_arrays_OBDM", f"momentum_N{N}_V0kac{V:.0f}.npz")
+    f = os.path.join("results", "obdm", f"momentum_N{N}_V0kac{V:.0f}.npz")
     return np.load(f) if os.path.isfile(f) else None
 
 
@@ -126,7 +126,7 @@ for V in args.V0kac:
 
 # ---------------------------------------------------------------- 4-5. lambda and overlaps
 gp = np.loadtxt(os.path.join(GP, f"gp_scf_N{N}.csv"), delimiter=",", skiprows=1)
-summ = os.path.join("numpy_arrays_OBDM", f"summary_N{N}.csv")
+summ = os.path.join("results", "obdm", f"summary_N{N}.csv")
 S = np.loadtxt(summ, delimiter=",", skiprows=1, ndmin=2) if os.path.isfile(summ) else None
 names = ["VMC", "DMC", "lin"]
 

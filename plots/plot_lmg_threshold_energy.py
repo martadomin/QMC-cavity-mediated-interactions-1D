@@ -1,13 +1,13 @@
 """
 Total-energy difference E_LMG - E_DMC = N (E_LMG/N - E_DMC/N) in the threshold region -25 <= V0 <= -15, several N.
 
-LMG: exact two-mode ground state, all terms kept (python/lmg_two_mode.py). DMC: numpy_arrays_GP/energy_vs_V0_several_N.csv (final trial where
+LMG: exact two-mode ground state, all terms kept (common/two_mode.py). DMC: results/gp/energy_vs_V0_several_N.csv (final trial where
 present), error bar N x statistical error of E/N (no time-step or population bias included). In E/N this difference is O(1/N) and squashed to 0;
 in the total energy it shows whether the two-mode model holds the O(1) (zero-point) correction around threshold or leaves a residual.
 
-Usage (from the repository root):  python python/plots/plot_lmg_threshold_energy.py [preview.png]
+Usage (from the repository root):  python plots/plot_lmg_threshold_energy.py [preview.png]
 Log y axis (every difference is positive).
-Output: final_imag/lmg_threshold_energy.pdf
+Output: figures/lmg_threshold_energy.pdf
 """
 
 import os
@@ -35,7 +35,7 @@ SIZES = (2, 5, 10, 20, 30, 50)
 COLORS = {N: plt.cm.viridis(i / (len(SIZES) - 1)) for i, N in enumerate(SIZES)}
 WIN = (-25.0, -15.0)
 
-R = np.loadtxt(os.path.join("numpy_arrays_GP", "energy_vs_V0_several_N.csv"), delimiter=",", skiprows=1)
+R = np.loadtxt(os.path.join("results", "gp", "energy_vs_V0_several_N.csv"), delimiter=",", skiprows=1)
 # columns: N, V0, E/N, err, trial (0 original, 1 final)
 
 fig, ax = plt.subplots(figsize=(16, 11))
@@ -62,8 +62,8 @@ lab = [fr"$N={N}$" for N in SIZES] + [r"$V_0=-2\pi^2$"]
 ax.legend(h, lab, loc="upper right", frameon=True, ncol=2)
 fig.tight_layout()
 
-os.makedirs("final_imag", exist_ok=True)
-fig.savefig(os.path.join("final_imag", "lmg_threshold_energy.pdf"), bbox_inches="tight")
+os.makedirs("figures", exist_ok=True)
+fig.savefig(os.path.join("figures", "lmg_threshold_energy.pdf"), bbox_inches="tight")
 if len(sys.argv) > 1:
     fig.savefig(sys.argv[1], bbox_inches="tight", dpi=50)
-print("Saved final_imag/lmg_threshold_energy.pdf")
+print("Saved figures/lmg_threshold_energy.pdf")

@@ -1,12 +1,12 @@
 """
-Convergence of the single-cell exact diagonalisation (python/exact_diag_cell.Cell) in the number of modes M, deep in the ordered phase.
+Convergence of the single-cell exact diagonalisation (common/exact_cell.Cell) in the number of modes M, deep in the ordered phase.
 
 For each (N, M): ground-state E/N, the natural occupations lambda_0, lambda_1, lambda_2, and the population of the highest mode
 <n_{M-1}> (a direct measure of the truncation), at V0 in VGRID (swept from weak to strong coupling, each point starting Lanczos
 from the previous one). The truncation is variational: E/N decreases monotonically with M towards the exact value.
 
-Usage (from the repository root):  python python/exact_cell_convergence_deep.py
-Output: numpy_arrays_GP/exact_cell_convergence_deep.csv
+Usage (from the repository root):  python checks/exact_cell_convergence_deep.py
+Output: results/gp/exact_cell_convergence_deep.csv
 """
 
 import os
@@ -20,7 +20,7 @@ from common.exact_cell import Cell  # noqa: E402
 
 VGRID = (-30.0, -50.0, -70.0, -100.0)
 RUNS = [(20, M) for M in range(3, 9)] + [(50, M) for M in range(3, 7)]
-OUT = os.path.join("numpy_arrays_GP", "exact_cell_convergence_deep.csv")
+OUT = os.path.join("results", "gp", "exact_cell_convergence_deep.csv")
 HEADER = "N,M,dim,V0,E_over_N,lambda0,lambda1,lambda2,n_highest_mode"
 
 rows = []
