@@ -42,7 +42,7 @@ plt.rcParams.update({
 
 X = (np.arange(8000) + 0.5) / 8000                  # one unit cell
 NS = np.arange(-NMAX, NMAX + 1)
-LEGGETT = os.path.join("numpy_arrays_DMC", "leggett_analysis", "constant_density_1.0")
+LEGGETT = os.path.join("data", "numpy_arrays_DMC", "leggett_analysis", "constant_density_1.0")
 
 
 def gp_orbital(V0, N):

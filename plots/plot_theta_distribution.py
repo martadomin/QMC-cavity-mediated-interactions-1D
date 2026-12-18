@@ -13,8 +13,8 @@ This neglects the interference between neighbouring n_A (matrix elements of nonl
 sum cos between Fock states), which does not move the peaks.
 QMC:
   * VMC: Theta at each measurement of the standalone VMC runs (common/qmc_core/sampler.jl, |Psi_T|^2,
-    numpy_arrays_VMC/.../theta, 10^5 samples; not available at V0 = -25 for N = 40);
-  * DMC: Theta of the final walker configurations (numpy_arrays_DMC/.../walkers, one snapshot of
+    data/numpy_arrays_VMC/.../theta, 10^5 samples; not available at V0 = -25 for N = 40);
+  * DMC: Theta of the final walker configurations (data/numpy_arrays_DMC/.../walkers, one snapshot of
     ~1200-2400 walkers of the longest / largest run), sampled from the MIXED distribution Psi_T Psi_0.
 
 Usage (from the repository root, after julia theory/gp_julia/gp_scf.jl):
@@ -41,8 +41,8 @@ plt.rcParams.update({
 })
 
 N = 40
-BV = os.path.join("numpy_arrays_VMC", "constant_density_1.0", "theta")
-BW = os.path.join("numpy_arrays_DMC", "constant_density_1.0", "walkers")
+BV = os.path.join("data", "numpy_arrays_VMC", "constant_density_1.0", "theta")
+BW = os.path.join("data", "numpy_arrays_DMC", "constant_density_1.0", "walkers")
 
 
 def dmc_walkers(V):

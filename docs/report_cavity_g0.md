@@ -36,7 +36,7 @@ V0 is the Kac-scaled amplitude.
 1. Long-range term: `V0_bare = V0_kac/N` (`qmc/run_dmc.jl`), summed over i < j with
    no extra ½ (`common/qmc_core/energy.jl`). ✓
 2. Units: kinetic term −½∇², cavity wave number 2π, so energies are in ε and lengths in λ. ✓
-3. ρ(x,x') is stored in `numpy_arrays_{VMC,DMC}/constant_density_1.0/obdm/V0=<V0_kac/N>/`.
+3. ρ(x,x') is stored in `data/numpy_arrays_{VMC,DMC}/constant_density_1.0/obdm/V0=<V0_kac/N>/`.
    Grid: 25 bins per λ (1000 × 1000 at N = 40), symmetric. Normalised so that
    Σ ρ(x,x) dx = N up to Monte Carlo noise of ≲ 3 %; the momentum analysis rescales the
    trace to N.
@@ -447,14 +447,14 @@ error. A better Ψ_T would instead
 
 | figure | content | script | data |
 |---|---|---|---|
-| `gp_delta_vs_invN_V0-25_-30_-40_-60.pdf` | Δ vs 1/N near threshold. A fit line is drawn only where a + b/N fits (χ²/dof < 3) and its intercept is physical (a ≤ 2σ above 0): only −60. The other couplings, including −40 (a = +3σ), are joined by dotted lines | `analysis/dmc_gp_delta.py --V0kac -25 -30 -40 -60 --N 15 20 25 30 40` | `numpy_arrays_DMC/constant_density_1.0/energies/`, tables in `numpy_arrays_DMC/gp_delta/constant_density_1.0/delta_V0kac<V>.{csv,md}` |
+| `gp_delta_vs_invN_V0-25_-30_-40_-60.pdf` | Δ vs 1/N near threshold. A fit line is drawn only where a + b/N fits (χ²/dof < 3) and its intercept is physical (a ≤ 2σ above 0): only −60. The other couplings, including −40 (a = +3σ), are joined by dotted lines | `analysis/dmc_gp_delta.py --V0kac -25 -30 -40 -60 --N 15 20 25 30 40` | `data/numpy_arrays_DMC/constant_density_1.0/energies/`, tables in `data/numpy_arrays_DMC/gp_delta/constant_density_1.0/delta_V0kac<V>.{csv,md}` |
 | `gp_delta_vs_invN_V0-150.pdf` | Δ vs 1/N at −150 (1200 walkers) | `analysis/dmc_gp_delta.py --V0kac -150` | same |
 | `blocking_V0{-25,-30,-40,-60,-150}_N40.pdf` | blocking plateau, N = 40 | `analysis/dmc_gp_delta.py` | same |
-| `equilibration_V0-150.pdf`, `equilibration_V0-150_N15-30.pdf`, `equilibration_V0-30.pdf` | energy traces, running averages, discards | `checks/dmc_equilibration.py [--V0kac V] [--N …]` | `numpy_arrays_DMC/.../energies/` |
+| `equilibration_V0-150.pdf`, `equilibration_V0-150_N15-30.pdf`, `equilibration_V0-30.pdf` | energy traces, running averages, discards | `checks/dmc_equilibration.py [--V0kac V] [--N …]` | `data/numpy_arrays_DMC/.../energies/` |
 | `split_energy_N40.pdf` | E(n_A)/N of split Fock states at −40, −80, −150 with E_GP(N) for each. E_DMC is drawn only at −150, where it sits on E_GP; at −40 and −80 only GP is shown | `theory/gp_julia/split_energy.jl` + `plots/plot_split.py` | `results/gp/split_energy*.csv` |
 | `two_mode_energy_N40.pdf` | E/N vs V0 (GP, two-mode, DMC) and (E − E_GP)/N | `theory/gp_julia/two_mode.jl` + `plots/plot_two_mode.py` | `results/gp/two_mode.csv`, `two_mode_dense_N40.csv` |
 | `two_mode_weights_N40.pdf` | \|ψ(n_A)\|² at −25, −40, −60, −150 | same | `results/gp/two_mode_weights_N40.csv` |
-| `gp_superfluid.pdf` | ρ_s/ρ: GP single branch, GP Z₂-symmetric, QMC | `analysis/gp_superfluid.py` | `results/gp/gp_superfluid.csv`, `numpy_arrays_DMC/leggett_analysis/constant_density_1.0/leggett*.csv` |
+| `gp_superfluid.pdf` | ρ_s/ρ: GP single branch, GP Z₂-symmetric, QMC | `analysis/gp_superfluid.py` | `results/gp/gp_superfluid.csv`, `data/numpy_arrays_DMC/leggett_analysis/constant_density_1.0/leggett*.csv` |
 | `gp_energy.pdf` | E/N vs V0: GP (N = 40, ∞), VMC, DMC | `plots/plot_gp.py` | `results/gp/gp_dense.csv`, `thermodynamic_limit` csv |
 | `gp_nk_N40_V0{-40,-100}.pdf` | n(n k_L): QMC vs N c_n² | `plots/plot_gp.py` | `results/obdm/momentum_*.npz`, `results/gp/gp_cn_N40.csv` |
 | `gp_rho_cat_N40_V0{-40,-100}.pdf` | GP cat \|ρ_{nn'}\|/N | `plots/plot_gp.py` | `results/gp/gp_cn_N40.csv` |

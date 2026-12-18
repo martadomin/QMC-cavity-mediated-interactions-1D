@@ -13,7 +13,7 @@ burn-in used by run_dmc.jl; err = largest blocked error over levels with >= MIN_
 Usage (from the repository root):
     python analysis/dmc_gp_delta.py --V0kac -150                        # 1200 walkers, 32000 steps
     python analysis/dmc_gp_delta.py --V0kac -25 -30 -40 -60 --N 15 20 25 30 40
-Output: numpy_arrays_DMC/gp_delta/constant_density_1.0/delta_V0kac<V>.csv/.md,
+Output: data/numpy_arrays_DMC/gp_delta/constant_density_1.0/delta_V0kac<V>.csv/.md,
         figures/gp_delta_vs_invN_V0<V...>.pdf, figures/blocking_V0<V>_N<N>.pdf
 """
 
@@ -42,8 +42,8 @@ plt.rcParams.update({
 
 BURN_IN = 0.2
 MIN_BLOCKS = 25
-BASE = os.path.join("numpy_arrays_DMC", "constant_density_1.0")
-OUT = os.path.join("numpy_arrays_DMC", "gp_delta", "constant_density_1.0")
+BASE = os.path.join("data", "numpy_arrays_DMC", "constant_density_1.0")
+OUT = os.path.join("data", "numpy_arrays_DMC", "gp_delta", "constant_density_1.0")
 
 
 # ------------------------------------------------------------------ GP

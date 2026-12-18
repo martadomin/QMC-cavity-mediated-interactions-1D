@@ -26,7 +26,7 @@ From each matrix:
 n₀ and n₁ are extrapolated to N → ∞ with a linear fit in 1/N.
 
 Usage (from the repository root):
-    python analysis/obdm_analysis.py              # all estimators, plots in imag_DMC/obdm_analysis/
+    python analysis/obdm_analysis.py              # all estimators, plots in data/imag_DMC/obdm_analysis/
 """
 
 import argparse
@@ -104,9 +104,9 @@ def main():
     args = p.parse_args()
 
     folder = f"constant_density_{args.density:.1f}"
-    base = os.path.join("numpy_arrays_DMC", folder)
-    out_dir = os.path.join("numpy_arrays_DMC", "obdm_analysis", folder)
-    img_dir = os.path.join("imag_DMC", "obdm_analysis", folder)
+    base = os.path.join("data", "numpy_arrays_DMC", folder)
+    out_dir = os.path.join("data", "numpy_arrays_DMC", "obdm_analysis", folder)
+    img_dir = os.path.join("data", "imag_DMC", "obdm_analysis", folder)
     os.makedirs(out_dir, exist_ok=True)
     os.makedirs(img_dir, exist_ok=True)
 

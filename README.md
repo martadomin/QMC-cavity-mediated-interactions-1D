@@ -53,11 +53,11 @@ Every script is run **from the repository root**, e.g. `python analysis/obdm_eig
 ## Workflow
 
 1. **Trial wavefunction.** `python trials/imaginary_time_evolution.py` for the desired `V0` writes the pair
-   function to `numpy_arrays_VMC/wavefunction/V0=.../`; `cat_trial.py` and `branch_trial.py` write the
+   function to `data/numpy_arrays_VMC/wavefunction/V0=.../`; `cat_trial.py` and `branch_trial.py` write the
    alternative trials (`wavefunction_cat/`, `wavefunction_branch/`) in the same format.
 2. **VMC / DMC.** `julia --project=. qmc/run_vmc.jl` and `julia --project=. qmc/run_dmc.jl` sample the trial and
-   write energies, densities, pair correlations and one-body density matrices to `numpy_arrays_VMC/` and
-   `numpy_arrays_DMC*/`.
+   write energies, densities, pair correlations and one-body density matrices to `data/numpy_arrays_VMC/` and
+   `data/numpy_arrays_DMC*/`.
 3. **Theory.** `theory/` (and `theory/gp_julia/`) compute the GP, two-mode, Bogoliubov and exact-diagonalisation
    references and write them to `results/gp/`.
 4. **Analysis.** `analysis/` reads the raw QMC output and writes the condensed tables to `results/obdm/` and
@@ -68,24 +68,24 @@ Every script is run **from the repository root**, e.g. `python analysis/obdm_eig
 
 Git holds the code, the small tables in `results/` and the figures. The raw QMC output (`numpy_arrays_VMC/`,
 `numpy_arrays_DMC/`, `numpy_arrays_DMC_branch/`, `numpy_arrays_DMC_cat/`, `numpy_arrays_DMC_cat_modes/`), the
-diagnostic figures (`imag_*/`) and the run logs (`logs/`) are gitignored; they live in a synced data folder
-pointed to by the environment variable `CAVITY_DATA` and are linked into the repository root, so the scripts
-find them at their usual relative paths.
+diagnostic figures (`imag_*/`) and the run logs (`logs/`) live in a synced data folder pointed to by the environment
+variable `CAVITY_DATA`. The repository reaches it through one gitignored link, `data/`, so every script reads and
+writes `data/numpy_arrays_DMC/...` and so on.
 
 Windows (PowerShell, from the repository root):
 
 ```powershell
-foreach ($f in "numpy_arrays_VMC","numpy_arrays_DMC","numpy_arrays_DMC_branch","numpy_arrays_DMC_cat","numpy_arrays_DMC_cat_modes","imag_DMC","imag_MF","imag_OBDM","imag_VMC","logs") { New-Item -ItemType Junction -Path $f -Target "$env:CAVITY_DATA\$f" | Out-Null }
+New-Item -ItemType Junction -Path data -Target $env:CAVITY_DATA
 ```
 
 Linux / macOS:
 
 ```bash
-for f in numpy_arrays_VMC numpy_arrays_DMC numpy_arrays_DMC_branch numpy_arrays_DMC_cat numpy_arrays_DMC_cat_modes imag_DMC imag_MF imag_OBDM imag_VMC logs; do ln -s "$CAVITY_DATA/$f" "$f"; done
+ln -s "$CAVITY_DATA" data
 ```
 
-Never delete a linked folder with a recursive delete: remove the link itself (`Remove-Item <name>` without
-`-Recurse` on Windows, `rm <name>` on Linux).
+Never delete `data` with a recursive delete: remove the link itself (`Remove-Item data` without `-Recurse` on Windows,
+`rm data` on Linux).
 
 ## Environment setup
 

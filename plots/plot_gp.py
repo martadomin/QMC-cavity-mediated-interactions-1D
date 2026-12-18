@@ -68,7 +68,7 @@ dense = np.loadtxt(os.path.join(GP, "gp_dense.csv"), delimiter=",", skiprows=1)
 fig, ax = plt.subplots(figsize=(13, 10))
 ax.plot(dense[:, 0], dense[:, 6], "k-", lw=2.5, label=r"GP, $N\to\infty$")
 for method, (mk, col) in (("VMC", ("o", "C1")), ("DMC", ("s", "C2"))):
-    f = f"numpy_arrays_{method}/thermodynamic_limit/constant_density_1.0/e_inf_order1_nmin0.csv"
+    f = f"data/numpy_arrays_{method}/thermodynamic_limit/constant_density_1.0/e_inf_order1_nmin0.csv"
     if os.path.isfile(f):
         d = np.loadtxt(f, delimiter=",", skiprows=1)
         ax.errorbar(d[:, 0], d[:, 1], yerr=d[:, 2], fmt=mk, color=col, ms=9, capsize=3,

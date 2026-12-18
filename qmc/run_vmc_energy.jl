@@ -24,7 +24,7 @@ combos = [(N, V0_kac / N) for N in N_list for V0_kac in V0_kac_list]
 sort!(combos, by = c -> -c[1])    # largest N first for better load balancing
 println("Total (N, V0) combinations: $(length(combos)), threads: $(nthreads())")
 
-base_dir = @sprintf "numpy_arrays_VMC/constant_density_%.1f" density_val
+base_dir = @sprintf "data/numpy_arrays_VMC/constant_density_%.1f" density_val
 
 @threads for (num_part, V0) in combos
     L = num_part / density_val
@@ -38,7 +38,7 @@ base_dir = @sprintf "numpy_arrays_VMC/constant_density_%.1f" density_val
 
     # Trial wavefunction: periodic spline, identical to run_vmc.jl. FastSpline2D is the
     # same B-spline evaluated without allocations (one instance per task, so thread-safe).
-    psi_path = @sprintf "numpy_arrays_VMC/wavefunction/V0=%.3f/wavefunction_%.3f_%.1f.npy" V0 V0 1.0
+    psi_path = @sprintf "data/numpy_arrays_VMC/wavefunction/V0=%.3f/wavefunction_%.3f_%.1f.npy" V0 V0 1.0
     isfile(psi_path) || error("Wavefunction file not found: $psi_path")
     local_interp = FastSpline2D(periodic_wave_function(npzread(psi_path)))
 

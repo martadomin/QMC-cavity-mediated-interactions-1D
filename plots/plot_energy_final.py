@@ -1,6 +1,6 @@
 """
-Energy vs V0 at N = 40: GP, GP + Bogoliubov, VMC and DMC, with the trial of each regime: Z2-symmetric cat trial up to |V0| = 27 (numpy_arrays_DMC_cat),
-single-branch trial from |V0| = 30 to 80 (numpy_arrays_DMC_branch). Total energies, 1200 walkers, tau = 8, dtau = 0.001.
+Energy vs V0 at N = 40: GP, GP + Bogoliubov, VMC and DMC, with the trial of each regime: Z2-symmetric cat trial up to |V0| = 27 (data/numpy_arrays_DMC_cat),
+single-branch trial from |V0| = 30 to 80 (data/numpy_arrays_DMC_branch). Total energies, 1200 walkers, tau = 8, dtau = 0.001.
 
 The single-branch run at V0 = -25 is not used: its walkers stay in one well, so it gives the energy of an isolated well (0.24 above the even ground state).
 At |V0| >= 30 the even-odd splitting is negligible (Delta/2 = 6e-4 at V0 = -30).
@@ -9,7 +9,7 @@ E_Bog = (sum_k omega_k - tr A) / 2, A = Q (h - mu + X) Q, with the BdG matrix of
 [omega - e - V0 r / 2] / 2, omega = sqrt(e (e + V0 r)), r = (N - 1) / N). The threshold line and top axis use the finite-N |V0|_c = 2 pi^2 N / (N - 1), where GP turns.
 
 Panels: E/N, full range; E/N, zoomed on the threshold region; E - E_GP against E_Bog; E_DMC - E_GP against N at fixed V0, to see that it stays O(1).
-The N-dependence panel uses the original-trial runs (numpy_arrays_DMC; longest, then largest, run of each point), the only ones at several N; the open points are
+The N-dependence panel uses the original-trial runs (data/numpy_arrays_DMC; longest, then largest, run of each point), the only ones at several N; the open points are
 the new-trial values at N = 40, drawn at N = 41 so they can be seen. Error bars are statistical only.
 
 Usage (from the repository root):  python plots/plot_energy_final.py
@@ -46,8 +46,8 @@ N, L = 40, 40.0
 WALKERS, STEPS, DTAU = 1200, 8000, 0.001
 R_ = (N - 1) / N
 VC = 2 * np.pi ** 2 / R_
-TRIALS = {"cat": ("numpy_arrays_DMC_cat", (-10.0, -15.0, -18.5, -19.0, -19.5, -20.0, -20.5, -21.0, -21.5, -22.0, -23.0, -25.0, -27.0), "s"),
-          "branch": ("numpy_arrays_DMC_branch", (-30.0, -35.0, -40.0, -50.0, -60.0, -80.0), "D")}
+TRIALS = {"cat": ("data/numpy_arrays_DMC_cat", (-10.0, -15.0, -18.5, -19.0, -19.5, -20.0, -20.5, -21.0, -21.5, -22.0, -23.0, -25.0, -27.0), "s"),
+          "branch": ("data/numpy_arrays_DMC_branch", (-30.0, -35.0, -40.0, -50.0, -60.0, -80.0), "D")}
 SCALING_V = (-15.0, -20.0, -25.0, -30.0, -40.0, -60.0)
 SCALING_N = (15, 20, 25, 30, 35, 40, 50)
 n = np.arange(-NMAX, NMAX + 1)
@@ -99,7 +99,7 @@ Eb = np.array([e_bog(v) for v in Vd])
 def scaling_run(V, Np):
     """(E_DMC - E_GP, err, walkers, tau) of the longest, then largest, original-trial run at (V, Np), or None."""
     v = V / Np
-    d = os.path.join("numpy_arrays_DMC", "constant_density_1.0", "energy", f"V0={v:.3f}")
+    d = os.path.join("data", "numpy_arrays_DMC", "constant_density_1.0", "energy", f"V0={v:.3f}")
     best = None
     for f in glob.glob(os.path.join(d, "energy_*_IS.npy")):
         m = re.match(rf"energy_(\d+)_([\d.]+)_{Np}_(\d+)_", os.path.basename(f))

@@ -14,7 +14,7 @@ and beta is set so that r_T = r_Bog = sum_k (g.(u_k + v_k))^2 / g2 from the BdG 
 analysis/bogoliubov_depletion.py).
 
 Usage (from the repository root):  python trials/branch_trial.py --V0kac -23 -25 -30 -40 [--N 40]
-Output: numpy_arrays_VMC/wavefunction_branch/V0=.../wavefunction_<V0>_<N>.npy (Ng x Ng on [-1/2, 1/2), as read by
+Output: data/numpy_arrays_VMC/wavefunction_branch/V0=.../wavefunction_<V0>_<N>.npy (Ng x Ng on [-1/2, 1/2), as read by
 periodic_wave_function), and the parameters printed.
 """
 
@@ -83,7 +83,7 @@ def main():
         logf1 = np.log(phi) / (N - 1)
         logf = logf1[:, None] + logf1[None, :] + beta / N * np.outer(cs - th, cs - th)
         v = Vk / N
-        d = os.path.join("numpy_arrays_VMC", "wavefunction_branch", f"V0={v:.3f}")
+        d = os.path.join("data", "numpy_arrays_VMC", "wavefunction_branch", f"V0={v:.3f}")
         os.makedirs(d, exist_ok=True)
         np.save(os.path.join(d, f"wavefunction_{v:.3f}_{N}.npy"), np.exp(logf))
         s = c @ (c * (-1.0) ** n)                  # phi_B(x) = phi_A(x + 1/2): c_n -> (-1)^n c_n

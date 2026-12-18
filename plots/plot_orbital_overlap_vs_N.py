@@ -38,7 +38,7 @@ plt.rcParams.update({
     "text.usetex": True,
 })
 
-BASE = os.path.join("numpy_arrays_DMC", "constant_density_1.0")
+BASE = os.path.join("data", "numpy_arrays_DMC", "constant_density_1.0")
 V0S = [-25.0, -30.0, -35.0, -40.0, -50.0, -60.0, -80.0, -100.0, -150.0]
 NS = [15, 20, 25, 30, 35, 40, 50]
 EXCLUDE = {(-150.0, 35)}            # 1200-walker run with population-control bias

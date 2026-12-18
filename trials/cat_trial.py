@@ -17,8 +17,8 @@ so, with P(h) ~ exp(-N h^2 / (4 beta)) Z_h^N and <.>_h the average with w_h / Z_
 The five parameters minimise E_T = <T> + <V> at each (V0, N).
 
 Usage (from the repository root):  python trials/cat_trial.py --V0kac -20 -22 -25 [--N 40] [--save]
-Output: table of E_T, N - lambda_0 and parameters; numpy_arrays_VMC/cat_trial_N<N>.csv;
-with --save, numpy_arrays_VMC/wavefunction_cat/V0=.../wavefunction_<V0>_<N>.npy (Ng x Ng on [-1/2, 1/2)).
+Output: table of E_T, N - lambda_0 and parameters; data/numpy_arrays_VMC/cat_trial_N<N>.csv;
+with --save, data/numpy_arrays_VMC/wavefunction_cat/V0=.../wavefunction_<V0>_<N>.npy (Ng x Ng on [-1/2, 1/2)).
 """
 
 import argparse
@@ -126,10 +126,10 @@ def main():
             lf1 = lu / (N - 1)
             f = np.exp(lf1[:, None] + lf1[None, :] + p[0] / N * np.outer(g, g))
             v = V / N
-            d_ = os.path.join("numpy_arrays_VMC", "wavefunction_cat", f"V0={v:.3f}")
+            d_ = os.path.join("data", "numpy_arrays_VMC", "wavefunction_cat", f"V0={v:.3f}")
             os.makedirs(d_, exist_ok=True)
             np.save(os.path.join(d_, f"wavefunction_{v:.3f}_{N}.npy"), f)
-    np.savetxt(os.path.join("numpy_arrays_VMC", f"cat_trial_N{N}.csv"), np.array(rows), delimiter=",", comments="", fmt="%.10g",
+    np.savetxt(os.path.join("data", "numpy_arrays_VMC", f"cat_trial_N{N}.csv"), np.array(rows), delimiter=",", comments="", fmt="%.10g",
                header="V0,E_T,T,V,N_minus_l0,lambda1,P0_over_Pmax,beta,gamma2,gamma4,d3,d5")
 
 

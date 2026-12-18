@@ -111,8 +111,8 @@ def main():
                       [-10.0, -15.0, -20.0, -25.0, -30.0, -35.0, -40.0, -50.0, -60.0, -80.0, -100.0, -150.0, -200.0])
 
     folder = f"constant_density_{args.density:.1f}"
-    base = os.path.join(f"numpy_arrays_{args.method}", folder)
-    out_dir = os.path.join(f"numpy_arrays_{args.method}", "thermodynamic_limit", folder)
+    base = os.path.join("data", f"numpy_arrays_{args.method}", folder)
+    out_dir = os.path.join("data", f"numpy_arrays_{args.method}", "thermodynamic_limit", folder)
     img_dir = os.path.join(f"imag_{args.method}", "thermodynamic_limit", folder)
     os.makedirs(out_dir, exist_ok=True)
     os.makedirs(img_dir, exist_ok=True)

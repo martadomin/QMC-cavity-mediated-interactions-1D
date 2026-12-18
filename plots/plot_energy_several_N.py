@@ -8,7 +8,7 @@ Delta E = (1/2)[sum_k omega_k - tr Q(L + X)Q], the zero-point energy of the q = 
 threshold window (cusp where the soft mode goes soft) and at small N (N = 2: -0.046 against the exact -0.079 at V0 = -10).
 
 DMC: filled dots are the final trials (cat or single branch, 1200 walkers, tau = 8; N = 40 from results/gp/energy_final_N40.csv, written by plots/plot_energy_final.py). Open dots are the
-original trial (numpy_arrays_DMC; longest, then largest, run), used only where no final-trial run exists yet. Error bars are statistical only.
+original trial (data/numpy_arrays_DMC; longest, then largest, run), used only where no final-trial run exists yet. Error bars are statistical only.
 
 Usage (from the repository root):  python plots/plot_energy_several_N.py [preview.png]
 Output: figures/energy_vs_V0_several_N.pdf, results/gp/energy_vs_V0_several_N.csv, results/gp/energy_vs_V0_theory.csv (GP, N = 2, Bogoliubov curves)
@@ -71,7 +71,7 @@ def bogoliubov_energy(V0, Np):
 def final_runs(Np):
     """{V0: (E/N, err/N)} of the finished cat and single-branch runs with the final settings."""
     out = {}
-    for base in ("numpy_arrays_DMC_cat", "numpy_arrays_DMC_branch"):
+    for base in ("data/numpy_arrays_DMC_cat", "data/numpy_arrays_DMC_branch"):
         for f in glob.glob(os.path.join(base, "constant_density_1.0", "energy", "V0=*", f"energy_1200_0.0010_{Np}_8000_*_IS.npy")):
             m = re.match(rf"energy_1200_0\.0010_{Np}_8000_(-[\d.]+)_", os.path.basename(f))
             e = np.load(f)
@@ -81,7 +81,7 @@ def final_runs(Np):
 
 def original_run(V, Np):
     """(E/N, err/N) of the longest, then largest, original-trial run at (V, Np), or None."""
-    d = os.path.join("numpy_arrays_DMC", "constant_density_1.0", "energy", f"V0={V / Np:.3f}")
+    d = os.path.join("data", "numpy_arrays_DMC", "constant_density_1.0", "energy", f"V0={V / Np:.3f}")
     best = None
     for f in glob.glob(os.path.join(d, "energy_*_IS.npy")):
         m = re.match(rf"energy_(\d+)_([\d.]+)_{Np}_(\d+)_", os.path.basename(f))

@@ -1,7 +1,7 @@
 """
 N - lambda_0 across the critical window, N = 40: exact two-mode, Bogoliubov N' (below threshold, diverges), and DMC, mixed and 2 DMC - VMC.
-DMC comes from the Z2-symmetric cat trial (numpy_arrays_DMC_cat, up to |V0| = 27 and at 30) and, from |V0| = 30, from the single-branch trial with the
-cat rebuilt from one branch (numpy_arrays_DMC_branch). The original-trial points (critical_window_calibration_N40.csv) are shown for comparison.
+DMC comes from the Z2-symmetric cat trial (data/numpy_arrays_DMC_cat, up to |V0| = 27 and at 30) and, from |V0| = 30, from the single-branch trial with the
+cat rebuilt from one branch (data/numpy_arrays_DMC_branch). The original-trial points (critical_window_calibration_N40.csv) are shown for comparison.
 The stored extrapolated matrix is used, as it was formed with the VMC of the same run.
 
 Estimator: top eigenvalue in the even, lambda-periodic plane-wave block (|n| <= 8), lambda_1 in the odd one, no trace rescaling, and the bin averaging
@@ -75,8 +75,8 @@ def meas(M):
     return d, max(abs(d - l1), measure(M)["bar"])
 
 
-cat = [(V, dt, *meas(m), *meas(x)) for V, dt, m, x in stored("numpy_arrays_DMC_cat")]
-br = [(V, dt, *meas(m), *meas(x)) for V, dt, m, x in stored("numpy_arrays_DMC_branch") if V <= BRANCH_FROM]
+cat = [(V, dt, *meas(m), *meas(x)) for V, dt, m, x in stored("data/numpy_arrays_DMC_cat")]
+br = [(V, dt, *meas(m), *meas(x)) for V, dt, m, x in stored("data/numpy_arrays_DMC_branch") if V <= BRANCH_FROM]
 cmain = np.array([c for c in cat if c[1] == 1e-3])
 chalf = np.array([c for c in cat if c[1] != 1e-3])
 B = np.array(br)

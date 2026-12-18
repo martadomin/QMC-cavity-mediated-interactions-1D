@@ -55,7 +55,7 @@ end
 # ---------------------------------------------------------------- DMC lookup (N = 40)
 function dmc_energy(N, V0kac)
     V0 = V0kac / N
-    dir = @sprintf "numpy_arrays_DMC/constant_density_1.0/energy/V0=%.3f" V0
+    dir = @sprintf "data/numpy_arrays_DMC/constant_density_1.0/energy/V0=%.3f" V0
     isdir(dir) || return nothing
     pat = Regex(raw"^energy_(\d+)_([\d.]+)_" * string(N) * raw"_(\d+)_(-?[\d.]+)_([\d.]+)(_IS)?\.npy$")
     fs = [joinpath(dir, f) for f in readdir(dir) if occursin(pat, f)]
@@ -66,7 +66,7 @@ end
 
 # N -> infinity DMC from thermodynamic_limit.py
 function dmc_inf()
-    f = "numpy_arrays_DMC/thermodynamic_limit/constant_density_1.0/e_inf_order1_nmin0.csv"
+    f = "data/numpy_arrays_DMC/thermodynamic_limit/constant_density_1.0/e_inf_order1_nmin0.csv"
     isfile(f) || return Dict{Float64,Tuple{Float64,Float64}}()
     d = readdlm(f, ','; skipstart = 1)
     return Dict(d[i, 1] => (d[i, 2], d[i, 3]) for i in axes(d, 1))

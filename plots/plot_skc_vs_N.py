@@ -36,8 +36,8 @@ plt.rcParams.update({
     "text.usetex": True,
 })
 
-BV = os.path.join("numpy_arrays_VMC", "constant_density_1.0", "SSF")
-BD = os.path.join("numpy_arrays_DMC", "constant_density_1.0", "SSF")
+BV = os.path.join("data", "numpy_arrays_VMC", "constant_density_1.0", "SSF")
+BD = os.path.join("data", "numpy_arrays_DMC", "constant_density_1.0", "SSF")
 
 
 def gp_theta(V0, N):

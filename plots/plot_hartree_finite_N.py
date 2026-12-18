@@ -81,7 +81,7 @@ def lmg_energy(V0, Np):
 def final_runs(Np):
     """rows (N, V0, E/N, err/N) of the finished cat and single-branch runs with the final settings (as plot_energy_several_N.final_runs)."""
     out = {}
-    for base in ("numpy_arrays_DMC_cat", "numpy_arrays_DMC_branch"):
+    for base in ("data/numpy_arrays_DMC_cat", "data/numpy_arrays_DMC_branch"):
         for f in glob.glob(os.path.join(base, "constant_density_1.0", "energy", "V0=*", f"energy_1200_0.0010_{Np}_8000_*_IS.npy")):
             m = re.match(rf"energy_1200_0\.0010_{Np}_8000_(-[\d.]+)_", os.path.basename(f))
             e = np.load(f)

@@ -39,7 +39,7 @@ k_L = 0.0
     filename *= contact ? "_contact" : ""
     filename2 = system_prop == 0 ? density_val : L_val
 
-    base_dir = @sprintf "numpy_arrays_VMC/%s_%.1f" filename filename2
+    base_dir = @sprintf "data/numpy_arrays_VMC/%s_%.1f" filename filename2
     println(base_dir)
 
     if !isdir(base_dir)
@@ -80,7 +80,7 @@ k_L = 0.0
         local_interp = 0.0
         if long_range
             L_unit_cell = 1.0
-            psi_path = @sprintf "numpy_arrays_VMC/wavefunction/V0=%.3f/wavefunction_%.3f_%.1f.npy" V0 V0 L_unit_cell
+            psi_path = @sprintf "data/numpy_arrays_VMC/wavefunction/V0=%.3f/wavefunction_%.3f_%.1f.npy" V0 V0 L_unit_cell
             if !isfile(psi_path)
                 error("Wavefunction file not found: $psi_path. Please generate wavefunction data first.")
             end

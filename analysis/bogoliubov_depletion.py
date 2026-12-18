@@ -126,7 +126,7 @@ dmc = D[D[:, 1] == 1]
 above = dmc[:, 0] < -VC
 dep = N * (1 - dmc[:, 2] - dmc[:, 3])
 pos = dep > 0
-BASE = os.path.join("numpy_arrays_DMC", "constant_density_1.0")
+BASE = os.path.join("data", "numpy_arrays_DMC", "constant_density_1.0")
 V0_BELOW = [-10.0, -15.0, -20.0]              # N = 40 runs with an OBDM below threshold (-10 is 200 walkers, tau = 3)
 WINDOW = VC * np.array([1 - N ** (-2 / 3), 1 + N ** (-2 / 3)])    # critical window |t| < N^(-2/3)
 

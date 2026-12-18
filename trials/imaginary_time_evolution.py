@@ -45,7 +45,7 @@ x1, x2 = np.meshgrid(x, x, indexing='ij')  # 2D coordinate grid
 
 
 def wavefunction_path(V0):
-    save_path = f'numpy_arrays_VMC/wavefunction/V0={V0:.3f}'
+    save_path = f'data/numpy_arrays_VMC/wavefunction/V0={V0:.3f}'
     return save_path, f"{save_path}/wavefunction_{V0:.3f}_{L:.1f}.npy"
 
 

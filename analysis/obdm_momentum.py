@@ -135,7 +135,7 @@ def main():
 
     out_dir = "results/obdm"
     os.makedirs(out_dir, exist_ok=True)
-    base = f"numpy_arrays_DMC/constant_density_{args.density:.1f}"
+    base = f"data/numpy_arrays_DMC/constant_density_{args.density:.1f}"
     for N in args.N:
         rows = []
         print(f"\nN = {N}")

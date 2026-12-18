@@ -17,12 +17,12 @@
 #                                                # (new files: walkers/steps are in the names)
 #   julia -t auto qmc/run_dmc.jl --V0kac -25 --N 40 --walkers 1200 --tau 8 --branch
 #                                                # single-branch Ψ_T from trials/branch_trial.py: no Z₂ moves,
-#                                                # output in numpy_arrays_DMC_branch/
-#   julia -t auto qmc/run_dmc.jl --V0kac -30 --N 10 --walkers 1200 --tau 32 --vmc-sweeps 800000 --cat --outdir numpy_arrays_DMC_cat_modes
-#                                                # --outdir: write under this folder instead of numpy_arrays_DMC[_branch|_cat]
+#                                                # output in data/numpy_arrays_DMC_branch/
+#   julia -t auto qmc/run_dmc.jl --V0kac -30 --N 10 --walkers 1200 --tau 32 --vmc-sweeps 800000 --cat --outdir data/numpy_arrays_DMC_cat_modes
+#                                                # --outdir: write under this folder instead of data/numpy_arrays_DMC[_branch|_cat]
 #                                                # (new runs next to existing ones with the same parameters, nothing overwritten)
 #
-# Inputs needed: numpy_arrays_VMC/wavefunction/V0=.../wavefunction_*.npy
+# Inputs needed: data/numpy_arrays_VMC/wavefunction/V0=.../wavefunction_*.npy
 
 ENV["GKSwstype"] = "100"     # headless plotting backend (Plots is loaded by the core files)
 
@@ -98,7 +98,7 @@ for (num_particles, V0_kac) in selected
     L = num_particles / density_val
     println("\n==================== N = $num_particles, V0_kac = $V0_kac (V0 = $V0), L = $L ====================")
 
-    base = @sprintf "numpy_arrays_DMC%s/constant_density_%.1f" (branch_trial ? "_branch" : cat_trial ? "_cat" : "") density_val
+    base = @sprintf "data/numpy_arrays_DMC%s/constant_density_%.1f" (branch_trial ? "_branch" : cat_trial ? "_cat" : "") density_val
     isempty(outdir) || (base = joinpath(outdir, @sprintf("constant_density_%.1f", density_val)))
     V0_dir = @sprintf "V0=%.3f" V0
     out(sub, name) = (p = joinpath(base, sub, V0_dir, name * ".npy"); mkpath(dirname(p)); p)
@@ -113,10 +113,10 @@ for (num_particles, V0_kac) in selected
 
     # --- Trial wavefunction: periodic spline, identical to run_vmc.jl ---
     psi_path = branch_trial ?
-        (@sprintf "numpy_arrays_VMC/wavefunction_branch/V0=%.3f/wavefunction_%.3f_%d.npy" V0 V0 num_particles) :
+        (@sprintf "data/numpy_arrays_VMC/wavefunction_branch/V0=%.3f/wavefunction_%.3f_%d.npy" V0 V0 num_particles) :
         cat_trial ?
-        (@sprintf "numpy_arrays_VMC/wavefunction_cat/V0=%.3f/wavefunction_%.3f_%d.npy" V0 V0 num_particles) :
-        (@sprintf "numpy_arrays_VMC/wavefunction/V0=%.3f/wavefunction_%.3f_%.1f.npy" V0 V0 1.0)
+        (@sprintf "data/numpy_arrays_VMC/wavefunction_cat/V0=%.3f/wavefunction_%.3f_%d.npy" V0 V0 num_particles) :
+        (@sprintf "data/numpy_arrays_VMC/wavefunction/V0=%.3f/wavefunction_%.3f_%.1f.npy" V0 V0 1.0)
     isfile(psi_path) || error("Wavefunction file not found: $psi_path")
     ψ_2 = periodic_wave_function(NPZ.npzread(psi_path))
     k_contact = contact ? find_k_contact(L, -1.0) : 0.0

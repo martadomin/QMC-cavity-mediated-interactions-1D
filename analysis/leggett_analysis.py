@@ -123,10 +123,10 @@ def main():
     args = p.parse_args()
 
     folder = f"constant_density_{args.density:.1f}"
-    base = os.path.join("numpy_arrays_DMC", folder)
-    obdm_dir = os.path.join("numpy_arrays_DMC", "obdm_analysis", folder)
-    out_dir = os.path.join("numpy_arrays_DMC", "leggett_analysis", folder)
-    img_dir = os.path.join("imag_DMC", "leggett_analysis", folder)
+    base = os.path.join("data", "numpy_arrays_DMC", folder)
+    obdm_dir = os.path.join("data", "numpy_arrays_DMC", "obdm_analysis", folder)
+    out_dir = os.path.join("data", "numpy_arrays_DMC", "leggett_analysis", folder)
+    img_dir = os.path.join("data", "imag_DMC", "leggett_analysis", folder)
     os.makedirs(out_dir, exist_ok=True)
     os.makedirs(img_dir, exist_ok=True)
 

@@ -4,7 +4,7 @@ and the GP cat at N -> infinity, lambda_pm / N = (1 +- S) / 2 with S the overlap
 lambda_0: top eigenvalue in the even sector (phi_+); lambda_1: top eigenvalue in the odd sector (phi_-; the cos(2 pi x) mode below threshold).
 
 DMC points: final trials (analysis/obdm_eigs_vs_N.py) and, only where no final-trial run exists (deeper than the final runs of that N), the
-original trial (numpy_arrays_DMC; longest, then largest, run, same estimator via obdm_eigs_vs_N.measure), drawn alike. Where both exist
+original trial (data/numpy_arrays_DMC; longest, then largest, run, same estimator via obdm_eigs_vs_N.measure), drawn alike. Where both exist
 (-25 ... -50) they differ by up to 0.05 in lambda/N; deep in the phase the original-trial lambda_0 + lambda_1 exceeds N (by 6 % at V0 = -200).
 Error bars: noise of one mode occupation, mostly smaller than the dots.
 
@@ -56,7 +56,7 @@ X2 = X2[np.argsort(X2[:, 0])]
 def original_runs():
     """rows (N, V0, lambda0, lambda1, noise) of the original-trial runs deeper than the final runs of that N."""
     best = {}
-    for f in glob.glob(os.path.join("numpy_arrays_DMC", "constant_density_1.0", "obdm", "V0=*", "obdm_extrap_*_IS.npy")):
+    for f in glob.glob(os.path.join("data", "numpy_arrays_DMC", "constant_density_1.0", "obdm", "V0=*", "obdm_extrap_*_IS.npy")):
         m = re.match(r"obdm_extrap_(\d+)_([\d.]+)_(\d+)_(\d+)_(-[\d.]+)_", os.path.basename(f))
         Np = int(m[3])
         V = round(float(m[5]) * Np * 2) / 2

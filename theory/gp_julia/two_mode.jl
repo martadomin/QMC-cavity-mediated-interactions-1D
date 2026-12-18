@@ -36,7 +36,7 @@ const NSET = -30:30
 # ---- best available DMC energy (longest imaginary time, then most walkers)
 function dmc_energy(N, V0kac)
     V0 = V0kac / N
-    dir = @sprintf "numpy_arrays_DMC/constant_density_1.0/energy/V0=%.3f" V0
+    dir = @sprintf "data/numpy_arrays_DMC/constant_density_1.0/energy/V0=%.3f" V0
     isdir(dir) || return nothing
     pat = Regex(raw"^energy_(\d+)_([\d.]+)_" * string(N) * raw"_(\d+)_(-?[\d.]+)_([\d.]+)_IS\.npy$")
     best = nothing

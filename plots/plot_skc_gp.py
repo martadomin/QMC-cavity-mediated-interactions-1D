@@ -4,9 +4,9 @@ Bragg peak of the static structure factor, S(k_c) at k_c = 2 pi / lambda: QMC vs
 Normalisation. Here S(k) = <|rho_k|^2> / N with rho_k = sum_a exp(i k x_a) (S -> 1 at large k), and
 the plotted quantity is S(k_c)/N = <|rho_k|^2>/N^2, which tends to Theta^2 deep in the phase.
 The saved arrays do NOT share one normalisation:
-  * VMC (common/qmc_core/sampler.jl, numpy_arrays_VMC/.../SSF and numpy_arrays_DMC/.../SSF_vmc_*):
+  * VMC (common/qmc_core/sampler.jl, data/numpy_arrays_VMC/.../SSF and data/numpy_arrays_DMC/.../SSF_vmc_*):
     <|rho_k|^2>              (large-k tail -> N)
-  * DMC mixed (qmc/dmc_core.jl, numpy_arrays_DMC/.../SSF_<walkers>_*):
+  * DMC mixed (qmc/dmc_core.jl, data/numpy_arrays_DMC/.../SSF_<walkers>_*):
     <|rho_k|^2> / N          (large-k tail -> 1)
 so the saved SSF_extrap_* = 2 SSF_DMC - SSF_vmc is wrong. Here both are converted to S(k) first and
 the extrapolated estimator is recomputed as 2 S_DMC - S_VMC (VMC reference of the same DMC run).
@@ -45,8 +45,8 @@ plt.rcParams.update({
 N = 40
 IC = N - 1                                              # k = 2 pi n / L, n = 1 ... 5L; k_c is n = L
 VC = 2 * np.pi ** 2 * N / (N - 1)
-BV = os.path.join("numpy_arrays_VMC", "constant_density_1.0", "SSF")
-BD = os.path.join("numpy_arrays_DMC", "constant_density_1.0", "SSF")
+BV = os.path.join("data", "numpy_arrays_VMC", "constant_density_1.0", "SSF")
+BD = os.path.join("data", "numpy_arrays_DMC", "constant_density_1.0", "SSF")
 DMC_VMIN = -150.0                                       # -200 dropped
 
 

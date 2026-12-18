@@ -20,7 +20,7 @@ Usage (from the repository root):
     python plots/plot_delta_combined.py                  # 12 couplings (-10 ... -150)
     python plots/plot_delta_combined.py --include-200    # all 13 -> gp_delta_vs_invN_all_with200.pdf
     python plots/plot_delta_combined.py --vs-N           # Delta vs N instead of 1/N -> gp_delta_vs_N_all.pdf
-Output: figures/gp_delta_vs_{invN,N}_all[_with200].pdf, numpy_arrays_DMC/gp_delta/constant_density_1.0/delta_combined.csv
+Output: figures/gp_delta_vs_{invN,N}_all[_with200].pdf, data/numpy_arrays_DMC/gp_delta/constant_density_1.0/delta_combined.csv
 """
 
 import os

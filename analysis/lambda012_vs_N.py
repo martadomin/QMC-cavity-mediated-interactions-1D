@@ -92,8 +92,8 @@ def dmc(N, phi2, vmc=False, mixed=False):
     2 mixed - extrapolated (as estimator 0 in analysis/obdm_eigs_vs_N.py), with mixed=True of the DMC mixed matrix.
     lambda2_cos: lambda_2 of the matrix projected on cos(2 pi n x), n <= K_COS. n2 = <phi2|rho|phi2>, the occupation of the exact lambda_2
     natural orbital (phi2[V0], cosine basis): linear in rho, so no eigenvalue bias; its error is the noise of one mode occupation."""
-    cat, br = runs("numpy_arrays_DMC_cat", N), runs("numpy_arrays_DMC_branch", N)
-    cat32 = runs("numpy_arrays_DMC_cat", N, LONG_STEPS)                   # higher-statistics cat runs (tau = 32), used where they exist
+    cat, br = runs("data/numpy_arrays_DMC_cat", N), runs("data/numpy_arrays_DMC_branch", N)
+    cat32 = runs("data/numpy_arrays_DMC_cat", N, LONG_STEPS)                   # higher-statistics cat runs (tau = 32), used where they exist
     out = {}
     for V in V0S:
         if V in cat32:

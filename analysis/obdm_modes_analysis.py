@@ -2,7 +2,7 @@
 Natural occupations lambda_0, lambda_1, lambda_2 from the mode-resolved OBDM of the DMC runs (julia accumulate_obdm_modes!), against exact
 diagonalisation.
 
-Input: numpy_arrays_DMC_cat_modes/constant_density_1.0/obdm_modes/V0=.../ (qmc/run_dmc.jl --cat --outdir numpy_arrays_DMC_cat_modes):
+Input: data/numpy_arrays_DMC_cat_modes/constant_density_1.0/obdm_modes/V0=.../ (qmc/run_dmc.jl --cat --outdir data/numpy_arrays_DMC_cat_modes):
   obdm_modes_vmc_<N>_<V0>_<L>.npy          VMC mode matrix rho_ab (atoms), basis 1, sqrt2 cos kx, sqrt2 sin kx, sqrt2 cos 2kx, ...
   obdm_modes_blocks_vmc_...npy             the same per block of VMC measurements (n_blocks x D x D)
   obdm_modes_<core>.npy, obdm_modes_series_<core>.npy   DMC mixed matrix and its per-step series
@@ -25,7 +25,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from common.exact_cell import Cell, MODES  # noqa: E402
 
-BASE = os.path.join("numpy_arrays_DMC_cat_modes", "constant_density_1.0", "obdm_modes")
+BASE = os.path.join("data", "numpy_arrays_DMC_cat_modes", "constant_density_1.0", "obdm_modes")
 NJACK = 20
 OUT = os.path.join("results", "obdm", "lambda012_modes.csv")
 

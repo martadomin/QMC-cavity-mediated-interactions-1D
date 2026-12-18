@@ -40,7 +40,7 @@ plt.rcParams.update({
 })
 
 N = 40
-BASE = os.path.join("numpy_arrays_DMC", "constant_density_1.0")
+BASE = os.path.join("data", "numpy_arrays_DMC", "constant_density_1.0")
 V0S = [-15.0, -20.0, -21.0, -22.0, -23.0, -25.0, -30.0, -35.0, -40.0, -50.0, -60.0, -80.0, -100.0, -150.0]
 EST = {"VMC": ("o", "0.6", "VMC"), "DMC": ("s", "C2", "DMC mixed"), "lin": ("^", "C3", r"$2\,$DMC$-$VMC")}
 K = 6                                         # eigenvalues kept

@@ -68,7 +68,7 @@ def measure(M, N):
 def main():
     rows, brows = [], []
     for N in SIZES:
-        cat, br = runs("numpy_arrays_DMC_cat", N), runs("numpy_arrays_DMC_branch", N)
+        cat, br = runs("data/numpy_arrays_DMC_cat", N), runs("data/numpy_arrays_DMC_branch", N)
         for V in sorted(set(cat) | set(br), reverse=True):
             use_branch = V in br and (V not in cat or V <= BRANCH_FROM)
             f = br[V] if use_branch else cat[V]
@@ -78,7 +78,7 @@ def main():
                 l0, l1, noise, _ = measure(M[code], N)
                 rows.append((N, V, int(use_branch), code, l0, l1, noise, N - l0 - l1))
         for tau, steps in ((8, 8000), (32, 32000)):                    # one branch as it is (no cat rebuild): its own depletion
-            brt = runs("numpy_arrays_DMC_branch", N, steps)
+            brt = runs("data/numpy_arrays_DMC_branch", N, steps)
             for V in sorted(brt, reverse=True):
                 for code, prefix in ESTIMATORS.items():
                     *_, noise, top = measure(np.load(brt[V].replace("obdm_extrap_", prefix)), N)

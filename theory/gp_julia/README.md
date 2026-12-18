@@ -275,7 +275,7 @@ scaling, mean field is exact for N → ∞ and Δ → 0 as O(1/N).
 - **E_GP(N)** in Python: same tridiagonal h[A] (`scipy.linalg.eigh_tridiagonal`) and Brent
   root (`scipy.optimize.brentq`), n_max = 40. Agrees with `gp_scf.jl` to 5×10⁻¹⁴.
 - **DMC error**: Flyvbjerg–Petersen blocking of the per-step energy series
-  (`numpy_arrays_DMC/.../energies/`) after the 20 % burn-in used by `run_dmc.jl`. The
+  (`data/numpy_arrays_DMC/.../energies/`) after the 20 % burn-in used by `run_dmc.jl`. The
   error is the largest blocked error over levels with ≥ 25 blocks (conservative plateau).
   The built-in `blocking_error` in `dmc_core.jl` stops at 32 blocks, which for short
   runs (τ = 8) lies before the plateau.
@@ -287,7 +287,7 @@ scaling, mean field is exact for N → ∞ and Δ → 0 as O(1/N).
 python analysis/dmc_gp_delta.py --V0kac -150
 python analysis/dmc_gp_delta.py --V0kac -25 -30 -40 -60 --N 15 20 25 30 40
 ```
-Output: `numpy_arrays_DMC/gp_delta/constant_density_1.0/delta_V0kac<V>.{csv,md}`,
+Output: `data/numpy_arrays_DMC/gp_delta/constant_density_1.0/delta_V0kac<V>.{csv,md}`,
 `figures/gp_delta_vs_invN_V0<V…>.pdf`, `figures/blocking_V0<V>_N<N>.pdf`.
 
 ## 7. Equilibration check — `checks/dmc_equilibration.py`

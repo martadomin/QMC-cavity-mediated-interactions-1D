@@ -1,5 +1,5 @@
 """
-N - lambda_0 from the existing N = 40 DMC runs near threshold (numpy_arrays_DMC, not the single-branch runs), for the VMC,
+N - lambda_0 from the existing N = 40 DMC runs near threshold (data/numpy_arrays_DMC, not the single-branch runs), for the VMC,
 mixed DMC and 2 DMC - VMC matrices. No new runs.
 
 The top eigenvalue of the full 1000 x 1000 matrix is biased upwards by noise, so rho^(1) (symmetrised, translations by lambda)
@@ -40,7 +40,7 @@ from common.two_mode import bogoliubov, two_mode, two_mode_state, Vc  # noqa: E4
 from common.obdm import symmetrize  # noqa: E402
 
 N, L = 40, 40.0
-BASE = os.path.join("numpy_arrays_DMC", "constant_density_1.0")
+BASE = os.path.join("data", "numpy_arrays_DMC", "constant_density_1.0")
 NMAX = 8
 V0S = (-10.0, -15.0, -20.0, -21.0, -22.0, -23.0, -25.0, -30.0)
 

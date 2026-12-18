@@ -46,7 +46,7 @@ plt.rcParams.update({
 
 N = 40
 L = float(N)
-BASE = os.path.join("numpy_arrays_DMC", "constant_density_1.0")
+BASE = os.path.join("data", "numpy_arrays_DMC", "constant_density_1.0")
 DEFAULT = [-25.0, -40.0, -60.0, -150.0]
 
 

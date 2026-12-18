@@ -81,13 +81,13 @@ for V0_kac in V0_kac_list, N in num_particles_array
     # --- Trial wavefunction: periodic spline, identical to run_vmc.jl / run_dmc.jl ---
     ψ_2 = 0.0
     if long_range
-        psi_path = @sprintf "numpy_arrays_VMC/wavefunction/V0=%.3f/wavefunction_%.3f_%.1f.npy" V0 V0 1.0
+        psi_path = @sprintf "data/numpy_arrays_VMC/wavefunction/V0=%.3f/wavefunction_%.3f_%.1f.npy" V0 V0 1.0
         isfile(psi_path) || error("Wavefunction file not found: $psi_path")
         ψ_2 = periodic_wave_function(NPZ.npzread(psi_path))
     end
 
     # --- Initial trial energy: saved VMC energy (qmc/run_vmc_energy.jl), else a short VMC run ---
-    E_vmc_path = @sprintf "numpy_arrays_VMC/constant_density_%.1f/energy/V0=%.3f/energy_%d_%.3f_%.1f.npy" density_val V0 N V0 L
+    E_vmc_path = @sprintf "data/numpy_arrays_VMC/constant_density_%.1f/energy/V0=%.3f/energy_%d_%.3f_%.1f.npy" density_val V0 N V0 L
     if isfile(E_vmc_path)
         E_T = Float64(first(NPZ.npzread(E_vmc_path)))   # scalar or 0-d array
     else
@@ -98,8 +98,8 @@ for V0_kac in V0_kac_list, N in num_particles_array
     end
     println("\nN = $N, V0 = $V0, L = $L, VMC energy = $E_T", isfile(E_vmc_path) ? " (from $E_vmc_path)" : " (short VMC run)")
 
-    out_dir  = @sprintf "numpy_arrays_DMC/convergence/constant_density_%.1f/V0=%.3f" density_val V0
-    plot_dir = @sprintf "imag_DMC/convergence/constant_density_%.1f/V0=%.3f" density_val V0
+    out_dir  = @sprintf "data/numpy_arrays_DMC/convergence/constant_density_%.1f/V0=%.3f" density_val V0
+    plot_dir = @sprintf "data/imag_DMC/convergence/constant_density_%.1f/V0=%.3f" density_val V0
     mkpath(out_dir); mkpath(plot_dir)
     tag = @sprintf "%d_%.3f_%.1f_tau%.1f" N V0 L τ_total
 
