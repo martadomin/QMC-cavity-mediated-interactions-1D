@@ -8,81 +8,104 @@ The code studies 1D quantum gases: an ideal Bose gas, bosons with combined short
 long-range interactions, and an ideal Fermi gas; each of them subject to cavity-mediated,
 infinite-range interactions in a periodic box. The methods used are: Variational and Diffusion Monte
 Carlo (VMC/DMC). It computes ground-state energies, density profiles $n(x)$, pair correlations
-$g^{(2)}$, and the superfluid fraction via the Leggett bound.
+$g^{(2)}$, and the superfluid fraction via the Leggett bound. The follow-up analysis compares the
+QMC results with Gross–Pitaevskii, Bogoliubov, two-mode (LMG) and exact-diagonalisation theory
+across the self-organisation threshold (one-body density matrix, depletion, critical window).
 
 ## Repository structure
 
+The repository is organised by the role of each file in the workflow, not by language.
+
 ```
 .
-├── julia/
-│   ├── src/                  # shared VMC/DMC core — single source of truth
-│   │   ├── VMCCore.jl        #   top-level includer (fixes the include order)
-│   │   ├── utils.jl          #   periodic geometry, contact-interaction root finding
-│   │   ├── wavefunctions.jl  #   trial Ψ, log Ψ, and move-ratio updates
-│   │   ├── moves.jl          #   particle-move proposals (local + global shift)
-│   │   ├── energy.jl         #   local-energy estimators (log-space and direct)
-│   │   └── sampler.jl        #   the VMC Metropolis loop (`metropolis`)
-│   ├── vmc/
-│   │   └── run_vmc.jl        # VMC driver: sets physical/simulation parameters, runs scans
-│   └── dmc/
-│       ├── dmc_core.jl       # drift force, DMC branching/walker logic (includes src/VMCCore.jl)
-│       └── run_dmc.jl        # DMC driver: sets walker/time-step parameters, runs scans
-├── python/
-│   ├── imaginary_time_evolution.py   # generates the two-body cavity-mediated wavefunction
-│   └── requirements.txt
-└── (data output directories, e.g. numpy_arrays_VMC/, are created at
-    runtime next to wherever a driver script is *run from* — see "Data paths"
-    below; they are gitignored, not part of this tree)
+├── common/                   # shared code, used by everything else
+│   ├── qmc_core/             #   Julia VMC/DMC core (VMCCore.jl includes utils, wavefunctions, fast_spline, moves, energy, sampler)
+│   ├── gp.py                 #   Gross–Pitaevskii ground state: _ground, gp_energy, gp_orbital
+│   ├── two_mode.py           #   two-mode models: LMG, GP-orbital two-mode, general two-mode solver
+│   ├── exact_cell.py         #   exact diagonalisation in one cell (Cell)
+│   ├── obdm.py               #   one-body density matrix helpers (load_raw, symmetrize, ...)
+│   └── pump_axis.py          #   secondary pump-power axis for figures against V0
+├── trials/                   # build the trial wavefunctions read by the QMC
+│   ├── imaginary_time_evolution.py   # two-body pair function (default trial)
+│   ├── cat_trial.py, branch_trial.py # Z2-symmetric cat and single-branch trials
+│   └── two_mode_trial_dmc.py         # two-mode cat trial test
+├── qmc/                      # run_vmc.jl, run_vmc_energy.jl, run_dmc.jl, dmc_core.jl, convergence_dmc.jl
+├── theory/                   # results that need no QMC data
+│   ├── gp_julia/             #   GP SCF, two-mode and split-energy calculations in Julia (see its README)
+│   └── *.py                  #   exact N = 2, exact diagonalisation, finite-size scaling, critical window,
+│                             #   two-mode branches, Bogoliubov vs N, Nagy et al. comparison
+├── analysis/                 # read the raw QMC output: energies vs GP, OBDM and lambda's, Leggett bound,
+│                             # thermodynamic limit, critical window, depletion
+├── checks/                   # convergence and estimator tests (equilibration, exact-cell convergence, ...)
+├── plots/                    # one script per figure
+├── results/                  # small committed tables: gp/ (theory and energy tables), obdm/ (lambda's), mf/
+├── figures/                  # output figures (PDF/PNG)
+├── docs/                     # report_cavity_g0.md
+├── archive/                  # plots.ipynb (notebook of the earlier thesis figures)
+├── Project.toml              # Julia environment
+└── requirements.txt          # Python environment
 ```
 
-`julia/src/` contains all the shared code (trial wavefunction, particle moves, energy
-calculation) that both VMC and DMC use. Instead of each having its own copy for the
-basic functions which are calculated in the same way (energy, and such), they both
-include the same files from `src/`, so when you fix a bug or improve something, it
-automatically works everywhere.
+Every script is run **from the repository root**, e.g. `python analysis/obdm_eigs_vs_N.py` or
+`julia --project=. qmc/run_dmc.jl`. Python scripts put the repository root on `sys.path` themselves, so
+`from common.gp import gp_energy` works from any folder. Each script's docstring lists its inputs and outputs.
 
 ## Workflow
 
-1. **Generate the two-body wavefunction.** Run `python/imaginary_time_evolution.py` for
-   the desired cavity coupling `V0`. This produces the `.npy` grid consumed by
-   `interpolated_wave_function` in `vmc_core.jl`.
-2. **VMC.** Run `julia/vmc/run_vmc.jl` to sample the trial wavefunction and obtain
-   variational energies, densities, and pair correlations for a scan of `(N, V0)`.
-3. **DMC.** Run `julia/dmc/run_dmc.jl` for projector Monte Carlo refinement of the VMC
-   estimates, using the same trial wavefunction as an importance-sampling guide.
+1. **Trial wavefunction.** `python trials/imaginary_time_evolution.py` for the desired `V0` writes the pair
+   function to `numpy_arrays_VMC/wavefunction/V0=.../`; `cat_trial.py` and `branch_trial.py` write the
+   alternative trials (`wavefunction_cat/`, `wavefunction_branch/`) in the same format.
+2. **VMC / DMC.** `julia --project=. qmc/run_vmc.jl` and `julia --project=. qmc/run_dmc.jl` sample the trial and
+   write energies, densities, pair correlations and one-body density matrices to `numpy_arrays_VMC/` and
+   `numpy_arrays_DMC*/`.
+3. **Theory.** `theory/` (and `theory/gp_julia/`) compute the GP, two-mode, Bogoliubov and exact-diagonalisation
+   references and write them to `results/gp/`.
+4. **Analysis.** `analysis/` reads the raw QMC output and writes the condensed tables to `results/obdm/` and
+   `results/gp/` (and derived files next to the raw data).
+5. **Figures.** `plots/` reads `results/` (and, for a few figures, the raw data) and writes to `figures/`.
 
-### Data paths
+## Where the data lives
 
-Output arrays are organized by interaction type, particle number `N`, coupling `V0`, and
-box length `L` (see the `base_dir`/`filename` construction near the top of each driver
-script). **These paths are relative to the current working directory at the time you run
-the script, not to the script's own location.** Run drivers from the directory where you
-want `numpy_arrays_VMC/`, `numpy_arrays_DMC/`, etc. to appear (e.g. `cd julia/vmc &&
-julia --project=../ run_vmc.jl`), or update the `base_dir`/`psi_path`/`E_path` strings to
-absolute paths if you run from elsewhere.
+Git holds the code, the small tables in `results/` and the figures. The raw QMC output (`numpy_arrays_VMC/`,
+`numpy_arrays_DMC/`, `numpy_arrays_DMC_branch/`, `numpy_arrays_DMC_cat/`, `numpy_arrays_DMC_cat_modes/`), the
+diagnostic figures (`imag_*/`) and the run logs (`logs/`) are gitignored; they live in a synced data folder
+pointed to by the environment variable `CAVITY_DATA` and are linked into the repository root, so the scripts
+find them at their usual relative paths.
+
+Windows (PowerShell, from the repository root):
+
+```powershell
+foreach ($f in "numpy_arrays_VMC","numpy_arrays_DMC","numpy_arrays_DMC_branch","numpy_arrays_DMC_cat","numpy_arrays_DMC_cat_modes","imag_DMC","imag_MF","imag_OBDM","imag_VMC","logs") { New-Item -ItemType Junction -Path $f -Target "$env:CAVITY_DATA\$f" | Out-Null }
+```
+
+Linux / macOS:
+
+```bash
+for f in numpy_arrays_VMC numpy_arrays_DMC numpy_arrays_DMC_branch numpy_arrays_DMC_cat numpy_arrays_DMC_cat_modes imag_DMC imag_MF imag_OBDM imag_VMC logs; do ln -s "$CAVITY_DATA/$f" "$f"; done
+```
+
+Never delete a linked folder with a recursive delete: remove the link itself (`Remove-Item <name>` without
+`-Recurse` on Windows, `rm <name>` on Linux).
 
 ## Environment setup
 
 ### Julia
 
-From the `julia/` directory:
-
-```julia
-julia --project=. -e 'using Pkg; Pkg.add(["Dierckx", "StatsBase", "Plots", "LaTeXStrings", "ProgressMeter", "Roots", "NPZ"])'
+```bash
+julia --project=. -e 'using Pkg; Pkg.instantiate()'
 ```
 
-This creates `Project.toml`/`Manifest.toml` pinning the exact package versions used.
-Activate the environment before running a driver script:
-
-```julia
-julia --project=julia julia/vmc/run_vmc.jl
-```
+`Project.toml` lists the packages (Dierckx, StatsBase, Plots, LaTeXStrings, ProgressMeter, Roots, NPZ and the
+standard libraries); `Manifest.toml` is gitignored and created by `instantiate`. Run with threads, e.g.
+`julia --project=. -t auto qmc/run_dmc.jl`.
 
 ### Python
 
 ```bash
-pip install -r python/requirements.txt
+pip install -r requirements.txt
 ```
+
+The figure scripts use LaTeX text rendering (`text.usetex`), so a LaTeX installation is needed to produce them.
 
 ## Citation
 
